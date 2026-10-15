@@ -1,3 +1,14 @@
+# Finland Reality diagnosis — 15 October 2026
+
+The Reality failure reproduces on Finland backend loopback without the tunnel.
+Its configured `myket.ir:443` target is unreachable from Finland in bounded
+TCP/TLS probes. An isolated Reality instance with only the target changed to
+`de.wikipedia.org:443` passes authentication and a verified 1 MiB transfer with
+SNI `de.wikipedia.org`. Shadowsocks and France Reality controls pass. No live
+Xray/Nginx/tunnel settings or processes were changed. This candidate is not yet
+applied or qualified for all client SNIs/fingerprints. See the
+[diagnosis and proposed repair](FINLAND-REALITY-2026-10-15.md).
+
 # Latest production review — 14 October 2026
 
 All five final.1 tunnel services remain active/enabled with the expected binary,

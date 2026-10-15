@@ -11,6 +11,7 @@ checkpoints and do not supersede the current status.
 
 | Document | Purpose |
 |---|---|
+| [Finland Reality — 15 October](FINLAND-REALITY-2026-10-15.md) | Failed external handshake target, loopback controls and a verified isolated repair candidate; no live change. |
 | [Additional client — 13 October](CLIENT142-DEPLOYMENT-2026-10-13.md) | Verified .142 installation, six forwards and expected Finland exception. |
 | [Selective ACK exploration review — 13 October](EXPLORATION-REVIEW-2026-10-13.md) | Evidence audit, rejected adaptive tradeoffs, accepted upload measurement tool and preserved failures. |
 | [Production review — 14 October](PRODUCTION-REVIEW-2026-10-14.md) | Five-host current health, ten expected authenticated paths and historical France partial-progress opening failures. |

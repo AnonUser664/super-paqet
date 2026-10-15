@@ -1,0 +1,249 @@
+{
+  "date": "2026-10-15",
+  "production_services_modified": false,
+  "fix_deployed": false,
+  "host": "65.109.249.222",
+  "test_lock": "/home/shayan/.cache/super-paqet-tests/test.lock",
+  "probe_body_bytes": 1048576,
+  "receipts": [
+    {
+      "private_receipt": "build/finland-reality-20261015/auth-20261015T114455Z/receipt.json",
+      "sha256": "0cf1b730f6de300a3cc6833cab76db48b10f535550715a0b625eb835106f1358",
+      "created_utc": "2026-10-15T11:44:59.686048+00:00"
+    },
+    {
+      "private_receipt": "build/finland-reality-20261015/auth-20261015T114557Z/receipt.json",
+      "sha256": "4810ffa4565e81838bb6a79555e76d2bdd7ba71dccf3d5b155811c74c8050189",
+      "created_utc": "2026-10-15T11:46:04.027568+00:00"
+    },
+    {
+      "private_receipt": "build/finland-reality-20261015/auth-20261015T114800Z/receipt.json",
+      "sha256": "90b62652e47822bfe3233f991e6ac1eff17b39ace23df2be7e7283aad772e0a5",
+      "created_utc": "2026-10-15T11:48:09.229715+00:00"
+    },
+    {
+      "private_receipt": "build/finland-reality-20261015/auth-20261015T114844Z/receipt.json",
+      "sha256": "90c8a244e0cfedfe7c284765e2583cf8182ebdc5551cfcc2f5eece18d5d7c507",
+      "created_utc": "2026-10-15T11:48:48.337152+00:00"
+    },
+    {
+      "private_receipt": "build/finland-reality-20261015/auth-20261015T115440Z/receipt.json",
+      "sha256": "bd36ca0825e89a6cb5cc752972577c6d311f8560934714a5268ab45862471e37",
+      "created_utc": "2026-10-15T11:54:44.877263+00:00"
+    }
+  ],
+  "authenticated_results": [
+    {
+      "placement": "backend-loopback",
+      "host": "65.109.249.222",
+      "protocol": "vless",
+      "sni": "de.wikipedia.org",
+      "results": [
+        {
+          "exit_code": 28,
+          "status": "000",
+          "bytes": "0",
+          "timing": [
+            "0.000000",
+            "8.001427"
+          ],
+          "passed": false
+        }
+      ]
+    },
+    {
+      "placement": "backend-loopback",
+      "host": "65.109.249.222",
+      "protocol": "vless",
+      "sni": "myket.ir",
+      "results": [
+        {
+          "exit_code": 28,
+          "status": "000",
+          "bytes": "0",
+          "timing": [
+            "0.000000",
+            "8.000434"
+          ],
+          "passed": false
+        }
+      ]
+    },
+    {
+      "placement": "backend-loopback",
+      "host": "65.109.249.222",
+      "protocol": "shadowsocks",
+      "sni": null,
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.148231",
+            "0.252292"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "placement": "backend-loopback",
+      "host": "171.22.132.226",
+      "protocol": "vless",
+      "sni": "de.wikipedia.org",
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.330790",
+            "0.384227"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "placement": "isolated-backend-127.0.0.1:19443",
+      "target": "myket.ir:443",
+      "sni": "de.wikipedia.org",
+      "result": {
+        "transfers": [
+          {
+            "exit_code": 28,
+            "status": "000",
+            "bytes": "0",
+            "timing": [
+              "0.000000",
+              "8.002279"
+            ],
+            "passed": false
+          }
+        ],
+        "exe_sha256": "8255dd939c34cf966cc91517b6324dd3c8d0bcf49ffac8beca049a38c46845ed",
+        "cleanup": "owned server and client stopped; no config files written",
+        "handshake_complete_in_server_log": false
+      }
+    },
+    {
+      "placement": "isolated-backend-127.0.0.1:19443",
+      "target": "de.wikipedia.org:443",
+      "sni": "de.wikipedia.org",
+      "result": {
+        "transfers": [
+          {
+            "exit_code": 0,
+            "status": "200",
+            "bytes": "1048576",
+            "timing": [
+              "5.449021",
+              "5.459039"
+            ],
+            "passed": true
+          }
+        ],
+        "exe_sha256": "8255dd939c34cf966cc91517b6324dd3c8d0bcf49ffac8beca049a38c46845ed",
+        "cleanup": "owned server and client stopped; no config files written",
+        "handshake_complete_in_server_log": true
+      }
+    }
+  ],
+  "target_tls": {
+    "65.109.249.222": [
+      {
+        "target": "myket.ir",
+        "sni": "de.wikipedia.org",
+        "addresses": [
+          "178.216.250.196",
+          "185.120.222.22"
+        ],
+        "timeout": true,
+        "partial": ""
+      },
+      {
+        "target": "myket.ir",
+        "sni": "myket.ir",
+        "addresses": [
+          "178.216.250.196",
+          "185.120.222.22"
+        ],
+        "timeout": true,
+        "partial": ""
+      },
+      {
+        "target": "de.wikipedia.org",
+        "sni": "de.wikipedia.org",
+        "addresses": [
+          "185.15.59.224",
+          "2a02:ec80:300:ed1a::1"
+        ],
+        "rc": 0,
+        "output": "CONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_128_GCM_SHA256\nPeer certificate: CN = *.wikipedia.org\nHash used: SHA256\nSignature type: ECDSA\nVerification: OK\nServer Temp Key: X25519, 253 bits\nDONE\n"
+      }
+    ],
+    "171.22.132.226": [
+      {
+        "target": "myket.ir",
+        "sni": "de.wikipedia.org",
+        "addresses": [
+          "178.216.250.196",
+          "185.120.222.22"
+        ],
+        "rc": 1,
+        "output": "Connecting to 185.120.222.22\n40F7686CF57D0000:error:0A000460:SSL routines:ssl3_read_bytes:tlsv1 alert no application protocol:../ssl/record/rec_layer_s3.c:918:SSL alert number 120\n"
+      },
+      {
+        "target": "myket.ir",
+        "sni": "myket.ir",
+        "addresses": [
+          "178.216.250.196",
+          "185.120.222.22"
+        ],
+        "rc": 0,
+        "output": "Connecting to 185.120.222.22\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nPeer certificate: CN=*.myket.ir\nHash used: SHA256\nSignature type: rsa_pss_rsae_sha256\nVerification: OK\nPeer Temp Key: X25519, 253 bits\nDONE\n"
+      },
+      {
+        "target": "de.wikipedia.org",
+        "sni": "de.wikipedia.org",
+        "addresses": [
+          "185.15.59.224",
+          "2a02:ec80:300:ed1a::1"
+        ],
+        "rc": 0,
+        "output": "Connecting to 2a02:ec80:300:ed1a::1\nCONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_128_GCM_SHA256\nPeer certificate: CN=*.wikipedia.org\nHash used: SHA256\nSignature type: ecdsa_secp256r1_sha256\nVerification: OK\nNegotiated TLS1.3 group: X25519MLKEM768\nDONE\n"
+      }
+    ]
+  },
+  "target_address_tests": [
+    {
+      "ip": "178.216.250.196",
+      "sni": "myket.ir",
+      "error_type": "ConnectionRefusedError",
+      "error": "[Errno 111] Connection refused",
+      "total_seconds": 1.1086090470198542
+    },
+    {
+      "ip": "185.120.222.22",
+      "sni": "myket.ir",
+      "error_type": "TimeoutError",
+      "error": "timed out",
+      "total_seconds": 5.004464314086363
+    }
+  ],
+  "final_state": {
+    "unit": "MainPID=508108\nNRestarts=0\nActiveState=active\n",
+    "xray_pids": [
+      "545541"
+    ],
+    "tunnel_config_sha256": "0eae1d57ab410231b20262451648c05e02a09fb21b483399b150360aa3453f69",
+    "diagnostic_ports_absent": true
+  },
+  "limits": [
+    "Functional checks, not throughput benchmarks",
+    "One verified user/SNI/fingerprint; all client variations not qualified",
+    "Source of remote refusal/drops unproven",
+    "Proposed Xray target update not applied"
+  ]
+}
