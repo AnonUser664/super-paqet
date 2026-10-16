@@ -1,0 +1,1581 @@
+{
+  "scope": {
+    "backend": "65.109.211.233",
+    "clients": [
+      "94.139.180.109",
+      "94.139.180.142"
+    ],
+    "other_backends_tested": false,
+    "production_modified": false
+  },
+  "candidate": {
+    "flags_outbound_return": [
+      "SA",
+      "SA"
+    ],
+    "encryption": "null",
+    "port": 29999,
+    "sessions_per_client": 4,
+    "shared_source": false,
+    "adaptive": true,
+    "mtu": 1350,
+    "kcp": "manual 0/30/2/nc1",
+    "windows": [
+      4096,
+      4096
+    ],
+    "workers_client_backend": [
+      1,
+      2
+    ],
+    "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+    "qualification": "10/10 exact payload gates across both clients; finite isolated tests, not deployment or lifetime/capacity qualification"
+  },
+  "tcp_icmp_controls": {
+    "94.139.180.109": {
+      "tcp": [
+        {
+          "port": 22,
+          "connected": true,
+          "banner": "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.18",
+          "seconds": 0.21395925001706928
+        },
+        {
+          "port": 80,
+          "connected": true,
+          "seconds": 0.09872478805482388
+        },
+        {
+          "port": 443,
+          "connected": true,
+          "seconds": 0.09188855101820081
+        },
+        {
+          "port": 2052,
+          "connected": false,
+          "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+          "seconds": 0.09092349500861019
+        },
+        {
+          "port": 2096,
+          "connected": false,
+          "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+          "seconds": 0.09630363807082176
+        },
+        {
+          "port": 8880,
+          "connected": true,
+          "seconds": 0.08592838700860739
+        },
+        {
+          "port": 29999,
+          "connected": false,
+          "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+          "seconds": 0.09558040206320584
+        },
+        {
+          "port": 41080,
+          "connected": false,
+          "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+          "seconds": 0.08569650596473366
+        }
+      ],
+      "icmp": {
+        "rc": 0,
+        "out": "PING 65.109.211.233 (65.109.211.233) 56(84) bytes of data.\n64 bytes from 65.109.211.233: icmp_seq=1 ttl=50 time=85.5 ms\n64 bytes from 65.109.211.233: icmp_seq=2 ttl=50 time=84.8 ms\n\n--- 65.109.211.233 ping statistics ---\n3 packets transmitted, 2 received, 33.3333% packet loss, time 2002ms\nrtt min/avg/max/mdev = 84.822/85.137/85.453/0.315 ms\n",
+        "err": ""
+      }
+    },
+    "94.139.180.142": {
+      "tcp": [
+        {
+          "port": 22,
+          "connected": false,
+          "error": "TimeoutError:timed out",
+          "seconds": 2.092308603983838
+        },
+        {
+          "port": 80,
+          "connected": true,
+          "seconds": 0.09509118105052039
+        },
+        {
+          "port": 443,
+          "connected": true,
+          "seconds": 0.09560921898810193
+        },
+        {
+          "port": 2052,
+          "connected": false,
+          "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+          "seconds": 0.0900937290280126
+        },
+        {
+          "port": 2096,
+          "connected": false,
+          "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+          "seconds": 0.08601193595677614
+        },
+        {
+          "port": 8880,
+          "connected": true,
+          "seconds": 0.09530980401905254
+        },
+        {
+          "port": 29999,
+          "connected": false,
+          "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+          "seconds": 0.09100650501204655
+        },
+        {
+          "port": 41080,
+          "connected": false,
+          "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+          "seconds": 0.09108410601038486
+        }
+      ],
+      "icmp": {
+        "rc": 0,
+        "out": "PING 65.109.211.233 (65.109.211.233) 56(84) bytes of data.\n64 bytes from 65.109.211.233: icmp_seq=1 ttl=50 time=90.6 ms\n64 bytes from 65.109.211.233: icmp_seq=2 ttl=50 time=90.5 ms\n\n--- 65.109.211.233 ping statistics ---\n3 packets transmitted, 2 received, 33.3333% packet loss, time 2003ms\nrtt min/avg/max/mdev = 90.451/90.501/90.551/0.050 ms\n",
+        "err": ""
+      }
+    }
+  },
+  "synthetic_raw_controls": {
+    "sent": 1176,
+    "matched": 1112,
+    "ports": [
+      22,
+      80,
+      443,
+      2052,
+      8880,
+      29999,
+      41080
+    ],
+    "sizes": [
+      64,
+      1200
+    ],
+    "copies": 3,
+    "directions": [
+      {
+        "src": "94.139.180.109",
+        "dst": "65.109.211.233",
+        "flags": {
+          "S": {
+            "sent": 42,
+            "matched": 42
+          },
+          "PA": {
+            "sent": 42,
+            "matched": 42
+          },
+          "SA": {
+            "sent": 42,
+            "matched": 42
+          },
+          "A": {
+            "sent": 42,
+            "matched": 42
+          },
+          "P": {
+            "sent": 42,
+            "matched": 42
+          },
+          "SAP": {
+            "sent": 42,
+            "matched": 42
+          },
+          "SEC": {
+            "sent": 42,
+            "matched": 42
+          }
+        }
+      },
+      {
+        "src": "65.109.211.233",
+        "dst": "94.139.180.109",
+        "flags": {
+          "S": {
+            "sent": 42,
+            "matched": 42
+          },
+          "PA": {
+            "sent": 42,
+            "matched": 32
+          },
+          "SA": {
+            "sent": 42,
+            "matched": 42
+          },
+          "A": {
+            "sent": 42,
+            "matched": 30
+          },
+          "P": {
+            "sent": 42,
+            "matched": 31
+          },
+          "SAP": {
+            "sent": 42,
+            "matched": 42
+          },
+          "SEC": {
+            "sent": 42,
+            "matched": 42
+          }
+        }
+      },
+      {
+        "src": "94.139.180.142",
+        "dst": "65.109.211.233",
+        "flags": {
+          "S": {
+            "sent": 42,
+            "matched": 42
+          },
+          "PA": {
+            "sent": 42,
+            "matched": 42
+          },
+          "SA": {
+            "sent": 42,
+            "matched": 42
+          },
+          "A": {
+            "sent": 42,
+            "matched": 42
+          },
+          "P": {
+            "sent": 42,
+            "matched": 42
+          },
+          "SAP": {
+            "sent": 42,
+            "matched": 42
+          },
+          "SEC": {
+            "sent": 42,
+            "matched": 42
+          }
+        }
+      },
+      {
+        "src": "65.109.211.233",
+        "dst": "94.139.180.142",
+        "flags": {
+          "S": {
+            "sent": 42,
+            "matched": 42
+          },
+          "PA": {
+            "sent": 42,
+            "matched": 33
+          },
+          "SA": {
+            "sent": 42,
+            "matched": 42
+          },
+          "A": {
+            "sent": 42,
+            "matched": 31
+          },
+          "P": {
+            "sent": 42,
+            "matched": 31
+          },
+          "SAP": {
+            "sent": 42,
+            "matched": 42
+          },
+          "SEC": {
+            "sent": 42,
+            "matched": 42
+          }
+        }
+      }
+    ],
+    "captures": {
+      "65.109.211.233": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n2293 packets captured\n2293 packets received by filter\n0 packets dropped by kernel\n",
+      "94.139.180.109": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n966 packets captured\n974 packets received by filter\n0 packets dropped by kernel\n",
+      "94.139.180.142": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n972 packets captured\n975 packets received by filter\n0 packets dropped by kernel\n"
+    }
+  },
+  "profiles": [
+    {
+      "private_directory": "auth-20261016T085520Z",
+      "created_utc": "2026-10-16T08:55:46.734859+00:00",
+      "variant": "S-PA-null",
+      "checks": [
+        {
+          "host": "94.139.180.109",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "S/PA",
+          "enc": "null",
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": false,
+              "error": "ConnectionResetError:[Errno 104] Connection reset by peer",
+              "seconds": 15.005541373044252
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "ConnectionResetError:[Errno 104] Connection reset by peer",
+              "seconds": 15.019342378014699
+            },
+            {
+              "method": "GET",
+              "bytes": 8388608,
+              "passed": false,
+              "error": "ConnectionResetError:[Errno 104] Connection reset by peer",
+              "seconds": 14.996120770927519
+            },
+            {
+              "method": "POST",
+              "bytes": 8388608,
+              "passed": false,
+              "error": "ConnectionResetError:[Errno 104] Connection reset by peer",
+              "seconds": 15.170303881983273
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "S/PA",
+          "enc": "null",
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": false,
+              "error": "ConnectionResetError:[Errno 104] Connection reset by peer",
+              "seconds": 15.004054796998389
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "ConnectionResetError:[Errno 104] Connection reset by peer",
+              "seconds": 15.027824027987663
+            },
+            {
+              "method": "GET",
+              "bytes": 8388608,
+              "passed": false,
+              "error": "ConnectionResetError:[Errno 104] Connection reset by peer",
+              "seconds": 15.149822787963785
+            },
+            {
+              "method": "POST",
+              "bytes": 8388608,
+              "passed": false,
+              "error": "ConnectionResetError:[Errno 104] Connection reset by peer",
+              "seconds": 15.12322646501707
+            }
+          ]
+        }
+      ],
+      "listener_health": null,
+      "cleanup": {
+        "65.109.211.233": "owned HTTP responder and listener stopped, script and config removed"
+      },
+      "capture_cleanup_errors": null
+    },
+    {
+      "private_directory": "auth-20261016T085910Z",
+      "created_utc": "2026-10-16T08:59:19.430894+00:00",
+      "variant": "S-S-null",
+      "checks": [
+        {
+          "host": "94.139.180.109",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "S/S",
+          "enc": "null",
+          "backend_port": 29999,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.012364514986984
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.023991774069145
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.025380286038853
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "S/S",
+          "enc": "null",
+          "backend_port": 29999,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.01152133900905
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.028306089050602
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.019600655999966
+            }
+          ]
+        }
+      ],
+      "listener_health": {
+        "health": "ok\n"
+      },
+      "cleanup": {
+        "65.109.211.233": "owned HTTP responder and listener stopped, script and config removed"
+      },
+      "capture_cleanup_errors": null,
+      "delivery": {
+        "variant": "S-S-null",
+        "backend_port": 29999,
+        "directions": [
+          {
+            "src": "94.139.180.109",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 135,
+            "matched_payload_frames": 28
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.109",
+            "sent_payload_frames": 530,
+            "matched_payload_frames": 0
+          },
+          {
+            "src": "94.139.180.142",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 177,
+            "matched_payload_frames": 30
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.142",
+            "sent_payload_frames": 318,
+            "matched_payload_frames": 5
+          }
+        ],
+        "capture_stats": {
+          "65.109.211.233": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n906 packets captured\n932 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.109": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n135 packets captured\n137 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.142": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n182 packets captured\n188 packets received by filter\n0 packets dropped by kernel\n"
+        }
+      }
+    },
+    {
+      "private_directory": "auth-20261016T090128Z",
+      "created_utc": "2026-10-16T09:09:33.424499+00:00",
+      "variant": "S-PA-aes",
+      "checks": [
+        {
+          "host": "94.139.180.109",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "S/PA",
+          "enc": "aes",
+          "backend_port": 29999,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.009756908984855
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.020318247959949
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.031884468044154
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "S/PA",
+          "enc": "aes",
+          "backend_port": 29999,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.008063153014518
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.025247615994886
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.0186076299869455
+            }
+          ]
+        }
+      ],
+      "listener_health": {
+        "health": "ok\n"
+      },
+      "cleanup": {
+        "65.109.211.233": "owned HTTP responder and listener stopped, script and config removed"
+      },
+      "capture_cleanup_errors": null,
+      "delivery": {
+        "variant": "S-PA-aes",
+        "backend_port": 29999,
+        "directions": [
+          {
+            "src": "94.139.180.109",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 160,
+            "matched_payload_frames": 28
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.109",
+            "sent_payload_frames": 558,
+            "matched_payload_frames": 3
+          },
+          {
+            "src": "94.139.180.142",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 151,
+            "matched_payload_frames": 28
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.142",
+            "sent_payload_frames": 297,
+            "matched_payload_frames": 2
+          }
+        ],
+        "capture_stats": {
+          "65.109.211.233": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n911 packets captured\n926 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.109": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n163 packets captured\n178 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.142": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n153 packets captured\n155 packets received by filter\n0 packets dropped by kernel\n"
+        }
+      }
+    },
+    {
+      "private_directory": "auth-20261016T091634Z",
+      "created_utc": "2026-10-16T09:16:42.037580+00:00",
+      "variant": "S-PA-aes",
+      "checks": [
+        {
+          "host": "94.139.180.109",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "S/PA",
+          "enc": "aes",
+          "backend_port": 41080,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.0073115470586345
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.021761708077975
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.02932728396263
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "S/PA",
+          "enc": "aes",
+          "backend_port": 41080,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.008572070975788
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.027940074971411
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 7.027524414996151
+            }
+          ]
+        }
+      ],
+      "listener_health": {
+        "health": "ok\n"
+      },
+      "cleanup": {
+        "65.109.211.233": "owned HTTP responder and listener stopped, script and config removed"
+      },
+      "capture_cleanup_errors": null,
+      "delivery": {
+        "variant": "S-PA-aes",
+        "backend_port": 41080,
+        "directions": [
+          {
+            "src": "94.139.180.109",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 168,
+            "matched_payload_frames": 31
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.109",
+            "sent_payload_frames": 531,
+            "matched_payload_frames": 3
+          },
+          {
+            "src": "94.139.180.142",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 143,
+            "matched_payload_frames": 28
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.142",
+            "sent_payload_frames": 314,
+            "matched_payload_frames": 1
+          }
+        ],
+        "capture_stats": {
+          "65.109.211.233": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n904 packets captured\n932 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.109": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n171 packets captured\n179 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.142": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n144 packets captured\n149 packets received by filter\n0 packets dropped by kernel\n"
+        }
+      }
+    },
+    {
+      "private_directory": "auth-20261016T091839Z",
+      "created_utc": "2026-10-16T09:18:49.533767+00:00",
+      "variant": "SA-SA-aes",
+      "checks": [
+        {
+          "host": "94.139.180.109",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "SA/SA",
+          "enc": "aes",
+          "backend_port": 41080,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+              "seconds": 0.5343720340169966
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.8539808120112866
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.7195882078958675
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "SA/SA",
+          "enc": "aes",
+          "backend_port": 41080,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+              "seconds": 0.40433503000531346
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.652966384019237
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.6957487490144558
+            }
+          ]
+        }
+      ],
+      "listener_health": {
+        "health": "ok\n"
+      },
+      "cleanup": {
+        "65.109.211.233": "owned HTTP responder and listener stopped, script and config removed"
+      },
+      "capture_cleanup_errors": null,
+      "delivery": {
+        "variant": "SA-SA-aes",
+        "backend_port": 41080,
+        "directions": [
+          {
+            "src": "94.139.180.109",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 937,
+            "matched_payload_frames": 935
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.109",
+            "sent_payload_frames": 1015,
+            "matched_payload_frames": 1010
+          },
+          {
+            "src": "94.139.180.142",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 929,
+            "matched_payload_frames": 929
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.142",
+            "sent_payload_frames": 933,
+            "matched_payload_frames": 933
+          }
+        ],
+        "capture_stats": {
+          "65.109.211.233": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n3899 packets captured\n3907 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.109": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n2284 packets captured\n2302 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.142": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n2115 packets captured\n2154 packets received by filter\n0 packets dropped by kernel\n"
+        }
+      }
+    },
+    {
+      "private_directory": "auth-20261016T091937Z",
+      "created_utc": "2026-10-16T09:19:49.679478+00:00",
+      "variant": "SA-SA-null",
+      "checks": [
+        {
+          "host": "94.139.180.109",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "SA/SA",
+          "enc": "null",
+          "backend_port": 41080,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+              "seconds": 0.37920638103969395
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.7803926159394905
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.675205915933475
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "SA/SA",
+          "enc": "null",
+          "backend_port": 41080,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+              "seconds": 0.3211748000467196
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.945815297018271
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.779529937019106
+            }
+          ]
+        }
+      ],
+      "listener_health": {
+        "health": "ok\n"
+      },
+      "cleanup": {
+        "65.109.211.233": "owned HTTP responder and listener stopped, script and config removed"
+      },
+      "capture_cleanup_errors": null,
+      "delivery": {
+        "variant": "SA-SA-null",
+        "backend_port": 41080,
+        "directions": [
+          {
+            "src": "94.139.180.109",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 923,
+            "matched_payload_frames": 918
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.109",
+            "sent_payload_frames": 1000,
+            "matched_payload_frames": 999
+          },
+          {
+            "src": "94.139.180.142",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 920,
+            "matched_payload_frames": 920
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.142",
+            "sent_payload_frames": 920,
+            "matched_payload_frames": 912
+          }
+        ],
+        "capture_stats": {
+          "65.109.211.233": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n3847 packets captured\n3859 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.109": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n2239 packets captured\n2268 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.142": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n2062 packets captured\n2077 packets received by filter\n0 packets dropped by kernel\n"
+        }
+      }
+    },
+    {
+      "private_directory": "auth-20261016T092031Z",
+      "created_utc": "2026-10-16T09:20:59.765883+00:00",
+      "variant": "SA-SA-aes",
+      "checks": [
+        {
+          "host": "94.139.180.109",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "SA/SA",
+          "enc": "aes",
+          "backend_port": 29999,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+              "seconds": 0.6106198919005692
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.6863083620555699
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.7020251359790564
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "SA/SA",
+          "enc": "aes",
+          "backend_port": 29999,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+              "seconds": 0.39127646503038704
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.914792423020117
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.8038391550071537
+            }
+          ]
+        }
+      ],
+      "listener_health": {
+        "health": "ok\n"
+      },
+      "cleanup": {
+        "65.109.211.233": "owned HTTP responder and listener stopped, script and config removed"
+      },
+      "capture_cleanup_errors": null,
+      "delivery": {
+        "variant": "SA-SA-aes",
+        "backend_port": 29999,
+        "directions": [
+          {
+            "src": "94.139.180.109",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 935,
+            "matched_payload_frames": 929
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.109",
+            "sent_payload_frames": 988,
+            "matched_payload_frames": 978
+          },
+          {
+            "src": "94.139.180.142",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 928,
+            "matched_payload_frames": 928
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.142",
+            "sent_payload_frames": 945,
+            "matched_payload_frames": 924
+          }
+        ],
+        "capture_stats": {
+          "65.109.211.233": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n3849 packets captured\n3874 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.109": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n2130 packets captured\n2142 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.142": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n2116 packets captured\n2145 packets received by filter\n0 packets dropped by kernel\n"
+        }
+      }
+    },
+    {
+      "private_directory": "auth-20261016T092146Z",
+      "created_utc": "2026-10-16T09:22:22.098190+00:00",
+      "variant": "SA-SA-null",
+      "checks": [
+        {
+          "host": "94.139.180.109",
+          "mode": "isolated_four_carriers_large_transfer_recheck",
+          "flags": "SA/SA",
+          "enc": "null",
+          "backend_port": 29999,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+              "seconds": 0.37331764807458967
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.8124700479675084
+            },
+            {
+              "method": "GET",
+              "bytes": 8388608,
+              "passed": true,
+              "status": 200,
+              "received": 8388608,
+              "sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+              "seconds": 2.8433144240407273
+            },
+            {
+              "method": "POST",
+              "bytes": 8388608,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+              "seconds": 2.3234407749259844
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.36944585503079
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "mode": "isolated_four_carriers_large_transfer_recheck",
+          "flags": "SA/SA",
+          "enc": "null",
+          "backend_port": 29999,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+              "seconds": 0.385608590033371
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.7662931159720756
+            },
+            {
+              "method": "GET",
+              "bytes": 8388608,
+              "passed": true,
+              "status": 200,
+              "received": 8388608,
+              "sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+              "seconds": 3.0500260639819317
+            },
+            {
+              "method": "POST",
+              "bytes": 8388608,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+              "seconds": 2.2092438600375317
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.4880213409778662
+            }
+          ]
+        }
+      ],
+      "listener_health": {
+        "health": "ok\n"
+      },
+      "cleanup": {
+        "65.109.211.233": "owned HTTP responder and listener stopped, script and config removed"
+      },
+      "capture_cleanup_errors": null,
+      "delivery": {
+        "variant": "SA-SA-null",
+        "backend_port": 29999,
+        "directions": [
+          {
+            "src": "94.139.180.109",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 6755,
+            "matched_payload_frames": 6731
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.109",
+            "sent_payload_frames": 8468,
+            "matched_payload_frames": 8419
+          },
+          {
+            "src": "94.139.180.142",
+            "dst": "65.109.211.233",
+            "sent_payload_frames": 6738,
+            "matched_payload_frames": 6738
+          },
+          {
+            "src": "65.109.211.233",
+            "dst": "94.139.180.142",
+            "sent_payload_frames": 8287,
+            "matched_payload_frames": 8246
+          }
+        ],
+        "capture_stats": {
+          "65.109.211.233": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n30401 packets captured\n30407 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.109": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n15794 packets captured\n15812 packets received by filter\n0 packets dropped by kernel\n",
+          "94.139.180.142": "tcpdump: listening on ens160, link-type EN10MB (Ethernet), snapshot length 1600 bytes\n15427 packets captured\n15454 packets received by filter\n0 packets dropped by kernel\n"
+        }
+      }
+    }
+  ],
+  "egress_controls": [
+    {
+      "name": "warp-status",
+      "rc": 0,
+      "out": "Status update: Connected\nNetwork: healthy\n",
+      "err": "",
+      "seconds": 0.013771087978966534
+    },
+    {
+      "name": "warp-stats",
+      "rc": 0,
+      "out": "Tunnel Protocol: WireGuard\nEndpoints: 162.159.193.7, ::\nTime since last handshake: 2s\nSent: 777.2kB; Received: 5.4MB\nEstimated latency: 3ms\nEstimated loss: 0.00%\n",
+      "err": "",
+      "seconds": 0.012834265944547951
+    },
+    {
+      "name": "warp-link",
+      "rc": 0,
+      "out": "4: CloudflareWARP: <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> mtu 1280 qdisc mq state UNKNOWN mode DEFAULT group default qlen 500\n    link/none \n    RX:  bytes packets errors dropped  missed   mcast           \n       5401195   13318      0       0       0       0 \n    TX:  bytes packets errors dropped carrier collsns           \n        777758    5052      0       0       0       0 \n",
+      "err": "",
+      "seconds": 0.008639830979518592
+    },
+    {
+      "name": "route",
+      "rc": 0,
+      "out": "1.1.1.1 via 172.31.1.1 dev eth0 src 65.109.211.233 uid 0 \n    cache \n",
+      "err": "",
+      "seconds": 0.005036790971644223
+    },
+    {
+      "name": "policy-routes",
+      "rc": 0,
+      "out": "100.96.0.0/16 dev CloudflareWARP proto static scope link \n162.159.36.1 dev CloudflareWARP proto static scope link \n162.159.137.65 dev CloudflareWARP proto static scope link \n162.159.138.65 dev CloudflareWARP proto static scope link \n162.159.197.4 dev CloudflareWARP proto static scope link \n172.64.128.0/20 dev CloudflareWARP proto static scope link \n",
+      "err": "",
+      "seconds": 0.005562273901887238
+    },
+    {
+      "name": "dns-speed.cloudflare.com-1.1.1.1",
+      "rc": 0,
+      "out": "162.159.140.220\n172.66.0.218\n",
+      "err": "",
+      "seconds": 0.05240065499674529
+    },
+    {
+      "name": "dns-speed.cloudflare.com-8.8.8.8",
+      "rc": 0,
+      "out": "162.159.140.220\n172.66.0.218\n",
+      "err": "",
+      "seconds": 0.06271359499078244
+    },
+    {
+      "name": "dns-speed.cloudflare.com-127.0.0.53",
+      "rc": 0,
+      "out": "172.66.0.218\n162.159.140.220\n",
+      "err": "",
+      "seconds": 0.06617786397691816
+    },
+    {
+      "name": "dns-myket.ir-1.1.1.1",
+      "rc": 0,
+      "out": "185.120.222.22\n178.216.250.196\n",
+      "err": "",
+      "seconds": 0.04260672500822693
+    },
+    {
+      "name": "dns-myket.ir-8.8.8.8",
+      "rc": 0,
+      "out": "185.120.222.22\n178.216.250.196\n",
+      "err": "",
+      "seconds": 0.04976645694114268
+    },
+    {
+      "name": "dns-myket.ir-127.0.0.53",
+      "rc": 0,
+      "out": "185.120.222.22\n178.216.250.196\n",
+      "err": "",
+      "seconds": 0.04238671297207475
+    },
+    {
+      "name": "dns-de.wikipedia.org-1.1.1.1",
+      "rc": 0,
+      "out": "dyna.wikimedia.org.\n185.15.59.224\n",
+      "err": "",
+      "seconds": 0.03555343300104141
+    },
+    {
+      "name": "dns-de.wikipedia.org-8.8.8.8",
+      "rc": 0,
+      "out": "dyna.wikimedia.org.\n185.15.59.224\n",
+      "err": "",
+      "seconds": 0.13517833000514656
+    },
+    {
+      "name": "dns-de.wikipedia.org-127.0.0.53",
+      "rc": 0,
+      "out": "dyna.wikimedia.org.\n185.15.59.224\n",
+      "err": "",
+      "seconds": 0.03640902298502624
+    },
+    {
+      "name": "curl-eth0-https://speed.cloudflare.com/__down?bytes=65536",
+      "rc": 0,
+      "out": "200 65536 0.188665 0.190055",
+      "err": "",
+      "seconds": 0.21523263992276043
+    },
+    {
+      "name": "curl-eth0-https://www.wikipedia.org",
+      "rc": 0,
+      "out": "200 122197 0.217498 0.295758",
+      "err": "",
+      "seconds": 0.32019861799199134
+    },
+    {
+      "name": "curl-eth0-https://1.1.1.1/cdn-cgi/trace",
+      "rc": 0,
+      "out": "200 193 0.099396 0.099455",
+      "err": "",
+      "seconds": 0.11195625294931233
+    },
+    {
+      "name": "curl-CloudflareWARP-https://speed.cloudflare.com/__down?bytes=65536",
+      "rc": 0,
+      "out": "200 65536 0.304053 0.309639",
+      "err": "",
+      "seconds": 0.33534447802230716
+    },
+    {
+      "name": "curl-CloudflareWARP-https://www.wikipedia.org",
+      "rc": 0,
+      "out": "200 122197 0.194765 0.272730",
+      "err": "",
+      "seconds": 0.29313528700731695
+    },
+    {
+      "name": "curl-CloudflareWARP-https://1.1.1.1/cdn-cgi/trace",
+      "rc": 0,
+      "out": "200 192 0.113164 0.113291",
+      "err": "",
+      "seconds": 0.12538371793925762
+    },
+    {
+      "name": "tls-myket.ir:443",
+      "rc": 1,
+      "out": "",
+      "err": "40E7DA11547F0000:error:8000006F:system library:BIO_connect:Connection refused:../crypto/bio/bio_sock2.c:125:calling connect()\n40E7DA11547F0000:error:10000067:BIO routines:BIO_connect:connect error:../crypto/bio/bio_sock2.c:127:\n40E7DA11547F0000:error:8000006F:system library:BIO_connect:Connection refused:../crypto/bio/bio_sock2.c:125:calling connect()\n40E7DA11547F0000:error:10000067:BIO routines:BIO_connect:connect error:../crypto/bio/bio_sock2.c:127:\nconnect:errno=111\n",
+      "seconds": 0.22582658601459116
+    },
+    {
+      "name": "tls-de.wikipedia.org:443",
+      "rc": 0,
+      "out": "",
+      "err": "CONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nCiphersuite: TLS_AES_128_GCM_SHA256\nPeer certificate: CN = *.wikipedia.org\nHash used: SHA256\nSignature type: ECDSA\nVerification: OK\nServer Temp Key: X25519, 253 bits\nDONE\n",
+      "seconds": 0.11862981505692005
+    }
+  ],
+  "backend_application_controls": [
+    {
+      "host": "65.109.211.233",
+      "mode": "backend_loopback",
+      "protocol": "vless",
+      "port": 443,
+      "results": [
+        {
+          "exit_code": 35,
+          "status": "000",
+          "bytes": "0",
+          "timing": [
+            "0.000000",
+            "2.957589"
+          ],
+          "passed": false
+        }
+      ]
+    },
+    {
+      "host": "65.109.211.233",
+      "mode": "backend_loopback",
+      "protocol": "shadowsocks",
+      "port": 8880,
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.128568",
+            "0.175924"
+          ],
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "final_state": {
+    "65.109.211.233": {
+      "config_unchanged": true,
+      "binary_unchanged": true,
+      "config_sha256": "0eae1d57ab410231b20262451648c05e02a09fb21b483399b150360aa3453f69",
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "service": "MainPID=508108\nNRestarts=0\nActiveState=active\n",
+      "temporary_files": [],
+      "temporary_dirs": [],
+      "diagnostic_units": "  UNIT LOAD ACTIVE SUB DESCRIPTION\n0 loaded units listed.\nTo show all installed unit files use 'systemctl list-unit-files'.\n",
+      "xray": [
+        {
+          "pid": "545541",
+          "cmdline": [
+            "/usr/local/bin/xray",
+            "run",
+            "-c",
+            "/usr/local/bin/config.json",
+            ""
+          ],
+          "cwd": "/usr/local/bin",
+          "stdout": "/usr/local/bin/.xray-controller.log",
+          "start_ticks": "62826792"
+        }
+      ],
+      "assigned_global_ipv4": [
+        "65.109.211.233",
+        "172.16.0.2"
+      ],
+      "remaining_firewall_chain_lines": [
+        ":SPQ_89dfca26cebdO - [0:0]",
+        ":SPQ_89dfca26cebdO - [0:0]",
+        ":SPQ_89dfca26cebdP - [0:0]",
+        ":SPQ_89dfca26cebdI - [0:0]"
+      ]
+    },
+    "94.139.180.109": {
+      "config_unchanged": true,
+      "binary_unchanged": true,
+      "config_sha256": "dbf05d1e4e7030861ff87902fd876711f5708418a4381c96b0d9ff05cff8f639",
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "service": "MainPID=274584\nNRestarts=0\nActiveState=active\n",
+      "temporary_files": [],
+      "temporary_dirs": [],
+      "diagnostic_units": "  UNIT LOAD ACTIVE SUB DESCRIPTION\n0 loaded units listed.\nTo show all installed unit files use 'systemctl list-unit-files'.\n",
+      "xray": []
+    },
+    "94.139.180.142": {
+      "config_unchanged": true,
+      "binary_unchanged": true,
+      "config_sha256": "9f355633a375317d636ccf1f76398d7a3db3d721708961d322799c78766fd045",
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "service": "MainPID=16954\nNRestarts=0\nActiveState=active\n",
+      "temporary_files": [],
+      "temporary_dirs": [],
+      "diagnostic_units": "  UNIT LOAD ACTIVE SUB DESCRIPTION\n0 loaded units listed.\nTo show all installed unit files use 'systemctl list-unit-files'.\n",
+      "xray": []
+    }
+  },
+  "private_artifacts": [
+    {
+      "path": "auth-20261016T085520Z/receipt.json",
+      "sha256": "f4bab16e6421e6b494e60a24a34b1c17bf0f23632ac90d3459678432a55ccd0b"
+    },
+    {
+      "path": "auth-20261016T085547Z/receipt.json",
+      "sha256": "510a0ed4d1f54c56d0106e4b68839689522d7790ac7e51ffa02ae8441fe9e671"
+    },
+    {
+      "path": "auth-20261016T085800Z/receipt.json",
+      "sha256": "36c1386d9c17df310bf7f5ee867f9aa2d8cc027d98b83543c33b38dba52a69c2"
+    },
+    {
+      "path": "auth-20261016T085910Z/receipt.json",
+      "sha256": "252a11453f7494d6dfd433a50ebd3b57923113610770c091dff1a32315409b7b"
+    },
+    {
+      "path": "auth-20261016T090044Z/receipt.json",
+      "sha256": "4e2344d43309a4de629ffeb4ed38ba8cf20edb6eed1ff33cf26cdcbade3c54dd"
+    },
+    {
+      "path": "auth-20261016T090128Z/receipt.json",
+      "sha256": "567e4ad5fa975144739dbf0298973a71ff516d44a95b8f2b58841a1c6e80c731"
+    },
+    {
+      "path": "auth-20261016T091454Z/receipt.json",
+      "sha256": "35ea5ae2a9c44704b3542140028a2d4d4f75f03a48a7a2aea7d5d86d8d39f117"
+    },
+    {
+      "path": "auth-20261016T091540Z/receipt.json",
+      "sha256": "11fe76d8cb3555f687ad6834c41db22435e219bc0d5efe867206a88e7d2819be"
+    },
+    {
+      "path": "auth-20261016T091634Z/receipt.json",
+      "sha256": "5bf549be2647613535e90b856309b12ccf96d88e61fd1500de2ef2f062e3360c"
+    },
+    {
+      "path": "auth-20261016T091754Z/receipt.json",
+      "sha256": "fd4e3950969dfd2b411fdbbbb885753469f41e6332a1e5a8c92ef1e2735675b8"
+    },
+    {
+      "path": "auth-20261016T091839Z/receipt.json",
+      "sha256": "3d909448525ff425ac5fd997094a258f16e0fc22109b8ef6fb778309abd8e669"
+    },
+    {
+      "path": "auth-20261016T091937Z/receipt.json",
+      "sha256": "b85ce5afedab4a456395848ac97eb401d6e14af3fb0fd84268565984e989dac0"
+    },
+    {
+      "path": "auth-20261016T092031Z/receipt.json",
+      "sha256": "4d9fe82d6e3db6f8940ce973be3a6b44e9a5358f3454db8089321f43268db2e3"
+    },
+    {
+      "path": "auth-20261016T092146Z/receipt.json",
+      "sha256": "80dbf24bba78675de32891d516aff9eb3f4b1d274acf5d3ada441acf8b62cfe2"
+    },
+    {
+      "path": "auth-20261016T092327Z/checkpoint.json",
+      "sha256": "190380cd1b6734e031818509f762fc3c10b61c1a52859db9935f042641779d79"
+    },
+    {
+      "path": "auth-20261016T092407Z/receipt.json",
+      "sha256": "a36a16e2e72df91d76ce63a419b74f303c60b9a3ec465d2e12946fb57abf1927"
+    },
+    {
+      "path": "inventory-20261016T085133Z/65.109.211.233.json",
+      "sha256": "94895487fdf63d854b15cd2e62908735c223324010b2d1371f26b8d43309c020"
+    },
+    {
+      "path": "inventory-20261016T085133Z/94.139.180.109.json",
+      "sha256": "8fc045214f742fd73ae5b3570077be6ccff503aa1d56aedf29851f1a6567b3bb"
+    },
+    {
+      "path": "inventory-20261016T085133Z/94.139.180.142.json",
+      "sha256": "2ce3a5622ad749a966a50a367d264fb5fc22fd900d43452534a2d7ddbb01b54e"
+    },
+    {
+      "path": "raw-20261016T085246Z/receipt.json",
+      "sha256": "fd0239de0a024492cd200c276faf89b8da1056a9fdd74b058ea5d154b94370fc"
+    },
+    {
+      "path": "reachability-20261016T085118Z/94.139.180.109.json",
+      "sha256": "66c09b9937b4dffe024e562fe7d44c07cfc5cd23b7c8fe631bf8e1f9896d6c06"
+    },
+    {
+      "path": "reachability-20261016T085118Z/94.139.180.142.json",
+      "sha256": "1f46c627347e2f3afd6c253cfc6c0f9d99b501536e62717f9dd2fc9c622a2220"
+    }
+  ]
+}

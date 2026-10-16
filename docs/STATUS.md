@@ -1,3 +1,17 @@
+# Finland .233 path investigation — 16 October 2026
+
+65.109.211.233 is reachable from both active clients and has a working isolated
+raw-KCP candidate: **SA/SA flags, null encryption, port 29999, four independent
+source-port carriers**. Both clients pass all ten larger recheck gates, including
+8 MiB upload/download bodies verified by SHA-256. S/PA and S/S controls fail;
+AES and changing the port alone do not fix S/PA. Captures show severe selective
+real-traffic loss on failed profiles, rather than a complete IP outage.
+Finland DNS/WARP and backend Shadowsocks pass, unlike France's earlier failure;
+Reality still fails independently on loopback with its Myket target unreachable.
+Production still references .249.222, which is no longer assigned on this host.
+No production config/service was changed; all test resources were cleaned up.
+See the [profile comparisons and qualification limits](FINLAND-233-PATH-2026-10-16.md).
+
 # France path investigation — 16 October 2026
 
 France's current S/PA raw-KCP profile passes verified 8 MiB transfers in both
