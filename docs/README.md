@@ -14,6 +14,7 @@ checkpoints and do not supersede the current status.
 
 | Document | Purpose |
 |---|---|
+| [Germany Reality diagnosis — 16 October](GERMANY-REALITY-2026-10-16.md) | Repeated loopback failures, Myket per-address controls and a verified isolated target candidate; no live changes. |
 | [Retired Germany address — 16 October](RETIRED-GERMANY-IP-2026-10-16.md) | Five-host active-use audit, legacy SIT/startup/socket cleanup and current deployment instructions. |
 | [Common SA/SA rollout — 16 October](GERMANY-SA-ROLLOUT-2026-10-16.md) | Germany aligned with France/Finland; live Shadowsocks acceptance and preserved unrelated paths. |
 | [Germany path repair — 16 October](GERMANY-PATH-2026-10-16.md) | Missing secondary address, verified Shadowsocks fix on both clients, failed Reality gates and retained S/PA profile. |

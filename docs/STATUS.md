@@ -1,3 +1,16 @@
+# Germany Reality diagnosis — 16 October 2026
+
+Repeated backend-loopback Reality checks pass only 2/8, while Shadowsocks passes.
+Germany's external Reality handshake target `myket.ir` resolves to .196 (TCP/TLS
+impaired, many SYN-SENT sockets) and .22 (responsive). Isolated Reality using
+pinned 185.120.222.22:443 passes 2/2 plus a fresh six-request recheck, with the same
+credentials, SNI and server routing policy. The .196 variant passes 0/2; hostname
+Myket passes 0/4. This points to the backend-to-handshake-target dependency, not
+proof of client-to-backend raw-tunnel filtering. Precise DNS fallback and every
+post-handshake failure are not fully attributed. No live Xray or tunnel setting
+changed; pinned .22 remains a backend-only candidate. See the
+[controls and remaining limits](GERMANY-REALITY-2026-10-16.md).
+
 # Retired Germany address removed from active use — 16 October 2026
 
 Germany uses only 91.107.251.85 for the raw tunnel; both clients forward Germany
