@@ -1,3 +1,18 @@
+# Current common SA/SA profile — 16 October 2026
+
+Current snapshots: [Germany](91.107.251.85.yaml), [Finland](65.109.211.233.yaml),
+[France](171.22.132.226.yaml), [client .109](94.139.180.109.yaml) and
+[client .142](94.139.180.142.yaml). All countries now use SA/SA, null encryption,
+port 29999 and four independent client source ports. The backend transport
+settings match after excluding host addresses/interface metadata. Germany's
+unassigned .233 listener is removed and its application targets remain backend
+loopback. The obsolete Germany snapshot filename is replaced with .85.
+Four complete authenticated Shadowsocks 1 MiB transfers pass per client on
+production port 8001. Reality remains unqualified by user direction. Rollback
+protection, hashes and preservation checks are in the
+[rollout record](../GERMANY-SA-ROLLOUT-2026-10-16.md). The sections below describe
+earlier dated checkpoints and do not override this snapshot.
+
 # Germany target repair — 16 October 2026
 
 The two client YAML snapshots now contain Germany's accepted loopback targets:

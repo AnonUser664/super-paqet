@@ -1,5 +1,10 @@
 # Germany address and forward-target repair — 16 October 2026
 
+**Later rollout:** Germany is now SA/SA on both clients and backend, matching
+France/Finland; the unused .233 listener is removed. See the
+[accepted flag rollout](GERMANY-SA-ROLLOUT-2026-10-16.md). The chronology below
+describes the earlier target repair.
+
 Germany's usable endpoint is **91.107.251.85**. The host's current kernel IPv4
 address inventory contains that address but not **116.202.177.233**. Both clients
 already connect their Germany raw carrier to .85, but their application forwards

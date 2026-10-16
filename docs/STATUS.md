@@ -1,3 +1,17 @@
+# All backends aligned to SA/SA — 16 October 2026
+
+Germany now matches France/Finland: **SA outbound / SA return, null encryption,
+port 29999, adaptation enabled and four independent client source ports**.
+Germany uses 91.107.251.85; its obsolete unassigned .233 listener is removed.
+Both clients retain Germany's backend-loopback application destinations.
+All three backends' transport parameters match; their host addresses/interfaces
+remain specific to each machine. Eight authenticated 1 MiB Shadowsocks transfers
+pass through production port 8001 (four per client). Reality remains excluded
+from acceptance at the user's direction. Germany's flag change replaces its
+carriers; France/Finland configurations and carrier IDs remain unchanged.
+No tunnel main process or Xray process restarted; warn logging and observers
+remain active. See the [SA/SA rollout record](GERMANY-SA-ROLLOUT-2026-10-16.md).
+
 # Germany Shadowsocks repair — 16 October 2026
 
 Germany uses **91.107.251.85:29999, S outbound / PA return, null encryption and

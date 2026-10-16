@@ -10,9 +10,9 @@ peers:
       backend: packet
       tcp:
         local_flag:
-        - S
+        - SA
         remote_flag:
-        - PA
+        - SA
     adaptive: true
     packet_workers: 1
     kcp:

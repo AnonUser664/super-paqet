@@ -1,0 +1,329 @@
+{
+  "operation": "align_germany_sa_sa_all_active_hosts",
+  "created_utc": "2026-10-16T10:39:07.921161+00:00",
+  "production_services_modified": true,
+  "routes": [
+    {
+      "host": "94.139.180.109",
+      "protocol": "shadowsocks",
+      "forward": 8001,
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.447292",
+            "1.476851"
+          ],
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.537722",
+            "1.756245"
+          ],
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.540057",
+            "0.860686"
+          ],
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.493604",
+            "1.576358"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "host": "94.139.180.142",
+      "protocol": "shadowsocks",
+      "forward": 8001,
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.542671",
+            "1.637605"
+          ],
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.430152",
+            "1.491315"
+          ],
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.408041",
+            "0.843231"
+          ],
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.404388",
+            "0.587880"
+          ],
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "backup_directory": "/root/super-paqet/germany-sa-20261016T103900Z",
+  "reality_qualification": "excluded by user instruction",
+  "probe_sha256": "402c34d5d537a48c858d6d227c1e660eda8bf8abe9d1258d54faa66b8b263b78",
+  "removed_unassigned_listeners": [
+    "116.202.177.233:29999"
+  ],
+  "staged": {
+    "91.107.251.85": {
+      "host": "91.107.251.85",
+      "finland": false,
+      "before_sha256": "d5452e855a8a943fc658c5700f762e7c57cab5292ade3c187043933230cc4475",
+      "original_sha256": "07bfcb3ff2622a1ea45885767d33628f321216bbc742b9534e3653bab5d8037b",
+      "candidate_sha256": "70f95f0c702bd940835f27c11f1ab343c64ba15bbc807eac807754ce6d9cd181"
+    },
+    "94.139.180.109": {
+      "host": "94.139.180.109",
+      "finland": false,
+      "before_sha256": "7b6592b96c9ceaef8a986256cd78785a0cc0893da3d0ea8d18af99347839228c",
+      "original_sha256": "7b6592b96c9ceaef8a986256cd78785a0cc0893da3d0ea8d18af99347839228c",
+      "candidate_sha256": "6d7cf00787ca7be83e2675f1ebb47bf6a479a47773eb6c952ab8597197fe4647"
+    },
+    "94.139.180.142": {
+      "host": "94.139.180.142",
+      "finland": false,
+      "before_sha256": "60f22e20efb6cbc7a7766145e37d94c7bf2c24ca73aa094e9e8f3a52b9043784",
+      "original_sha256": "60f22e20efb6cbc7a7766145e37d94c7bf2c24ca73aa094e9e8f3a52b9043784",
+      "candidate_sha256": "144db49b3e9ca3ef352df06040fce083463888a333e670d781bb160de92f4558"
+    }
+  },
+  "activation_utc": "2026-10-16 10:41:22 UTC",
+  "scheduled": [
+    "91.107.251.85",
+    "94.139.180.109",
+    "94.139.180.142"
+  ],
+  "applied": {
+    "91.107.251.85": {
+      "rollback": false,
+      "started_unix": 1792147282.0693622,
+      "host": "91.107.251.85",
+      "ok": true,
+      "config_sha256": "70f95f0c702bd940835f27c11f1ab343c64ba15bbc807eac807754ce6d9cd181",
+      "metrics": {
+        "super_paqet_config_revision": 2.0,
+        "super_paqet_config_degraded": 0.0
+      },
+      "service": "MainPID=1241390\nNRestarts=0\nActiveState=active\n"
+    },
+    "94.139.180.109": {
+      "rollback": false,
+      "started_unix": 1792147282.236746,
+      "host": "94.139.180.109",
+      "ok": true,
+      "config_sha256": "6d7cf00787ca7be83e2675f1ebb47bf6a479a47773eb6c952ab8597197fe4647",
+      "metrics": {
+        "super_paqet_config_revision": 9.0,
+        "super_paqet_config_degraded": 0.0
+      },
+      "service": "MainPID=274584\nNRestarts=0\nActiveState=active\n"
+    },
+    "94.139.180.142": {
+      "rollback": false,
+      "started_unix": 1792147282.2563193,
+      "host": "94.139.180.142",
+      "ok": true,
+      "config_sha256": "144db49b3e9ca3ef352df06040fce083463888a333e670d781bb160de92f4558",
+      "metrics": {
+        "super_paqet_config_revision": 6.0,
+        "super_paqet_config_degraded": 0.0
+      },
+      "service": "MainPID=16954\nNRestarts=0\nActiveState=active\n"
+    }
+  },
+  "all_backend_transport_parameters_equal": true,
+  "france_finland_configs_and_carriers_unchanged": true,
+  "accepted": [
+    "91.107.251.85",
+    "94.139.180.109",
+    "94.139.180.142"
+  ],
+  "probe_removed": [
+    "94.139.180.109",
+    "94.139.180.142"
+  ],
+  "source": {
+    "path": "build/germany-sa-20261016/auth-20261016T103900Z/receipt.json",
+    "sha256": "727193c1826f973cf9ea21089c352b65020a27b900531fcfeb9f11cf40b138e9"
+  },
+  "before": {
+    "91.107.251.85": {
+      "unix_time": 1792147150.3412726,
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "config_sha256": "d5452e855a8a943fc658c5700f762e7c57cab5292ade3c187043933230cc4475",
+      "xray_pids": [
+        "1283747"
+      ],
+      "service": "MainPID=1241390\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+      "observer": "MainPID=1242283\nActiveState=active\n"
+    },
+    "94.139.180.109": {
+      "unix_time": 1792147154.9651906,
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "config_sha256": "7b6592b96c9ceaef8a986256cd78785a0cc0893da3d0ea8d18af99347839228c",
+      "xray_pids": [],
+      "service": "MainPID=274584\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+      "observer": "MainPID=275363\nActiveState=active\n"
+    },
+    "94.139.180.142": {
+      "unix_time": 1792147158.1355762,
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "config_sha256": "60f22e20efb6cbc7a7766145e37d94c7bf2c24ca73aa094e9e8f3a52b9043784",
+      "xray_pids": [],
+      "service": "MainPID=16954\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+      "observer": "MainPID=16955\nActiveState=active\n"
+    },
+    "65.109.211.233": {
+      "unix_time": 1792147161.4551294,
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "config_sha256": "dbe230b664b68f1db07016abc80187617a8c7ba436fd02ae6ef9c2601418e9c3",
+      "xray_pids": [
+        "760308"
+      ],
+      "service": "MainPID=508108\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+      "observer": "MainPID=509054\nActiveState=active\n"
+    },
+    "171.22.132.226": {
+      "unix_time": 1792147190.6828218,
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "config_sha256": "8a38687af7b3453bf4a4337a1d6d50711a7b3232d5cc631866e18e99e618b800",
+      "xray_pids": [
+        "3591912"
+      ],
+      "service": "ActiveState=active\nUnitFileState=enabled\nMainPID=3389657\nNRestarts=0\n",
+      "observer": "ActiveState=active\nMainPID=3390628\n"
+    }
+  },
+  "after": {
+    "91.107.251.85": {
+      "unix_time": 1792147298.2417834,
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "config_sha256": "70f95f0c702bd940835f27c11f1ab343c64ba15bbc807eac807754ce6d9cd181",
+      "xray_pids": [
+        "1283747"
+      ],
+      "service": "MainPID=1241390\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+      "observer": "MainPID=1242283\nActiveState=active\n"
+    },
+    "94.139.180.109": {
+      "unix_time": 1792147299.0697856,
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "config_sha256": "6d7cf00787ca7be83e2675f1ebb47bf6a479a47773eb6c952ab8597197fe4647",
+      "xray_pids": [],
+      "service": "MainPID=274584\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+      "observer": "MainPID=275363\nActiveState=active\n",
+      "germany_source_ports": [
+        34565,
+        42160,
+        54340,
+        54702
+      ]
+    },
+    "94.139.180.142": {
+      "unix_time": 1792147300.0100791,
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "config_sha256": "144db49b3e9ca3ef352df06040fce083463888a333e670d781bb160de92f4558",
+      "xray_pids": [],
+      "service": "MainPID=16954\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+      "observer": "MainPID=16955\nActiveState=active\n",
+      "germany_source_ports": [
+        32935,
+        33180,
+        38529,
+        56787
+      ]
+    },
+    "65.109.211.233": {
+      "unix_time": 1792147302.9690728,
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "config_sha256": "dbe230b664b68f1db07016abc80187617a8c7ba436fd02ae6ef9c2601418e9c3",
+      "xray_pids": [
+        "760308"
+      ],
+      "service": "MainPID=508108\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+      "observer": "MainPID=509054\nActiveState=active\n"
+    },
+    "171.22.132.226": {
+      "unix_time": 1792147304.6931958,
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "config_sha256": "8a38687af7b3453bf4a4337a1d6d50711a7b3232d5cc631866e18e99e618b800",
+      "xray_pids": [
+        "3591912"
+      ],
+      "service": "ActiveState=active\nUnitFileState=enabled\nMainPID=3389657\nNRestarts=0\n",
+      "observer": "ActiveState=active\nMainPID=3390628\n"
+    }
+  },
+  "final_audit": {
+    "source": {
+      "path": "build/germany-sa-20261016/auth-20261016T105023Z/receipt.json",
+      "sha256": "46a7821bed2fd2183894ca0c1dbff8e277ce8c1379b76b7e3662711e68c68a21"
+    },
+    "hosts": {
+      "91.107.251.85": {
+        "service": "MainPID=1241390\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+        "observer": "MainPID=1242283\nActiveState=active\n",
+        "rollback_timer": "ActiveState=inactive\nSubState=dead\n",
+        "apply_timer": "ActiveState=inactive\nSubState=dead\n",
+        "config_sha256": "70f95f0c702bd940835f27c11f1ab343c64ba15bbc807eac807754ce6d9cd181",
+        "probe_files": []
+      },
+      "94.139.180.109": {
+        "service": "MainPID=274584\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+        "observer": "MainPID=275363\nActiveState=active\n",
+        "rollback_timer": "ActiveState=inactive\nSubState=dead\n",
+        "apply_timer": "ActiveState=inactive\nSubState=dead\n",
+        "config_sha256": "6d7cf00787ca7be83e2675f1ebb47bf6a479a47773eb6c952ab8597197fe4647",
+        "probe_files": []
+      },
+      "94.139.180.142": {
+        "service": "MainPID=16954\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+        "observer": "MainPID=16955\nActiveState=active\n",
+        "rollback_timer": "ActiveState=inactive\nSubState=dead\n",
+        "apply_timer": "ActiveState=inactive\nSubState=dead\n",
+        "config_sha256": "144db49b3e9ca3ef352df06040fce083463888a333e670d781bb160de92f4558",
+        "probe_files": []
+      }
+    }
+  }
+}
