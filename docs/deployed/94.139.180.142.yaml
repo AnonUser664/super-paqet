@@ -128,7 +128,7 @@ peers:
 forwards:
 - listen: 0.0.0.0:9001
   peer: germany
-  target: 116.202.177.233:443
+  target: 127.0.0.1:443
 - listen: 0.0.0.0:9002
   peer: finland
   target: 65.109.211.233:443
@@ -137,7 +137,7 @@ forwards:
   target: 171.22.132.226:443
 - listen: 0.0.0.0:8001
   peer: germany
-  target: 116.202.177.233:8880
+  target: 127.0.0.1:8880
 - listen: 0.0.0.0:8002
   peer: finland
   target: 65.109.211.233:8880

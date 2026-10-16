@@ -1,3 +1,16 @@
+# Germany target repair — 16 October 2026
+
+The two client YAML snapshots now contain Germany's accepted loopback targets:
+port 8001 → backend 127.0.0.1:8880 and port 9001 → backend 127.0.0.1:443.
+The raw peer remains 91.107.251.85:29999 with S outbound / PA return, null
+encryption and four independent source ports. Four complete authenticated
+Shadowsocks transfers pass on each client; intermittent Reality is excluded from
+acceptance at the user's direction. No backend snapshot, binary, application
+service, France/Finland peer or unrelated forward changed. See the
+[Germany repair record](../GERMANY-PATH-2026-10-16.md) and its evidence for exact
+live hashes, backups, qualification failures and cleanup. The Germany backend
+snapshot retains an unused .233 listener; that address is not currently assigned.
+
 # Current France/Finland rollout — 16 October 2026
 
 The current tunnel-only rollout snapshots are:
@@ -10,7 +23,7 @@ The current tunnel-only rollout snapshots are:
 Both countries use SA/SA, quoted null encryption and four independent client
 source-port carriers. Finland's listener/source, both client peer endpoints and
 both Finland application targets now use .211.233. France keeps its existing IP
-and target ports. Germany's client configuration and routes are unchanged.
+and target ports. Germany was unchanged at this earlier rollout; see the later target repair above.
 Adaptive settings, worker counts, warn logging and the pinned final.1 executable
 remain unchanged. The obsolete Finland secondary-address startup drop-in was
 removed; primary .211.233 remains managed by the existing host network setup.

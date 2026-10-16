@@ -1,0 +1,1370 @@
+{
+  "date": "2026-10-16",
+  "runtime_release": "enterprise-2026.10.13-final.1",
+  "runtime_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+  "scope": "Germany tunnel destination repair; user explicitly excludes reliable Reality operation from acceptance",
+  "runtime_code_changed": false,
+  "backend_config_changed": false,
+  "xray_nginx_warp_dns_changed": false,
+  "test_reservation": "/home/shayan/.cache/super-paqet-tests/test.lock",
+  "parameters": {
+    "raw_endpoint": "91.107.251.85:29999",
+    "flags": "S outbound / PA return",
+    "enc": "null",
+    "sessions": 4,
+    "shared_source": false,
+    "adaptive": true,
+    "kcp_manual": "0/30/2/nc1",
+    "mtu": 1350,
+    "sndwnd": 4096,
+    "rcvwnd": 4096
+  },
+  "diagnostic_attempts": [
+    {
+      "source": {
+        "path": "build/germany-path-20261016/auth-20261016T101223Z/receipt.json",
+        "sha256": "5b3af87e0ac65fcf9599a769c8af5f5a5a71455ccc343835f4cc0d0825d8ff6f"
+      },
+      "interpretation": "Backend loopback application controls; inherited operation label is unrelated and not a deployment.",
+      "production_services_modified": false,
+      "routes": [
+        {
+          "host": "91.107.251.85",
+          "protocol": "shadowsocks",
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.148797",
+                "0.242781"
+              ],
+              "passed": true
+            }
+          ]
+        },
+        {
+          "host": "91.107.251.85",
+          "protocol": "vless",
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.254853",
+                "0.355345"
+              ],
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "build/germany-path-20261016/auth-20261016T101306Z/receipt.json",
+        "sha256": "2a5275809e74910f66f1b2ea2ad3069e410766c22cc1810cc93536cd1626a0f7"
+      },
+      "interpretation": "S/PA null isolated listener at .85:41080; six integrity gates pass.",
+      "production_services_modified": false,
+      "routes": [
+        {
+          "host": "94.139.180.109",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "S/PA",
+          "enc": "null",
+          "backend_port": 41080,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+              "seconds": 0.3262487300671637
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.667114609037526
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.713644894072786
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "S/PA",
+          "enc": "null",
+          "backend_port": 41080,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+              "seconds": 0.3111322820186615
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.5790879220003262
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.598598184005823
+            }
+          ]
+        }
+      ],
+      "variant": "S-PA-null"
+    },
+    {
+      "source": {
+        "path": "build/germany-path-20261016/auth-20261016T101344Z/receipt.json",
+        "sha256": "83b23f0a7df907c4e5ef7247a6a726593755d460c2332d13d4d100ddd27b324c"
+      },
+      "interpretation": "SA/SA null isolated listener at .85:41080; six integrity gates pass.",
+      "production_services_modified": false,
+      "routes": [
+        {
+          "host": "94.139.180.109",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "SA/SA",
+          "enc": "null",
+          "backend_port": 41080,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+              "seconds": 0.49216704291757196
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.7021763689117506
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.6385721690021455
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "mode": "isolated_four_carriers_existing_listener",
+          "flags": "SA/SA",
+          "enc": "null",
+          "backend_port": 41080,
+          "results": [
+            {
+              "method": "GET",
+              "bytes": 64,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+              "seconds": 0.24330256099347025
+            },
+            {
+              "method": "GET",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 1048576,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.585065618972294
+            },
+            {
+              "method": "POST",
+              "bytes": 1048576,
+              "passed": true,
+              "status": 200,
+              "received": 64,
+              "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+              "seconds": 1.5338345980271697
+            }
+          ]
+        }
+      ],
+      "variant": "SA-SA-null"
+    },
+    {
+      "source": {
+        "path": "build/germany-path-20261016/auth-20261016T101422Z/receipt.json",
+        "sha256": "d2df534de973abd7c59694bc5bacbd739bae6701f8cf324d774ebc674c20274d"
+      },
+      "interpretation": "Fresh isolated S/PA carriers to existing production listener .85:29999, loopback app targets; eight app transfers pass.",
+      "production_services_modified": false,
+      "routes": [
+        {
+          "host": "94.139.180.109",
+          "protocol": "shadowsocks",
+          "target": "127.0.0.1:8880",
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.601497",
+                "1.770282"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.675972",
+                "1.878436"
+              ],
+              "passed": true
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.109",
+          "protocol": "vless",
+          "target": "127.0.0.1:443",
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "2.367251",
+                "3.635976"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.597661",
+                "0.850091"
+              ],
+              "passed": true
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "protocol": "shadowsocks",
+          "target": "127.0.0.1:8880",
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "1.125861",
+                "2.253105"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.620526",
+                "1.748234"
+              ],
+              "passed": true
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "protocol": "vless",
+          "target": "127.0.0.1:443",
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.798580",
+                "1.992734"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.620912",
+                "0.843594"
+              ],
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "profile": "S/PA null 91.107.251.85:29999 four independent source ports",
+      "probe_sha256": "402c34d5d537a48c858d6d227c1e660eda8bf8abe9d1258d54faa66b8b263b78"
+    },
+    {
+      "source": {
+        "path": "build/germany-path-20261016/auth-20261016T101609Z/receipt.json",
+        "sha256": "227579ab4de13edc6f13f1e6731a6383478e482b02703189deca041a4c923bd3"
+      },
+      "interpretation": "First target-only live attempt: Shadowsocks 2/2, Reality 0/2; rolled back on .109.",
+      "production_services_modified": true,
+      "routes": [
+        {
+          "host": "94.139.180.109",
+          "protocol": "shadowsocks",
+          "forward": 8001,
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.562454",
+                "1.689175"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.513880",
+                "1.854031"
+              ],
+              "passed": true
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.109",
+          "protocol": "vless",
+          "forward": 9001,
+          "results": [
+            {
+              "exit_code": 28,
+              "status": "000",
+              "bytes": "0",
+              "timing": [
+                "0.000000",
+                "8.000565"
+              ],
+              "passed": false
+            },
+            {
+              "exit_code": 28,
+              "status": "000",
+              "bytes": "0",
+              "timing": [
+                "0.000000",
+                "8.001679"
+              ],
+              "passed": false
+            }
+          ]
+        }
+      ],
+      "probe_sha256": "402c34d5d537a48c858d6d227c1e660eda8bf8abe9d1258d54faa66b8b263b78",
+      "rolled_back": [
+        "94.139.180.109"
+      ]
+    },
+    {
+      "source": {
+        "path": "build/germany-path-20261016/auth-20261016T102819Z/receipt.json",
+        "sha256": "f8f3eee5e8d2be3786f293781105b1d085226b7add690806275b8572492e13b7"
+      },
+      "interpretation": "Second live attempt: Reality 1/3, same-time backend loopback passes; rolled back.",
+      "production_services_modified": true,
+      "routes": [
+        {
+          "host": "94.139.180.109",
+          "protocol": "vless",
+          "forward": 9001,
+          "results": [
+            {
+              "exit_code": 28,
+              "status": "000",
+              "bytes": "0",
+              "timing": [
+                "0.000000",
+                "8.001147"
+              ],
+              "curl_error": "curl: (28) SSL connection timeout\n",
+              "passed": false
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.894504",
+                "2.593291"
+              ],
+              "curl_error": "",
+              "passed": true
+            },
+            {
+              "exit_code": 28,
+              "status": "000",
+              "bytes": "0",
+              "timing": [
+                "0.000000",
+                "8.000282"
+              ],
+              "curl_error": "curl: (28) SSL connection timeout\n",
+              "passed": false
+            }
+          ]
+        }
+      ],
+      "probe_sha256": "402c34d5d537a48c858d6d227c1e660eda8bf8abe9d1258d54faa66b8b263b78",
+      "rolled_back": [
+        "94.139.180.109"
+      ],
+      "backend_controls": [
+        {
+          "client_test": "94.139.180.109",
+          "protocol": "vless",
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "3.349965",
+                "3.445119"
+              ],
+              "curl_error": "",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "build/germany-path-20261016/auth-20261016T101917Z/receipt.json",
+        "sha256": "ebf0736bbe9e5c37ba4f74c046c6b1eb2ed663d3a8bba108c8e4000fe858e9c8"
+      },
+      "interpretation": "Repeated backend loopback controls pass.",
+      "production_services_modified": false,
+      "routes": [
+        {
+          "host": "91.107.251.85",
+          "protocol": "shadowsocks",
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.128625",
+                "0.222873"
+              ],
+              "passed": true
+            }
+          ]
+        },
+        {
+          "host": "91.107.251.85",
+          "protocol": "vless",
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.249895",
+                "0.346326"
+              ],
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "build/germany-path-20261016/auth-20261016T102948Z/receipt.json",
+        "sha256": "3125a97c8731863aacfd803bd4585df1e376e85e0792b81afe718beed651adb3"
+      },
+      "interpretation": "SA/SA application exploration: .109 passes 6 Reality + 6 Shadowsocks. Interrupted during .142 probe upload after user deprioritizes Reality; incomplete two-client qualification; original .142 cleanup fails on closed SSH connection, repaired in later receipt.",
+      "production_services_modified": false,
+      "routes": [
+        {
+          "host": "94.139.180.109",
+          "protocol": "vless",
+          "target": "127.0.0.1:443",
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.807415",
+                "1.950016"
+              ],
+              "curl_error": "",
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.829734",
+                "2.266748"
+              ],
+              "curl_error": "",
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.862889",
+                "2.039577"
+              ],
+              "curl_error": "",
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.634066",
+                "1.899155"
+              ],
+              "curl_error": "",
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.742935",
+                "0.802924"
+              ],
+              "curl_error": "",
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.597395",
+                "0.895973"
+              ],
+              "curl_error": "",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.109",
+          "protocol": "shadowsocks",
+          "target": "127.0.0.1:8880",
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.536658",
+                "0.752792"
+              ],
+              "curl_error": "",
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.526701",
+                "0.983634"
+              ],
+              "curl_error": "",
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.442246",
+                "0.544744"
+              ],
+              "curl_error": "",
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.444497",
+                "0.713872"
+              ],
+              "curl_error": "",
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.360786",
+                "0.498342"
+              ],
+              "curl_error": "",
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.440136",
+                "0.610201"
+              ],
+              "curl_error": "",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "profile": "SA-SA null 91.107.251.85:41080 four independent source ports",
+      "probe_sha256": "402c34d5d537a48c858d6d227c1e660eda8bf8abe9d1258d54faa66b8b263b78",
+      "cleanup_errors": {
+        "94.139.180.142": "SSH session not active"
+      },
+      "server_cleanup": "owned temporary listener stopped and config removed"
+    },
+    {
+      "source": {
+        "path": "build/germany-path-20261016/auth-20261016T103125Z/receipt.json",
+        "sha256": "089b448571969341591b42176ed8c479b3ec6ee0f899e5a04d3bed214a0fc047"
+      },
+      "interpretation": "Revised Shadowsocks-only acceptance: .109 accepted; .142 also passes all four app transfers, but is rolled back due to incorrectly comparing unordered metric output as an ordered list.",
+      "production_services_modified": true,
+      "routes": [
+        {
+          "host": "94.139.180.109",
+          "protocol": "shadowsocks",
+          "forward": 8001,
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.456122",
+                "0.701850"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.471524",
+                "2.194240"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.422935",
+                "1.908603"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.348902",
+                "0.506935"
+              ],
+              "passed": true
+            }
+          ]
+        },
+        {
+          "host": "94.139.180.142",
+          "protocol": "shadowsocks",
+          "forward": 8001,
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.495944",
+                "1.590227"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.506283",
+                "1.261387"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.383971",
+                "0.838379"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.389829",
+                "1.184590"
+              ],
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "probe_sha256": "402c34d5d537a48c858d6d227c1e660eda8bf8abe9d1258d54faa66b8b263b78",
+      "rolled_back": [
+        "94.139.180.142"
+      ],
+      "accepted": [
+        "94.139.180.109"
+      ],
+      "interrupted_profile_cleanup": {
+        "host": "94.139.180.142",
+        "unit": "spq-germany-app-20261016T102948Z",
+        "directory_removed": true
+      }
+    },
+    {
+      "source": {
+        "path": "build/germany-path-20261016/auth-20261016T103308Z/receipt.json",
+        "sha256": "e93c019a5e0938cc9f0bb90d6edbbadbb36a6dd39cf6f63912ed950415f7cadd"
+      },
+      "interpretation": "Comparison helper corrected to sorted metric rows; only .142 reapplied, four app transfers pass and all carrier IDs unchanged.",
+      "production_services_modified": true,
+      "routes": [
+        {
+          "host": "94.139.180.142",
+          "protocol": "shadowsocks",
+          "forward": 8001,
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.556815",
+                "1.619445"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.460444",
+                "1.052361"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.469901",
+                "2.370095"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.513563",
+                "1.510695"
+              ],
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "probe_sha256": "402c34d5d537a48c858d6d227c1e660eda8bf8abe9d1258d54faa66b8b263b78",
+      "accepted": [
+        "94.139.180.142"
+      ],
+      "interrupted_profile_cleanup": {
+        "host": "94.139.180.142",
+        "unit": "spq-germany-app-20261016T102948Z",
+        "directory_removed": true
+      }
+    }
+  ],
+  "accepted_clients": {
+    "94.139.180.109": {
+      "source": {
+        "path": "build/germany-path-20261016/auth-20261016T103125Z/receipt.json",
+        "sha256": "089b448571969341591b42176ed8c479b3ec6ee0f899e5a04d3bed214a0fc047"
+      },
+      "config_sha256": "7b6592b96c9ceaef8a986256cd78785a0cc0893da3d0ea8d18af99347839228c",
+      "changes": [
+        {
+          "listen": "0.0.0.0:9001",
+          "old": "116.202.177.233:443",
+          "new": "127.0.0.1:443"
+        },
+        {
+          "listen": "0.0.0.0:8001",
+          "old": "116.202.177.233:8880",
+          "new": "127.0.0.1:8880"
+        }
+      ],
+      "backup_directory": "/root/super-paqet/germany-target-20261016T103125Z",
+      "service": "MainPID=274584\nNRestarts=0\nActiveState=active\n",
+      "all_peer_conversations_unchanged": true,
+      "rollback_timer_disarmed": true,
+      "probe_removed": true,
+      "application_checks": [
+        {
+          "host": "94.139.180.109",
+          "protocol": "shadowsocks",
+          "forward": 8001,
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.456122",
+                "0.701850"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.471524",
+                "2.194240"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.422935",
+                "1.908603"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.348902",
+                "0.506935"
+              ],
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    "94.139.180.142": {
+      "source": {
+        "path": "build/germany-path-20261016/auth-20261016T103308Z/receipt.json",
+        "sha256": "e93c019a5e0938cc9f0bb90d6edbbadbb36a6dd39cf6f63912ed950415f7cadd"
+      },
+      "config_sha256": "60f22e20efb6cbc7a7766145e37d94c7bf2c24ca73aa094e9e8f3a52b9043784",
+      "changes": [
+        {
+          "listen": "0.0.0.0:9001",
+          "old": "116.202.177.233:443",
+          "new": "127.0.0.1:443"
+        },
+        {
+          "listen": "0.0.0.0:8001",
+          "old": "116.202.177.233:8880",
+          "new": "127.0.0.1:8880"
+        }
+      ],
+      "backup_directory": "/root/super-paqet/germany-target-20261016T103308Z",
+      "service": "MainPID=16954\nNRestarts=0\nActiveState=active\n",
+      "all_peer_conversations_unchanged": true,
+      "rollback_timer_disarmed": true,
+      "probe_removed": true,
+      "application_checks": [
+        {
+          "host": "94.139.180.142",
+          "protocol": "shadowsocks",
+          "forward": 8001,
+          "results": [
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.556815",
+                "1.619445"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.460444",
+                "1.052361"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.469901",
+                "2.370095"
+              ],
+              "passed": true
+            },
+            {
+              "exit_code": 0,
+              "status": "200",
+              "bytes": "1048576",
+              "timing": [
+                "0.513563",
+                "1.510695"
+              ],
+              "passed": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "final_audit": {
+    "source": {
+      "path": "build/germany-path-20261016/auth-20261016T103407Z/receipt.json",
+      "sha256": "568c23d0f711432a2df64d7a17d7efc5ce90ee73f8a402e29bc5d58b47ef2e5a"
+    },
+    "hosts": {
+      "91.107.251.85": {
+        "tunnel": "MainPID=1241390\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+        "observer": "MainPID=1242283\nActiveState=active\n",
+        "temporary_units": "",
+        "temporary_configs": [],
+        "app_dirs": [],
+        "probe_files": [],
+        "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+        "config_sha256": "d5452e855a8a943fc658c5700f762e7c57cab5292ade3c187043933230cc4475",
+        "xray_pids": [
+          "1283747"
+        ]
+      },
+      "94.139.180.109": {
+        "tunnel": "MainPID=274584\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+        "observer": "MainPID=275363\nActiveState=active\n",
+        "temporary_units": "",
+        "temporary_configs": [],
+        "app_dirs": [],
+        "probe_files": [],
+        "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+        "config_sha256": "7b6592b96c9ceaef8a986256cd78785a0cc0893da3d0ea8d18af99347839228c",
+        "xray_pids": []
+      },
+      "94.139.180.142": {
+        "tunnel": "MainPID=16954\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n",
+        "observer": "MainPID=16955\nActiveState=active\n",
+        "temporary_units": "",
+        "temporary_configs": [],
+        "app_dirs": [],
+        "probe_files": [],
+        "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+        "config_sha256": "60f22e20efb6cbc7a7766145e37d94c7bf2c24ca73aa094e9e8f3a52b9043784",
+        "xray_pids": []
+      }
+    }
+  },
+  "backend_tcp_target_controls": [
+    {
+      "address": "127.0.0.1",
+      "port": 443,
+      "connected": true,
+      "seconds": 0.0014325040392577648
+    },
+    {
+      "address": "127.0.0.1",
+      "port": 8880,
+      "connected": true,
+      "seconds": 4.7120265662670135e-05
+    },
+    {
+      "address": "91.107.251.85",
+      "port": 443,
+      "connected": true,
+      "seconds": 0.00011134101077914238
+    },
+    {
+      "address": "91.107.251.85",
+      "port": 8880,
+      "connected": true,
+      "seconds": 4.181079566478729e-05
+    },
+    {
+      "address": "116.202.177.233",
+      "port": 443,
+      "connected": false,
+      "error": "timed out",
+      "seconds": 3.0031861937604845
+    },
+    {
+      "address": "116.202.177.233",
+      "port": 8880,
+      "connected": false,
+      "error": "timed out",
+      "seconds": 3.000888038892299
+    }
+  ],
+  "reachability": {
+    "91.107.251.85": {
+      "94.139.180.109": {
+        "source": {
+          "path": "build/germany-path-20261016/reachability-20261016T101245Z/94.139.180.109.json",
+          "sha256": "24e02662d040c14e4ef03910a0248ee6b7d493c1cb33875a522b825096c2f232"
+        },
+        "results": {
+          "tcp": [
+            {
+              "port": 22,
+              "connected": true,
+              "banner": "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.18",
+              "seconds": 0.162264219019562
+            },
+            {
+              "port": 80,
+              "connected": true,
+              "seconds": 0.07796430494636297
+            },
+            {
+              "port": 443,
+              "connected": true,
+              "seconds": 0.07413625891786069
+            },
+            {
+              "port": 2052,
+              "connected": false,
+              "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+              "seconds": 0.07801425107754767
+            },
+            {
+              "port": 2096,
+              "connected": false,
+              "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+              "seconds": 0.07290679798461497
+            },
+            {
+              "port": 8880,
+              "connected": true,
+              "seconds": 0.07155425997916609
+            },
+            {
+              "port": 29999,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.001180080929771
+            },
+            {
+              "port": 41080,
+              "connected": false,
+              "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+              "seconds": 0.07399205607362092
+            }
+          ],
+          "icmp": {
+            "rc": 0,
+            "out": "PING 91.107.251.85 (91.107.251.85) 56(84) bytes of data.\n64 bytes from 91.107.251.85: icmp_seq=1 ttl=51 time=76.4 ms\n64 bytes from 91.107.251.85: icmp_seq=2 ttl=51 time=71.6 ms\n64 bytes from 91.107.251.85: icmp_seq=3 ttl=51 time=69.3 ms\n\n--- 91.107.251.85 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2004ms\nrtt min/avg/max/mdev = 69.348/72.459/76.383/2.928 ms\n",
+            "err": ""
+          }
+        }
+      },
+      "94.139.180.142": {
+        "source": {
+          "path": "build/germany-path-20261016/reachability-20261016T101245Z/94.139.180.142.json",
+          "sha256": "c90c240c0c8776dcc31a462c4c829b72365d413652fec18d65e7d4ba8f578536"
+        },
+        "results": {
+          "tcp": [
+            {
+              "port": 22,
+              "connected": true,
+              "banner": "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.18",
+              "seconds": 0.15928924700710922
+            },
+            {
+              "port": 80,
+              "connected": true,
+              "seconds": 0.07536497199907899
+            },
+            {
+              "port": 443,
+              "connected": true,
+              "seconds": 0.07195582799613476
+            },
+            {
+              "port": 2052,
+              "connected": false,
+              "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+              "seconds": 0.06881123996572569
+            },
+            {
+              "port": 2096,
+              "connected": false,
+              "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+              "seconds": 0.06949683796847239
+            },
+            {
+              "port": 8880,
+              "connected": true,
+              "seconds": 0.07712501694913954
+            },
+            {
+              "port": 29999,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.0031682490371168
+            },
+            {
+              "port": 41080,
+              "connected": false,
+              "error": "ConnectionRefusedError:[Errno 111] Connection refused",
+              "seconds": 0.07281258801231161
+            }
+          ],
+          "icmp": {
+            "rc": 0,
+            "out": "PING 91.107.251.85 (91.107.251.85) 56(84) bytes of data.\n64 bytes from 91.107.251.85: icmp_seq=1 ttl=51 time=74.7 ms\n64 bytes from 91.107.251.85: icmp_seq=2 ttl=51 time=75.1 ms\n64 bytes from 91.107.251.85: icmp_seq=3 ttl=51 time=74.2 ms\n\n--- 91.107.251.85 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1999ms\nrtt min/avg/max/mdev = 74.247/74.712/75.147/0.368 ms\n",
+            "err": ""
+          }
+        }
+      }
+    },
+    "116.202.177.233": {
+      "94.139.180.109": {
+        "source": {
+          "path": "build/germany-path-20261016/reachability-20261016T101252Z/94.139.180.109.json",
+          "sha256": "f4ed41e20be7171488ff4e54e6c313a931679b574bbde5fd870fb3256bb80585"
+        },
+        "results": {
+          "tcp": [
+            {
+              "port": 22,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.0055304379202425
+            },
+            {
+              "port": 80,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.001341447001323
+            },
+            {
+              "port": 443,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.0039529009955004
+            },
+            {
+              "port": 2052,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.003460047999397
+            },
+            {
+              "port": 2096,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.003601507982239
+            },
+            {
+              "port": 8880,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.00333589699585
+            },
+            {
+              "port": 29999,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.0017713990528136
+            },
+            {
+              "port": 41080,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.0010296819964424
+            }
+          ],
+          "icmp": {
+            "rc": 1,
+            "out": "PING 116.202.177.233 (116.202.177.233) 56(84) bytes of data.\n\n--- 116.202.177.233 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2033ms\n\n",
+            "err": ""
+          }
+        }
+      },
+      "94.139.180.142": {
+        "source": {
+          "path": "build/germany-path-20261016/reachability-20261016T101252Z/94.139.180.142.json",
+          "sha256": "6bd7598c7bbdeed43e1d960fc738b5a8237709800458483a11be5f6e95ca403b"
+        },
+        "results": {
+          "tcp": [
+            {
+              "port": 22,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.005851706955582
+            },
+            {
+              "port": 80,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.004827588039916
+            },
+            {
+              "port": 443,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.005158471001778
+            },
+            {
+              "port": 2052,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.004942202998791
+            },
+            {
+              "port": 2096,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.0032416059984826
+            },
+            {
+              "port": 8880,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.0047841359628364
+            },
+            {
+              "port": 29999,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.00416812999174
+            },
+            {
+              "port": 41080,
+              "connected": false,
+              "error": "TimeoutError:timed out",
+              "seconds": 3.002600648032967
+            }
+          ],
+          "icmp": {
+            "rc": 1,
+            "out": "PING 116.202.177.233 (116.202.177.233) 56(84) bytes of data.\n\n--- 116.202.177.233 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2047ms\n\n",
+            "err": ""
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "No attribution to a filtering device or operator; .233 is not assigned locally and external probes time out.",
+    "Reality intermittent on existing production carriers remains unresolved and excluded at user direction.",
+    "No new throughput, scaling, long-duration filtering or reboot qualification.",
+    "Unused .233 backend listener retained; no backend config changed.",
+    "SA/SA application exploration is incomplete on .142 and was not promoted.",
+    "Earlier production and qualification-helper failures remain preserved."
+  ]
+}

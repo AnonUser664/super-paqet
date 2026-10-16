@@ -2,15 +2,18 @@
 
 Start with [current status](STATUS.md). The final 13 October release runs on
 clients 94.139.180.109 and 94.139.180.142 and three backends, with four independent client source
-ports per country, adaptive control, S outbound / PA return and ten-second stall
-detection. Current qualification limits and the separate Finland Reality
-dependency are explicit in the status and [final review](FINAL-PASS-2026-10-13.md).
+ports per country, adaptive control and ten-second stall detection. Germany
+retains S outbound / PA return; France and Finland use SA/SA after the
+16 October workaround. Germany's Shadowsocks target is now backend loopback;
+its intermittent Reality failures remain unqualified by user direction. Current
+qualification limits and the separate Finland Reality dependency are explicit in the status and [final review](FINAL-PASS-2026-10-13.md).
 171.22.132.226 is France; the historical Netherlands diagnosis describes that
 same host. Earlier deployment/review documents below describe their dated
 checkpoints and do not supersede the current status.
 
 | Document | Purpose |
 |---|---|
+| [Germany path repair — 16 October](GERMANY-PATH-2026-10-16.md) | Missing secondary address, verified Shadowsocks fix on both clients, failed Reality gates and retained S/PA profile. |
 | [Finland Reality — 15 October](FINLAND-REALITY-2026-10-15.md) | Failed external handshake target, loopback controls and a verified isolated repair candidate; no live change. |
 | [Additional client — 13 October](CLIENT142-DEPLOYMENT-2026-10-13.md) | Verified .142 installation, six forwards and expected Finland exception. |
 | [Selective ACK exploration review — 13 October](EXPLORATION-REVIEW-2026-10-13.md) | Evidence audit, rejected adaptive tradeoffs, accepted upload measurement tool and preserved failures. |

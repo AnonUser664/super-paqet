@@ -1,3 +1,18 @@
+# Germany Shadowsocks repair — 16 October 2026
+
+Germany uses **91.107.251.85:29999, S outbound / PA return, null encryption and
+four independent client source ports**. Both clients' Germany application targets
+now use backend loopback (8001 → 127.0.0.1:8880; 9001 → 127.0.0.1:443).
+116.202.177.233 is absent from the backend's current assigned IPv4 addresses;
+its previous application targets timed out. Both clients pass four authenticated
+1 MiB Shadowsocks transfers through their actual production port 8001.
+Reality remains intermittently failing on the live carriers and **is excluded
+from acceptance at the user's direction**. The exact cause is unresolved.
+No backend configuration/binary, Xray/Nginx/WARP/DNS setting, France/Finland route,
+worker count or adaptive setting changed. Client PIDs and all carrier IDs remain
+unchanged; warn logging and existing observers remain enabled. See the
+[Germany investigation, failed gates and accepted repair](GERMANY-PATH-2026-10-16.md).
+
 # Applied France/Finland workaround — 16 October 2026
 
 Both active clients (.109/.142) and France/Finland backends now use **SA/SA,
