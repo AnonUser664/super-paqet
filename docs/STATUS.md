@@ -1,3 +1,13 @@
+# Retired Germany address removed from active use — 16 October 2026
+
+Germany uses only 91.107.251.85 for the raw tunnel; both clients forward Germany
+applications to backend loopback. Current configs on all five active hosts contain
+no retired secondary-address reference. Additional cleanup removes Germany's
+obsolete SIT device, unused upstream-paqet startup/config files and 133 lingering
+sockets tied to the deleted address. No tunnel or Xray process restarts and no
+current configuration changes. Historical reports/rollback archives remain history;
+do not restore them unchanged. See the [cleanup audit](RETIRED-GERMANY-IP-2026-10-16.md).
+
 # All backends aligned to SA/SA — 16 October 2026
 
 Germany now matches France/Finland: **SA outbound / SA return, null encryption,

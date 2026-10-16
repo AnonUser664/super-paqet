@@ -1,3 +1,4 @@
+# HISTORICAL: retired client; do not deploy. See docs/deployed/README.md.
 # Deployed migration.4: four independent client sources, 10s stall / 15s retry.
 peers:
   germany:

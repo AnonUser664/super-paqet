@@ -1,3 +1,10 @@
+# Historical proposals — do not deploy
+
+These 7 October snapshots retain retired hosts and addresses as evidence of the
+original migration proposal. They are not current templates. Use the
+[current deployed snapshots](../deployed/README.md) and
+[deployment guide](../DEPLOYMENT.md) for any new installation or restore.
+
 # Proposed independent source-port deployment
 
 These five configurations retain their proposal comments. Their settings were
