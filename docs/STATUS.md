@@ -1,3 +1,19 @@
+# Applied France/Finland workaround — 16 October 2026
+
+Both active clients (.109/.142) and France/Finland backends now use **SA/SA,
+null encryption, port 29999 and four independent source-port carriers**.
+Finland's listener/source, client peers and forward targets use 65.109.211.233;
+the obsolete .249.222 secondary-address startup drop-in is removed. Germany's
+configuration and carrier conversations are unchanged. All four tunnel processes
+retain their PIDs with zero automatic restarts; the pinned final.1 binary is unchanged.
+
+Finland Shadowsocks and France Shadowsocks/Reality pass twelve complete 1 MiB
+application transfers across both clients. Finland Reality remains the independent
+known failure, as the user explicitly requested the tunnel workaround only.
+No Xray/Nginx/WARP/DNS changes were made. Rollback timers are disarmed after
+acceptance, temporary probes removed, and production logging/observers retained.
+See the [rollout and remaining limits](TWO-COUNTRY-ROLLOUT-2026-10-16.md).
+
 # Finland .233 path investigation — 16 October 2026
 
 65.109.211.233 is reachable from both active clients and has a working isolated

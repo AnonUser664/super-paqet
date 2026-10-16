@@ -42,7 +42,7 @@ peers:
       retry_interval: 15s
       probe_timeout: 5s
   finland:
-    address: 65.109.249.222:29999
+    address: 65.109.211.233:29999
     enc: 'null'
     network:
       interface: ens160
@@ -52,9 +52,9 @@ peers:
       backend: packet
       tcp:
         local_flag:
-        - S
+        - SA
         remote_flag:
-        - PA
+        - SA
     adaptive: true
     packet_workers: 1
     kcp:
@@ -94,9 +94,9 @@ peers:
       backend: packet
       tcp:
         local_flag:
-        - S
+        - SA
         remote_flag:
-        - PA
+        - SA
     adaptive: true
     packet_workers: 1
     kcp:
@@ -131,7 +131,7 @@ forwards:
   target: 116.202.177.233:443
 - listen: 0.0.0.0:9002
   peer: finland
-  target: 65.109.249.222:443
+  target: 65.109.211.233:443
 - listen: 0.0.0.0:9003
   peer: france
   target: 171.22.132.226:443
@@ -140,7 +140,7 @@ forwards:
   target: 116.202.177.233:8880
 - listen: 0.0.0.0:8002
   peer: finland
-  target: 65.109.249.222:8880
+  target: 65.109.211.233:8880
 - listen: 0.0.0.0:8003
   peer: france
   target: 171.22.132.226:8880

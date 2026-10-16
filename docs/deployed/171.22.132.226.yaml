@@ -1,4 +1,3 @@
-# Deployed migration.4: four independent client sources, 10s stall / 15s retry.
 listeners:
 - address: 171.22.132.226:29999
   enc: 'null'
@@ -10,9 +9,9 @@ listeners:
     backend: packet
     tcp:
       local_flag:
-      - PA
+      - SA
       remote_flag:
-      - S
+      - SA
   adaptive: true
   packet_workers: 2
   kcp:

@@ -1,3 +1,27 @@
+# Current France/Finland rollout — 16 October 2026
+
+The current tunnel-only rollout snapshots are:
+
+- [Client 94.139.180.109](94.139.180.109.yaml)
+- [Client 94.139.180.142](94.139.180.142.yaml)
+- [Finland 65.109.211.233](65.109.211.233.yaml)
+- [France 171.22.132.226](171.22.132.226.yaml)
+
+Both countries use SA/SA, quoted null encryption and four independent client
+source-port carriers. Finland's listener/source, both client peer endpoints and
+both Finland application targets now use .211.233. France keeps its existing IP
+and target ports. Germany's client configuration and routes are unchanged.
+Adaptive settings, worker counts, warn logging and the pinned final.1 executable
+remain unchanged. The obsolete Finland secondary-address startup drop-in was
+removed; primary .211.233 remains managed by the existing host network setup.
+
+Xray, WARP, DNS and Nginx were explicitly left unchanged. Finland Reality retains
+its independent known failure; the user requested only the tunnel workaround.
+The snapshot hashes are verified against the accepted live configuration.
+See [the rollout record](../TWO-COUNTRY-ROLLOUT-2026-10-16.md) for acceptance and
+remaining limitations. Prior .249.222 and .14/.118 files below are historical
+snapshots, including the retired secondary-address drop-in, not active profiles.
+
 # Current additional-client snapshot — 13 October 2026
 
 The current release and five-host topology are recorded in [STATUS.md](../STATUS.md).

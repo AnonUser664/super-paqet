@@ -1,0 +1,639 @@
+{
+  "deployment": "France and Finland tunnel-only workaround",
+  "activation_utc": "2026-10-16 09:53:13 UTC",
+  "production_modified": true,
+  "runtime_binary_replaced": false,
+  "xray_nginx_warp_dns_changed": false,
+  "user_excluded_finland_reality_repair": true,
+  "runtime_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+  "profile": {
+    "outbound": "SA",
+    "return": "SA",
+    "encryption": "null",
+    "port": 29999,
+    "client_sessions": 4,
+    "shared_source": false,
+    "adaptive": true,
+    "client_workers": 1,
+    "backend_workers": 2
+  },
+  "pre_rollout_apps": [
+    {
+      "host": "65.109.211.233",
+      "protocol": "vless",
+      "results": [
+        {
+          "exit_code": 35,
+          "status": "000",
+          "bytes": "0",
+          "timing": [
+            "0.000000",
+            "2.971061"
+          ],
+          "passed": false
+        }
+      ]
+    },
+    {
+      "host": "65.109.211.233",
+      "protocol": "shadowsocks",
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.121729",
+            "0.372729"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "host": "171.22.132.226",
+      "protocol": "vless",
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.274928",
+            "0.367987"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "host": "171.22.132.226",
+      "protocol": "shadowsocks",
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.111251",
+            "0.513133"
+          ],
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "france_isolated_qualification": [
+    {
+      "host": "94.139.180.109",
+      "mode": "isolated_four_carriers_existing_listener",
+      "flags": "SA/SA",
+      "enc": "null",
+      "backend_port": 41080,
+      "results": [
+        {
+          "method": "GET",
+          "bytes": 64,
+          "passed": true,
+          "status": 200,
+          "received": 64,
+          "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+          "seconds": 0.41119113098829985
+        },
+        {
+          "method": "GET",
+          "bytes": 1048576,
+          "passed": true,
+          "status": 200,
+          "received": 1048576,
+          "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+          "seconds": 1.9323955290019512
+        },
+        {
+          "method": "POST",
+          "bytes": 1048576,
+          "passed": true,
+          "status": 200,
+          "received": 64,
+          "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+          "seconds": 1.765674583031796
+        }
+      ]
+    },
+    {
+      "host": "94.139.180.142",
+      "mode": "isolated_four_carriers_existing_listener",
+      "flags": "SA/SA",
+      "enc": "null",
+      "backend_port": 41080,
+      "results": [
+        {
+          "method": "GET",
+          "bytes": 64,
+          "passed": true,
+          "status": 200,
+          "received": 64,
+          "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+          "seconds": 0.34060142299858853
+        },
+        {
+          "method": "GET",
+          "bytes": 1048576,
+          "passed": true,
+          "status": 200,
+          "received": 1048576,
+          "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+          "seconds": 1.7592194780008867
+        },
+        {
+          "method": "POST",
+          "bytes": 1048576,
+          "passed": true,
+          "status": 200,
+          "received": 64,
+          "sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+          "seconds": 1.6437385669560172
+        }
+      ]
+    }
+  ],
+  "candidate_hashes": {
+    "65.109.211.233": {
+      "host": "65.109.211.233",
+      "finland": true,
+      "original_sha256": "0eae1d57ab410231b20262451648c05e02a09fb21b483399b150360aa3453f69",
+      "candidate_sha256": "dbe230b664b68f1db07016abc80187617a8c7ba436fd02ae6ef9c2601418e9c3"
+    },
+    "171.22.132.226": {
+      "host": "171.22.132.226",
+      "finland": false,
+      "original_sha256": "cbb7bf337c40786ffd25c29fd3e0a69f5c5ddae5470dd372e660ff40ac81afe1",
+      "candidate_sha256": "8a38687af7b3453bf4a4337a1d6d50711a7b3232d5cc631866e18e99e618b800"
+    },
+    "94.139.180.109": {
+      "host": "94.139.180.109",
+      "finland": false,
+      "original_sha256": "dbf05d1e4e7030861ff87902fd876711f5708418a4381c96b0d9ff05cff8f639",
+      "candidate_sha256": "d1ca6faa0e098063236116f1a83976f3be94f61dd9ab10db2998462b41442f5d"
+    },
+    "94.139.180.142": {
+      "host": "94.139.180.142",
+      "finland": false,
+      "original_sha256": "9f355633a375317d636ccf1f76398d7a3db3d721708961d322799c78766fd045",
+      "candidate_sha256": "62ac45faa46d12db058a7cd50582bfe9b2cf1038447d45cf5e369086bd5f60bf"
+    }
+  },
+  "activation": {
+    "65.109.211.233": {
+      "rollback": false,
+      "started_unix": 1792144332.0506551,
+      "host": "65.109.211.233",
+      "ok": true,
+      "config_sha256": "dbe230b664b68f1db07016abc80187617a8c7ba436fd02ae6ef9c2601418e9c3",
+      "metrics": {
+        "super_paqet_config_revision": 2.0,
+        "super_paqet_config_degraded": 0.0
+      },
+      "service": "MainPID=508108\nNRestarts=0\nActiveState=active\n"
+    },
+    "171.22.132.226": {
+      "rollback": false,
+      "started_unix": 1792144393.115215,
+      "host": "171.22.132.226",
+      "ok": true,
+      "config_sha256": "8a38687af7b3453bf4a4337a1d6d50711a7b3232d5cc631866e18e99e618b800",
+      "metrics": {
+        "super_paqet_config_revision": 2.0,
+        "super_paqet_config_degraded": 0.0
+      },
+      "service": "ActiveState=active\nMainPID=3389657\nNRestarts=0\n"
+    },
+    "94.139.180.109": {
+      "rollback": false,
+      "started_unix": 1792144393.2482579,
+      "host": "94.139.180.109",
+      "ok": true,
+      "config_sha256": "d1ca6faa0e098063236116f1a83976f3be94f61dd9ab10db2998462b41442f5d",
+      "metrics": {
+        "super_paqet_config_revision": 2.0,
+        "super_paqet_config_degraded": 0.0
+      },
+      "service": "MainPID=274584\nNRestarts=0\nActiveState=active\n"
+    },
+    "94.139.180.142": {
+      "rollback": false,
+      "started_unix": 1792144393.2368107,
+      "host": "94.139.180.142",
+      "ok": true,
+      "config_sha256": "62ac45faa46d12db058a7cd50582bfe9b2cf1038447d45cf5e369086bd5f60bf",
+      "metrics": {
+        "super_paqet_config_revision": 2.0,
+        "super_paqet_config_degraded": 0.0
+      },
+      "service": "MainPID=16954\nNRestarts=0\nActiveState=active\n"
+    }
+  },
+  "application_checks": [
+    {
+      "host": "94.139.180.109",
+      "country": "finland",
+      "protocol": "shadowsocks",
+      "port": 8002,
+      "expected_exception": false,
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.761224",
+            "0.773205"
+          ],
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.396955",
+            "0.451260"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "host": "94.139.180.109",
+      "country": "finland",
+      "protocol": "vless",
+      "port": 9002,
+      "expected_exception": true,
+      "results": [
+        {
+          "exit_code": 35,
+          "status": "000",
+          "bytes": "0",
+          "timing": [
+            "0.000000",
+            "3.411280"
+          ],
+          "passed": false
+        }
+      ]
+    },
+    {
+      "host": "94.139.180.109",
+      "country": "france",
+      "protocol": "shadowsocks",
+      "port": 8003,
+      "expected_exception": false,
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.475447",
+            "0.815520"
+          ],
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "1.447794",
+            "1.617183"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "host": "94.139.180.109",
+      "country": "france",
+      "protocol": "vless",
+      "port": 9003,
+      "expected_exception": false,
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.705492",
+            "0.936947"
+          ],
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.722613",
+            "0.952981"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "host": "94.139.180.142",
+      "country": "finland",
+      "protocol": "shadowsocks",
+      "port": 8002,
+      "expected_exception": false,
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.384232",
+            "0.465216"
+          ],
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.361254",
+            "0.479104"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "host": "94.139.180.142",
+      "country": "finland",
+      "protocol": "vless",
+      "port": 9002,
+      "expected_exception": true,
+      "results": [
+        {
+          "exit_code": 35,
+          "status": "000",
+          "bytes": "0",
+          "timing": [
+            "0.000000",
+            "3.546626"
+          ],
+          "passed": false
+        }
+      ]
+    },
+    {
+      "host": "94.139.180.142",
+      "country": "france",
+      "protocol": "shadowsocks",
+      "port": 8003,
+      "expected_exception": false,
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.954316",
+            "4.454450"
+          ],
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.440160",
+            "1.126398"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "host": "94.139.180.142",
+      "country": "france",
+      "protocol": "vless",
+      "port": 9003,
+      "expected_exception": false,
+      "results": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.803785",
+            "1.003562"
+          ],
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.821057",
+            "1.011656"
+          ],
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "required_applications_pass": true,
+  "accepted": [
+    "65.109.211.233",
+    "171.22.132.226",
+    "94.139.180.109",
+    "94.139.180.142"
+  ],
+  "probe_cleanup": {
+    "94.139.180.109": "owned probe executable and directory removed",
+    "94.139.180.142": "owned probe executable and directory removed"
+  },
+  "state": {
+    "65.109.211.233": {
+      "service": "MainPID=508108\nNRestarts=0\nActiveState=active\n",
+      "config_sha256": "dbe230b664b68f1db07016abc80187617a8c7ba436fd02ae6ef9c2601418e9c3",
+      "xray_pids": [
+        "545541"
+      ],
+      "germany_conversations_unchanged": null,
+      "france_source_ports": null,
+      "finland_source_ports": null,
+      "audit": {
+        "tunnel": {
+          "rc": 0,
+          "out": "MainPID=508108\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n"
+        },
+        "observer": {
+          "rc": 0,
+          "out": "MainPID=509054\nActiveState=active\n"
+        },
+        "timers": {
+          "rc": 0,
+          "out": "ActiveState=inactive\nSubState=dead\n"
+        },
+        "leftovers": {
+          "rc": 0,
+          "out": "  UNIT LOAD ACTIVE SUB DESCRIPTION\n0 loaded units listed.\nTo show all installed unit files use 'systemctl list-unit-files'.\n"
+        },
+        "finland_old_address_dropin_exists": false,
+        "probe_dirs": [],
+        "temporary_france_files": [],
+        "config_sha256": "dbe230b664b68f1db07016abc80187617a8c7ba436fd02ae6ef9c2601418e9c3"
+      }
+    },
+    "171.22.132.226": {
+      "service": "ActiveState=active\nMainPID=3389657\nNRestarts=0\n",
+      "config_sha256": "8a38687af7b3453bf4a4337a1d6d50711a7b3232d5cc631866e18e99e618b800",
+      "xray_pids": [
+        "3424128"
+      ],
+      "germany_conversations_unchanged": null,
+      "france_source_ports": null,
+      "finland_source_ports": null,
+      "audit": {
+        "tunnel": {
+          "rc": 0,
+          "out": "ActiveState=active\nUnitFileState=enabled\nMainPID=3389657\nNRestarts=0\n"
+        },
+        "observer": {
+          "rc": 0,
+          "out": "ActiveState=active\nMainPID=3390628\n"
+        },
+        "timers": {
+          "rc": 0,
+          "out": "ActiveState=inactive\nSubState=dead\n"
+        },
+        "leftovers": {
+          "rc": 0,
+          "out": "  UNIT LOAD ACTIVE SUB DESCRIPTION\n\n0 loaded units listed.\nTo show all installed unit files use 'systemctl list-unit-files'.\n"
+        },
+        "finland_old_address_dropin_exists": false,
+        "probe_dirs": [],
+        "temporary_france_files": [],
+        "config_sha256": "8a38687af7b3453bf4a4337a1d6d50711a7b3232d5cc631866e18e99e618b800"
+      }
+    },
+    "94.139.180.109": {
+      "service": "MainPID=274584\nNRestarts=0\nActiveState=active\n",
+      "config_sha256": "d1ca6faa0e098063236116f1a83976f3be94f61dd9ab10db2998462b41442f5d",
+      "xray_pids": [],
+      "germany_conversations_unchanged": true,
+      "france_source_ports": [
+        49034,
+        41277,
+        39607,
+        52540
+      ],
+      "finland_source_ports": [
+        56336,
+        60945,
+        38090,
+        60077
+      ],
+      "audit": {
+        "tunnel": {
+          "rc": 0,
+          "out": "MainPID=274584\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n"
+        },
+        "observer": {
+          "rc": 0,
+          "out": "MainPID=275363\nActiveState=active\n"
+        },
+        "timers": {
+          "rc": 0,
+          "out": "ActiveState=inactive\nSubState=dead\n"
+        },
+        "leftovers": {
+          "rc": 0,
+          "out": "  UNIT LOAD ACTIVE SUB DESCRIPTION\n0 loaded units listed.\nTo show all installed unit files use 'systemctl list-unit-files'.\n"
+        },
+        "finland_old_address_dropin_exists": false,
+        "probe_dirs": [],
+        "temporary_france_files": [],
+        "config_sha256": "d1ca6faa0e098063236116f1a83976f3be94f61dd9ab10db2998462b41442f5d"
+      }
+    },
+    "94.139.180.142": {
+      "service": "MainPID=16954\nNRestarts=0\nActiveState=active\n",
+      "config_sha256": "62ac45faa46d12db058a7cd50582bfe9b2cf1038447d45cf5e369086bd5f60bf",
+      "xray_pids": [],
+      "germany_conversations_unchanged": true,
+      "france_source_ports": [
+        59132,
+        63861,
+        34098,
+        33169
+      ],
+      "finland_source_ports": [
+        65392,
+        45600,
+        43970,
+        43806
+      ],
+      "audit": {
+        "tunnel": {
+          "rc": 0,
+          "out": "MainPID=16954\nNRestarts=0\nActiveState=active\nUnitFileState=enabled\n"
+        },
+        "observer": {
+          "rc": 0,
+          "out": "MainPID=16955\nActiveState=active\n"
+        },
+        "timers": {
+          "rc": 0,
+          "out": "ActiveState=inactive\nSubState=dead\n"
+        },
+        "leftovers": {
+          "rc": 0,
+          "out": "  UNIT LOAD ACTIVE SUB DESCRIPTION\n0 loaded units listed.\nTo show all installed unit files use 'systemctl list-unit-files'.\n"
+        },
+        "finland_old_address_dropin_exists": false,
+        "probe_dirs": [],
+        "temporary_france_files": [],
+        "config_sha256": "62ac45faa46d12db058a7cd50582bfe9b2cf1038447d45cf5e369086bd5f60bf"
+      }
+    }
+  },
+  "metadata_corrections": [
+    {
+      "receipt": "auth-20261016T095033Z/receipt.json",
+      "sha256": "357aeeb888229a2db06a2c758a2807d28787c98c7d16df6cad0a3c954dc1358e",
+      "field": "production_services_modified",
+      "recorded_value": false,
+      "correct_value": true,
+      "reason": "An inherited probe-template default was not updated; applied host statuses and installed candidate hashes establish production configuration activation. Original receipt retained unchanged."
+    }
+  ],
+  "private_receipts": [
+    {
+      "path": "auth-20261016T093808Z/receipt.json",
+      "sha256": "d709f89a674416c0490aaf9cbb4539c6124d1e71f2598ccacdbaa9fc2822d6d6"
+    },
+    {
+      "path": "auth-20261016T094120Z/receipt.json",
+      "sha256": "fe92be1afe5e3fdc3cf83d62559ec45d7a04a69d40d4d31d6d316e87ceee07cf"
+    },
+    {
+      "path": "auth-20261016T095033Z/receipt.json",
+      "sha256": "357aeeb888229a2db06a2c758a2807d28787c98c7d16df6cad0a3c954dc1358e"
+    },
+    {
+      "path": "auth-20261016T095839Z/receipt.json",
+      "sha256": "986648afd5d3f2b2bfad486046a2ee533b89c7e53c7154909db7d1b7db25aa06"
+    },
+    {
+      "path": "auth-20261016T100125Z/receipt.json",
+      "sha256": "ff702c4cd21fc9f66080643739b629e76affe6c6bd6e91a61ee4d3e8ef8f32d0"
+    }
+  ]
+}

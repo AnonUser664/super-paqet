@@ -1,5 +1,7 @@
 # France path investigation — 16 October 2026
 
+**Later rollout:** SA/SA/null is now deployed on both selected countries and both clients. The diagnostic chronology below predates activation; see the [deployment record](TWO-COUNTRY-ROLLOUT-2026-10-16.md). No proposed Xray change was applied.
+
 Scope is backend **171.22.132.226** and its paths from the two active clients,
 94.139.180.109 and 94.139.180.142. No other backend was probed or reconfigured.
 The user reports all customer paths failing. This report separates the tunnel
