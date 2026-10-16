@@ -1,3 +1,16 @@
+# France path investigation — 16 October 2026
+
+France's current S/PA raw-KCP profile passes verified 8 MiB transfers in both
+directions from both clients using four fresh source-port carriers. All 1,176
+paired tagged probes pass across seven ports and seven flag combinations.
+Existing Reality/Shadowsocks fail even on backend loopback. System DNS through
+WARP times out while external DNS responds, and Xray's WARP-bound egress is
+impaired. A two-field Xray workaround (physical egress plus a pinned existing
+Myket target address) passes 5/5 Reality and 5/5 Shadowsocks isolated transfers.
+It is **not applied**: the user was asked to confirm the egress-policy change.
+No tunnel configuration/binary or live Xray/WARP/DNS service was changed.
+See the [diagnosis and qualification limits](FRANCE-PATH-2026-10-16.md).
+
 # Finland Reality diagnosis — 15 October 2026
 
 The Reality failure reproduces on Finland backend loopback without the tunnel.
