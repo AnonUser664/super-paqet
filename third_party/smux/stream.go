@@ -758,11 +758,15 @@ func (s *stream) waitCredit(deadline <-chan time.Time) error {
 func (s *stream) Abort() error {
 	once := false
 	s.dieOnce.Do(func() { close(s.die); once = true })
+	// A remote reset can close die before a failed opening calls Abort.
+	// Local bookkeeping still belongs to this caller: reclaim the map entry,
+	// buffered receive tokens and pending credits even in that order.
+	// streamClosed is idempotent and synchronizes with receive/reset handling.
+	s.writeClosed.Store(true)
+	s.sess.streamClosed(s.id)
 	if !once {
 		return io.ErrClosedPipe
 	}
-	s.writeClosed.Store(true)
-	s.sess.streamClosed(s.id)
 	cmd := cmdFIN
 	if s.sess.config.HalfClose {
 		cmd = cmdRST
