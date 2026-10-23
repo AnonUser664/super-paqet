@@ -446,6 +446,20 @@ worker and new return address. Higher epochs supersede ambiguous older commits;
 delayed lower epochs cannot revert the tuple. Lost replies are retried without
 closing the preserved mux or redialing its application targets.
 
+Initial token negotiation also has three bounded background attempts, stopping
+on explicit refusal or owner cancellation. A compare-and-swap installs the first
+capability without overwriting an already newer epoch. This prevents a transient
+setup failure from silently disabling preservation for the carrier's lifetime;
+exhaustion emits a single warning. It adds no per-packet work or customer-opening
+round trip.
+
+Failed client openings release their mux stream through `abortOpening`. A remote
+reset can arrive before that local release, so `smux.stream.Abort` reclaims the
+stream-map entry, receive tokens and credit bookkeeping even if its close signal
+was already set. Cleanup is idempotent; an already closed stream emits no extra
+reset. This matters when an application target is repeatedly unavailable: closed
+openings must not inflate carrier load accounting or prevent idle retirement.
+
 [third_party/kcp-go/migration.go](../third_party/kcp-go/migration.go) transfers
 conversation-map ownership under a control-plane mutex and existing listener
 locks. An immutable atomic route snapshot supplies current addresses and socket

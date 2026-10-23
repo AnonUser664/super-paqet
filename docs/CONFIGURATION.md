@@ -203,6 +203,15 @@ Capability negotiation runs asynchronously after ordinary carrier setup. Older
 backends or an already closed logical session retain ordinary replacement.
 Changing this option replaces the affected peer pool on live reload.
 
+From `enterprise-2026.10.24-stalls.1`, transient capability-exchange failures get
+at most three background attempts on the same carrier. Each uses `probe_timeout`;
+the two pauses are `min(1s, probe_timeout)` and `min(2s, probe_timeout)`. Customer
+openings do not wait for these retries. Explicit peer refusal stops immediately;
+pool cancellation or carrier closure cancels the work. An exhausted live carrier
+emits one `path.migration_unavailable` warning: a future recovery may replace its
+established streams. Successful setup appears as `path.migration_ready` at debug
+level. This changes no YAML fields, stall threshold, retry cooldown or packet flags.
+
 The candidate is checked before local movement. Commits carry a session
 capability and monotonically increasing generation; repeated commits on the
 same tuple are safe. Missing commit responses are retried three times, each

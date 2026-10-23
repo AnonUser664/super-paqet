@@ -1,3 +1,17 @@
+# Client-only stall fixes — 24 October 2026 (Tehran)
+
+The YAML snapshots below are unchanged by this update. Clients .142/.109 now
+run stalls.1, SHA-256
+`71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc`;
+backends retain final.1, SHA-256
+`df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f`.
+All 24 authenticated rollout downloads pass, including Reality on all three
+countries. Current Xray targets are Wikipedia; Xray settings are not stored in
+these tunnel snapshots and were not edited by this update. See the
+[stalls investigation and rolling acceptance](../PRODUCTION-STALLS-2026-10-24.md)
+for source identity, adverse benchmark results, rollback and observer retention.
+Older entries below retain their dated acceptance limits.
+
 # Current common SA/SA profile — 16 October 2026
 
 Current snapshots: [Germany](91.107.251.85.yaml), [Finland](65.109.211.233.yaml),

@@ -1,19 +1,22 @@
 # Documentation
 
-Start with [current status](STATUS.md). The final 13 October release runs on
-clients 94.139.180.109 and 94.139.180.142 and three backends, with four independent client source
+Start with [current status](STATUS.md). The 24 October stalls.1 update runs on
+clients 94.139.180.109 and 94.139.180.142; three backends retain final.1. They use four independent client source
 ports per country, adaptive control and ten-second stall detection. All three
 countries now use SA outbound / SA return after the 16 October rollout. Germany's
-Shadowsocks target is now backend loopback;
-its intermittent Reality failures remain unqualified by user direction. Current
-qualification limits and the separate Finland Reality dependency are explicit in
-the status and [final review](FINAL-PASS-2026-10-13.md).
+Shadowsocks target is backend loopback. All three live Reality handshake targets
+are now Wikipedia, and both protocols pass fresh authenticated checks through
+both clients. Current qualification limits, retained-state and recovery fixes,
+adverse benchmark samples and remaining investigation paths are explicit in the
+[stalls review](PRODUCTION-STALLS-2026-10-24.md). The
+[13 October final review](FINAL-PASS-2026-10-13.md) records the earlier baseline.
 171.22.132.226 is France; the historical Netherlands diagnosis describes that
 same host. Earlier deployment/review documents below describe their dated
 checkpoints and do not supersede the current status.
 
 | Document | Purpose |
 |---|---|
+| [Production stalls — 24 October](PRODUCTION-STALLS-2026-10-24.md) | Stream cleanup fix, bounded migration setup retries, exact benchmarks, rolling client deployment and remaining limits. |
 | [Germany Reality diagnosis — 16 October](GERMANY-REALITY-2026-10-16.md) | Repeated loopback failures, Myket per-address controls and a verified isolated target candidate; no live changes. |
 | [Retired Germany address — 16 October](RETIRED-GERMANY-IP-2026-10-16.md) | Five-host active-use audit, legacy SIT/startup/socket cleanup and current deployment instructions. |
 | [Common SA/SA rollout — 16 October](GERMANY-SA-ROLLOUT-2026-10-16.md) | Germany aligned with France/Finland; live Shadowsocks acceptance and preserved unrelated paths. |

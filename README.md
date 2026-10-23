@@ -10,11 +10,13 @@ TCP and UDP ports. SOCKS5 and the old role-based configuration have been removed
 The transport contract and its reasons are documented in [docs/TRANSPORT.md](docs/TRANSPORT.md).
 Measured results and qualification limits are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
-The current final.1 release runs on two active clients and three backends, with
+The current stalls.1 clients and final.1 backends run on five active hosts, with
 four distinct client source ports per country, verified connection preservation,
 10-second stall detection, 15-second retry cooldown and two backend capture
-workers. It retains the existing adaptive controller and corrects ACK timing
-evidence. See [current status](docs/STATUS.md),
+workers. The client update fixes retained closed-opening state and retries
+transient migration setup failures; it retains the existing adaptive controller.
+See the [stalls investigation and measured tradeoffs](docs/PRODUCTION-STALLS-2026-10-24.md),
+[current status](docs/STATUS.md),
 [final qualification and tradeoffs](docs/FINAL-PASS-2026-10-13.md) and
 [production diagnostics](docs/PRODUCTION-DIAGNOSTICS.md).
 This is a substantial transport/runtime rewrite; successful local benchmarks do
@@ -29,13 +31,13 @@ Start with [current status](docs/STATUS.md), then the
 The [documentation map](docs/README.md) links current guides and compact evidence.
 
 Live reload, validation and negotiated carrier migration remain deployed.
-The three active country routes use four adaptive carriers and S outbound / PA
-return. The selected binary passes native/impairment/recovery/reload checks and
-20,000 held-and-verified real-host forwards beside mixed traffic. Five
-Reality/Shadowsocks application paths pass authentication; Finland Reality
-fails independently on backend loopback and remains a documented dependency
-issue. No Xray or Nginx settings were changed. Bounded production observers
-continue through 19 October; [current status](docs/STATUS.md) records exact
+The three active country routes use four adaptive carriers and SA outbound / SA
+return. The previous baseline includes 20,000 held-and-verified real-host forwards
+beside mixed traffic; that is historical qualification, not a fresh capacity test
+of every update. Both protocols currently pass authenticated checks on all six
+forwards of both clients. No Xray or Nginx settings were changed in the client
+update. Bounded production observers continue through 30 October 21:53 UTC;
+[current status](docs/STATUS.md) records exact
 versions, topology, log locations, measured tradeoffs and qualification limits.
 
 ## Build and run

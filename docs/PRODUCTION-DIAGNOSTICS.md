@@ -1,10 +1,19 @@
 # Production diagnostics
 
-The deployed final.1 release keeps warning-level logging and loopback-only `/metrics`
+The deployed stalls.1 clients and final.1 backends keep warning-level logging and loopback-only `/metrics`
 on port 29090, with profiling disabled. The finite systemd observer retains
 bounded metric samples, process identity, kernel queue/drop/scheduling evidence
 and warning journals. It never collects customer payloads or authentication
 configuration. The final.1 release exports these fields; earlier opening.10 binaries do not.
+
+The [24 October observer renewal and client fixes](PRODUCTION-STALLS-2026-10-24.md)
+retain samples through 30 October 21:53 UTC. Initial migration negotiation now
+retries transient failures at most three times in the background. One
+`path.migration_unavailable` warning means a live carrier exhausted setup and may
+fall back to replacement on a future recovery. Debug events
+`path.migration_negotiation_retry` and `path.migration_ready` show attempts and
+successful setup without logging capability tokens. Warning logging remains the
+production default; no per-packet log is added.
 
 ## Recovered opening disruptions
 

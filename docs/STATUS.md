@@ -1,3 +1,30 @@
+# Client stall fixes deployed — 24 October 2026 (Tehran)
+
+Clients **94.139.180.142 and 94.139.180.109** now run
+`enterprise-2026.10.24-stalls.1`, runtime source
+`89e1a5b6fc0c5e1848e1cb201dd2db7eb0694027`, executable SHA-256
+`71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc`.
+The three backends retain the compatible final.1 executable
+`df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f`.
+Client-only rolling restarts clear accumulated stale streams; application
+process identities, all five configurations, SA/SA, adaptation, four distinct
+source ports, worker counts and ten-second stall detection remain unchanged.
+
+The update reclaims remotely reset failed-opening mux state and retries transient
+initial migration capability failures with a bounded background exchange. All
+24 authenticated rollout transfers pass across both protocols and all six client
+forwards. Forced source/return-path blocking preserves held streams with an old
+backend. Local bulk and saturation-tail tradeoffs are disclosed, not described
+as universal speed improvements. The reported last-hour stalls are not all
+causally attributed, and filtering is not proved. See the
+[investigation, exact results and remaining paths](PRODUCTION-STALLS-2026-10-24.md).
+
+All three live Reality targets now use `wikipedia.org:443`; fresh backend-loopback
+and client checks pass. The older Myket failures below describe their dated
+configuration. All five bounded observers run through **30 October 21:53 UTC**
+under `/var/log/super-paqet-watch/stalls-20261023T215323Z`, with warning logging
+and profiling disabled.
+
 # Germany Reality diagnosis — 16 October 2026
 
 Repeated backend-loopback Reality checks pass only 2/8, while Shadowsocks passes.

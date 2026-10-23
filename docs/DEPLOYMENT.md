@@ -1,9 +1,10 @@
 # Deployment
 
-Five active hosts run the pinned final.1 release under enabled systemd services.
-The [current rollout](GERMANY-SA-ROLLOUT-2026-10-16.md) records SA/SA alignment,
-accepted Shadowsocks checks and rollback material. Check [current status](STATUS.md)
-for qualification limits and independent Reality issues.
+Five active hosts run enabled systemd services: stalls.1 on both clients and
+final.1 on the three backends. The [current client rollout](PRODUCTION-STALLS-2026-10-24.md)
+fixes failed-opening cleanup and migration setup retries without changing the
+SA/SA profile or configuration. Check [current status](STATUS.md) for hashes,
+measured tradeoffs and qualification limits.
 
 ## Topology
 
@@ -17,8 +18,10 @@ for qualification limits and independent Reality issues.
 Country order is Germany, Finland, France. Each country has four independently
 reserved automatic client source ports; there is no relay through another backend.
 Germany's application targets are 127.0.0.1:443/8880 on the backend. Finland and
-France retain their current backend IP targets. Reality is outside the latest
-Germany acceptance and Finland has a known external handshake-target failure.
+France retain their current backend IP targets. Fresh authenticated Reality and
+Shadowsocks checks pass through both clients and all three countries; their live
+Reality handshake targets now use Wikipedia. Earlier target failures remain
+documented history, not current configuration.
 The retired .14/.118 clients remain stopped and are not deployment templates.
 Only Germany's .85 endpoint is active; its removed secondary address must not
 be restored by copying historical snapshots or rollback configurations.

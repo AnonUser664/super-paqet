@@ -144,7 +144,14 @@ archive intact until authenticated traffic passes after recovery. See the
 archive paths and final hashes in [production evidence](production-deployment-evidence.json).
 
 The excluded 65.109.192.172 host is outside the work scope. Port 9002 now uses
-65.109.249.222 directly; no relay through another backend is installed.
+65.109.211.233 directly; no relay through another backend is installed.
+
+The 24 October client-only update additionally retains the immediately previous
+executable, unchanged config snapshot and guarded rollback script under
+`/root/super-paqet/stalls-20261023T222554Z/` on each client. Its transient rollback
+timers are disarmed after authenticated acceptance. These older configs predate
+future operator edits: inspect them before any restoration. Restoring just the
+saved executable preserves current YAML but still disconnects active streams.
 
 ## Reproduce qualification without confusing profiles
 
@@ -175,7 +182,7 @@ records its original value and verifies restoration. Normal runs do not change
 it. Do not conflate the successful mostly-idle soak with thousands of
 simultaneously active customers. Final active-customer acceptance must specify
 traffic mix, per-user rates, concurrency, latency/error budget and actual host
-resources. The next deployment waits for the user's document/feature decision.
+resources. A finite regression check or a Git push is not that capacity acceptance.
 
 ## Validate and reload a running instance
 
