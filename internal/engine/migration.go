@@ -7,6 +7,7 @@ package engine
 import (
 	"context"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"net"
 	"sync"
@@ -130,6 +131,9 @@ func (e *Engine) migrationControl(listener tnet.Listener, via *kcp.Conn, request
 	return reply
 }
 
+// errMigrationDeclined distinguishes explicit incompatibility from a lost reply.
+var errMigrationDeclined = errors.New("peer declined session migration")
+
 // migrationRPC bounds a control stream without changing the live carrier's
 // shared deadlines. A lost reply can be retried with the same token and epoch.
 func migrationRPC(ctx context.Context, c *kcp.Conn, request protocol.Proto) (protocol.Proto, error) {
@@ -156,7 +160,7 @@ func migrationRPC(ctx context.Context, c *kcp.Conn, request protocol.Proto) (pro
 		return reply, fmt.Errorf("unexpected migration reply")
 	}
 	if reply.Status != 0 {
-		return reply, fmt.Errorf("peer declined session migration")
+		return reply, errMigrationDeclined
 	}
 	return reply, ctx.Err()
 }
@@ -164,19 +168,54 @@ func migrationRPC(ctx context.Context, c *kcp.Conn, request protocol.Proto) (pro
 // negotiateMigration runs after ordinary setup publication, avoiding an extra
 // round trip on customer openings. Older backends simply retain replacement.
 func (e *Engine) negotiateMigration(p *peer, c *kcp.Conn) {
-	ctx, cancel := context.WithTimeout(p.lifecycle(), p.configuration().PathRecovery.probeTimeout)
-	defer cancel()
-	reply, err := migrationRPC(ctx, c, protocol.Proto{Type: protocol.PMTOKEN})
-	if err != nil {
-		e.log().Debug("path.migration_unavailable", "conv", c.UDPSession.GetConv(), "error", err)
+	// Capability setup is off the customer opening path. A single transient
+	// lost/reset reply must not disable preservation for this carrier's entire
+	// lifetime. Three bounded attempts add no packet-path or per-flow polling.
+	const attempts = 3
+	var last error
+	for attempt := 0; attempt < attempts; attempt++ {
+		if c.Session.IsClosed() || p.lifecycle().Err() != nil || c.Migration.Load() != nil {
+			return
+		}
+		if attempt > 0 {
+			pause := min(time.Duration(attempt)*time.Second, p.configuration().PathRecovery.probeTimeout)
+			timer := time.NewTimer(pause)
+			select {
+			case <-p.lifecycle().Done():
+				timer.Stop()
+				return
+			case <-c.Session.CloseChan():
+				timer.Stop()
+				return
+			case <-timer.C:
+			}
+		}
+		ctx, cancel := context.WithTimeout(p.lifecycle(), p.configuration().PathRecovery.probeTimeout)
+		reply, err := migrationRPC(ctx, c, protocol.Proto{Type: protocol.PMTOKEN})
+		cancel()
+		if err != nil {
+			last = err
+			if errors.Is(err, errMigrationDeclined) {
+				break // A healthy legacy/unsupported peer explicitly declined.
+			}
+			e.log().Debug("path.migration_negotiation_retry", "conv", c.UDPSession.GetConv(), "attempt", attempt+1, "error", err)
+			continue
+		}
+		if reply.Capability == ([32]byte{}) || c.Session.IsClosed() {
+			return
+		}
+		// A delayed setup reply cannot downgrade a capability/epoch already
+		// installed while the idempotent negotiation was in flight.
+		if c.Migration.CompareAndSwap(nil, &kcp.MigrationCapability{Token: reply.Capability, Epoch: reply.Epoch}) {
+			c.Session.EnableRecoveryGrace()
+		}
+		e.log().Debug("path.migration_ready", "conv", c.UDPSession.GetConv(), "attempts", attempt+1)
 		return
 	}
-	if reply.Capability == ([32]byte{}) || c.Session.IsClosed() {
-		return
+	if p.lifecycle().Err() == nil && !c.Session.IsClosed() && c.Migration.Load() == nil {
+		e.log().Warn("path.migration_unavailable", "conv", c.UDPSession.GetConv(), "error", last,
+			"reason", "bounded capability negotiation failed; recovery may replace established streams")
 	}
-	c.Migration.Store(&kcp.MigrationCapability{Token: reply.Capability, Epoch: reply.Epoch})
-	c.Session.EnableRecoveryGrace()
-	e.log().Debug("path.migration_ready", "conv", c.UDPSession.GetConv())
 }
 
 // finishMigration retries an ambiguous commit without reverting or closing

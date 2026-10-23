@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate retained S/PA outer headers in an isolated Ethernet pcap.
+"""Validate retained S/PA or SA/SA outer headers in an isolated Ethernet pcap.
 
 This checks framing and fabricated field rules, not resistance to filtering.
 The fixture starts capture before either tunnel process opens its socket.
@@ -9,7 +9,7 @@ import pathlib
 import struct
 
 
-def check(path):
+def check(path, client_flags="S", server_flags="PA"):
     """Check both directions and each new source's initial encoder sequence."""
     data = pathlib.Path(path).read_bytes()
     assert data[:4] in (b'\xd4\xc3\xb2\xa1', b'\x4d\x3c\xb2\xa1'), 'expected little-endian pcap'
@@ -43,16 +43,20 @@ def check(path):
                 assert length >= 2 and pos + length <= end, 'malformed TCP option'
                 if kind == 8: timestamp = struct.unpack_from('!II', tcp, pos + 2)
                 pos += length
-        if dst == 29999:
-            packets['outbound_S'] += 1
-            assert tcp[13] == 2 and 1 <= seq <= 8 and ack == 0, 'S flag/sequence rule changed'
-            assert kinds == [2, 4, 8, 1, 3] and timestamp[1] == 0, 'S option rule changed'
-            if src not in source_first:
+        expected = client_flags if dst == 29999 else server_flags
+        direction = 'outbound_' if dst == 29999 else 'return_'
+        packets[direction + expected] += 1
+        expected_bits = {'S': 2, 'SA': 18, 'PA': 24}[expected]
+        assert tcp[13] == expected_bits, 'outer flags changed'
+        if expected in ('S', 'SA'):
+            expected_ack = seq + 1 if expected == 'SA' else 0
+            assert 1 <= seq <= 8 and ack == expected_ack, 'SYN sequence/ACK rule changed'
+            assert kinds == [2, 4, 8, 1, 3] and timestamp[1] == 0, 'SYN option rule changed'
+            if dst == 29999 and src not in source_first:
                 source_first[src] = {'seq': seq, 'timestamp': timestamp[0]}
                 assert seq == 2, 'fresh source did not initialize its encoder normally'
         else:
-            packets['return_PA'] += 1
-            assert tcp[13] == 24 and kinds == [1, 1, 8], 'PA flag/option rule changed'
+            assert kinds == [1, 1, 8], 'PA option rule changed'
             if backend_seed is None:
                 # Parallel workers may deliver counter 2 before counter 1.
                 difference=(seq-timestamp[0]) & 0xffffffff
@@ -64,5 +68,5 @@ def check(path):
             counter = distance // 128
             assert ack == (seq - (counter & 0x3ff) + 1400) & 0xffffffff, 'PA ACK rule changed'
             assert timestamp == ((backend_seed + (counter >> 3)) & 0xffffffff, (backend_seed + (counter >> 3) - (counter % 200 + 50)) & 0xffffffff), 'PA timestamp rule changed'
-    assert packets['outbound_S'] and packets['return_PA'], 'missing captured direction'
-    return {'packets': dict(packets), 'sources': source_first, 'backend_seed_retained': True}
+    assert packets['outbound_' + client_flags] and packets['return_' + server_flags], 'missing captured direction'
+    return {'packets': dict(packets), 'sources': source_first, 'backend_seed_retained': True if server_flags == 'PA' else None, 'client_flags': client_flags, 'server_flags': server_flags}

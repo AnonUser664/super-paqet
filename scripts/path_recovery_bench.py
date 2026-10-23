@@ -17,6 +17,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', required=True)
     parser.add_argument('--case', choices=['tuple', 'whole-peer', 'one-lane', 'all-tuples', 'reverse-tuple', 'established', 'reverse-established', 'short-loss', 'repeat-tuple', 'repeat-established', 'early-stall', 'all-established', 'delayed-probes'], default='tuple')
+    parser.add_argument('--client-flag', choices=['S','SA'], default='S', help='exact outbound profile for preservation/wire checks')
+    parser.add_argument('--server-flag', choices=['PA','SA'], default='PA', help='exact return profile; use SA/SA for current production')
     parser.add_argument('--server-binary', help='optional alternate backend executable for wire compatibility qualification')
     parser.add_argument('--expect-backend-preservation', action='store_true', help='alternate backend supports migration; require continuity rather than legacy fallback')
     parser.add_argument('--shared-source', action='store_true', help='qualify legacy pool recovery instead of independent carrier recovery')
@@ -159,19 +161,19 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
         kcp = {'mode':'manual','sndwnd':4096,'rcvwnd':4096,'mtu':1350,'nodelay':0,'interval':30,'resend':2,'nocongestion':1,'wdelay':True,'acknodelay':False,'small_write_flush':256,'smuxbuf':4194304,'streambuf':2097152,'adaptive_buffers':False,'ack_timestamps':False,'credit_hints':False}
         if args.recovery_grace_seconds:
             kcp['smux_recovery_grace'] = args.recovery_grace_seconds
-        def endpoint(ip, port, interface, mac, flags, address):
+        def endpoint(ip, port, interface, mac, flags, address, remote_flags):
             """Use the deployed null/four-session transport profile and exact flags."""
-            return {'address':address,'enc':'null','shared_source':True,'sessions':4,'max_sessions':4,'packet_workers':1,'adaptive':True,'kcp':kcp,'network':{'backend':'packet','interface':interface,'ipv4':{'addr':f'{ip}:{port}','router_mac':mac},'tcp':{'local_flag':[flags],'remote_flag':['PA' if flags=='S' else 'S']}}}
-        broken = endpoint('198.18.0.1',29997,'spq-c','02:00:00:00:00:02','S','198.18.0.2:29999')
+            return {'address':address,'enc':'null','shared_source':True,'sessions':4,'max_sessions':4,'packet_workers':1,'adaptive':True,'kcp':kcp,'network':{'backend':'packet','interface':interface,'ipv4':{'addr':f'{ip}:{port}','router_mac':mac},'tcp':{'local_flag':[flags],'remote_flag':[remote_flags]}}}
+        broken = endpoint('198.18.0.1',29997,'spq-c','02:00:00:00:00:02',args.client_flag,'198.18.0.2:29999',args.server_flag)
         broken['path_recovery']={'enabled':True,'stalled_after':f'{args.stall_seconds}s','retry_interval':'15s','probe_timeout':'5s','preserve_connections':args.preserve_connections}
         if not args.shared_source:
             broken['shared_source']=False
             broken['network']['ipv4']['addr']='198.18.0.1:0'
             broken['source_ports']=[29997,29995,29993,29991]
-        healthy = endpoint('198.18.0.1',29996,'spq-c','02:00:00:00:00:02','S','198.18.0.2:29999')
+        healthy = endpoint('198.18.0.1',29996,'spq-c','02:00:00:00:00:02',args.client_flag,'198.18.0.2:29999',args.server_flag)
         if args.recovery_grace_seconds:
             healthy['kcp'] = {key: value for key, value in kcp.items() if key != 'smux_recovery_grace'}
-        listener = endpoint('198.18.0.2',29999,'spq-s','02:00:00:00:00:01','PA','198.18.0.2:29999')
+        listener = endpoint('198.18.0.2',29999,'spq-s','02:00:00:00:00:01',args.server_flag,'198.18.0.2:29999',args.client_flag)
         listener['packet_workers']=args.packet_workers
         common={'metrics':'127.0.0.1:29090','log':{'level':'debug','interval':'1s','format':'json'},'limits':{'open_timeout':'5s','dial_timeout':'2s'}}
         cfg={**common,'peers':{'broken':broken,'healthy':healthy},'forwards':[{'listen':'127.0.0.1:28080','peer':'broken','target':'127.0.0.1:18080'},{'listen':'127.0.0.1:28081','peer':'healthy','target':'127.0.0.1:18080'}]}
@@ -255,9 +257,9 @@ Server(('127.0.0.1',18080),Echo).serve_forever()
         drops=json.dumps({dev:json.loads(ns(router,'tc','-j','-s','filter','show','dev',dev,'ingress').stdout) for dev in ('rc','rs')});(out/'filters.json').write_text(drops)
         logs=[json.loads(line) for line in (out/'client.log').read_text().splitlines() if line.startswith('{')]
         capture.send_signal(signal.SIGINT);capture.wait(timeout=5)
-        wire=check_wire(out/'wire.pcap')
+        wire=check_wire(out/'wire.pcap', args.client_flag, args.server_flag)
         recovered=[r for r in logs if r.get('msg')=='path.recovered'];failed=[r for r in logs if r.get('msg')=='path.recovery_probe_failed']
-        result={'case':args.case,'recovery_grace_seconds':args.recovery_grace_seconds,'expect_session_loss':args.expect_session_loss,'probe_outage_seconds':args.probe_outage_seconds,'shared_source':args.shared_source,'preserve_connections':args.preserve_connections,'packet_workers':args.packet_workers,'held_payload_bytes':args.held_payload_bytes,'sequenced_payloads':args.sequenced_payloads,'sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'server_sha256':hashlib.sha256(pathlib.Path(args.server_binary).resolve().read_bytes()).hexdigest() if args.server_binary else hashlib.sha256(binary.read_bytes()).hexdigest(),'expect_backend_preservation':args.expect_backend_preservation,'client_pid':client_process.pid,'events':events,'recovered':recovered,'failed_probes':failed,'healthy_successes':sum(r['ok'] for r in rows if r['peer']=='healthy'),'healthy_errors':[r for r in rows if r['peer']=='healthy' and not r['ok']],'broken_successes_after_45s':sum(r['ok'] for r in rows if r['peer']=='broken' and r['at']>(75 if args.case=='whole-peer' else 45)),'broken_errors':sum(not r['ok'] for r in rows if r['peer']=='broken'),'first_success_after_fault':next((r for r in rows if r['peer']=='broken' and r['ok'] and r['at']>6),None),'snapshots':snapshots,'wire':wire}
+        result={'case':args.case,'client_flag':args.client_flag,'server_flag':args.server_flag,'recovery_grace_seconds':args.recovery_grace_seconds,'expect_session_loss':args.expect_session_loss,'probe_outage_seconds':args.probe_outage_seconds,'shared_source':args.shared_source,'preserve_connections':args.preserve_connections,'packet_workers':args.packet_workers,'held_payload_bytes':args.held_payload_bytes,'sequenced_payloads':args.sequenced_payloads,'sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'server_sha256':hashlib.sha256(pathlib.Path(args.server_binary).resolve().read_bytes()).hexdigest() if args.server_binary else hashlib.sha256(binary.read_bytes()).hexdigest(),'expect_backend_preservation':args.expect_backend_preservation,'client_pid':client_process.pid,'events':events,'recovered':recovered,'failed_probes':failed,'healthy_successes':sum(r['ok'] for r in rows if r['peer']=='healthy'),'healthy_errors':[r for r in rows if r['peer']=='healthy' and not r['ok']],'broken_successes_after_45s':sum(r['ok'] for r in rows if r['peer']=='broken' and r['at']>(75 if args.case=='whole-peer' else 45)),'broken_errors':sum(not r['ok'] for r in rows if r['peer']=='broken'),'first_success_after_fault':next((r for r in rows if r['peer']=='broken' and r['ok'] and r['at']>6),None),'snapshots':snapshots,'wire':wire}
         (out/'result.json').write_text(json.dumps(result,indent=2)+'\n')
         result['stall_seconds'] = args.stall_seconds
         assert not result['healthy_errors'],'healthy peer disrupted'
