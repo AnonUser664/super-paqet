@@ -28,10 +28,10 @@ existing queues and backend TCP sockets longer during a dead path. Changing the
 setting replaces the affected mux endpoint on live reload, so enabling it on an
 occupied deployment requires a planned interruption.
 
-Requirements, defaults and reload impact are in [configuration](CONFIGURATION.md)
-and [live reload](LIVE-RELOAD.md). New warning fields and live-carrier metrics are
-in [diagnostics](DIAGNOSTICS.md). Architecture and ownership remain documented in
-[architecture](ARCHITECTURE.md).
+Requirements, defaults and reload impact are in [configuration](../CONFIGURATION.md)
+and [live reload](../LIVE-RELOAD.md). New warning fields and live-carrier metrics are
+in [diagnostics](../DIAGNOSTICS.md). Architecture and ownership remain documented in
+[architecture](../ARCHITECTURE.md).
 
 ## Method and limits
 

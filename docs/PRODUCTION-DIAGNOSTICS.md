@@ -6,7 +6,7 @@ bounded metric samples, process identity, kernel queue/drop/scheduling evidence
 and warning journals. It never collects customer payloads or authentication
 configuration. The final.1 release exports these fields; earlier opening.10 binaries do not.
 
-The [24 October observer renewal and client fixes](PRODUCTION-STALLS-2026-10-24.md)
+The [24 October observer renewal and client fixes](history/PRODUCTION-STALLS-2026-10-24.md)
 retain samples through 30 October 21:53 UTC. Initial migration negotiation now
 retries transient failures at most three times in the background. One
 `path.migration_unavailable` warning means a live carrier exhausted setup and may

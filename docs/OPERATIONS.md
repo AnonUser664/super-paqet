@@ -1,7 +1,7 @@
 # Operations and review runbook
 
-The final release is deployed; see [the final report](FINAL-DEPLOYMENT-REPORT.md)
-for exact hashes, snapshots and remaining qualification limits. These commands describe procedures; documentation
+See [current status](STATUS.md) for deployed hashes, snapshots and qualification
+limits, and [artifact retention](ARTIFACTS.md) for local evidence/release paths. These commands describe procedures; documentation
 updates do not install packages, restart services or deploy code. Establish the
 selected source/binary/configuration before carrying out a future deployment.
 
@@ -141,7 +141,7 @@ trusted archive into a private staging directory, validate the staged config,
 then stop the service, restore binary/config/unit (and the Finland drop-in where
 present), daemon-reload and start. Preserve file permissions. Keep the other
 archive intact until authenticated traffic passes after recovery. See the
-archive paths and final hashes in [production evidence](production-deployment-evidence.json).
+archive paths and final hashes in [production evidence](history/production-deployment-evidence.json).
 
 The excluded 65.109.192.172 host is outside the work scope. Port 9002 now uses
 65.109.211.233 directly; no relay through another backend is installed.

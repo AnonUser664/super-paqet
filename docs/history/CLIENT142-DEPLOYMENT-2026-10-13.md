@@ -16,8 +16,8 @@ another exploration branch was included.
 
 Germany's physical tunnel endpoint remains 91.107.251.85:29999. The other two
 use their country IPs on 29999. Binary and config are beneath `/root/super-paqet/`.
-The [YAML](deployed/94.139.180.142.yaml) and
-[unit](deployed/94.139.180.142.service) match the installed files.
+The [YAML](../deployed/94.139.180.142.yaml) and
+[unit](../deployed/94.139.180.142.service) match the installed files.
 
 The live .109 profile was cloned with host-specific interface `ens160`, source
 IP and gateway MAC. Settings retain four adaptive sessions per country with

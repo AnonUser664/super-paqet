@@ -1,7 +1,7 @@
 # Final release — 13 October 2026
 
 The selected, qualified release is deployed on the four active hosts. See
-[current status](STATUS.md), [tradeoffs and qualification](FINAL-PASS-2026-10-13.md)
+[current status](../STATUS.md), [tradeoffs and qualification](FINAL-PASS-2026-10-13.md)
 and [verified deployment evidence](final-deployment-evidence-2026-10-13.json).
 Five authenticated application routes pass; the preexisting Finland Reality
 loopback failure is retained as a separate dependency issue. Sections below
@@ -27,7 +27,7 @@ liveness binary also passed fixed-four churn; the ownership fix is justified by
 reproduced correctness/deadline defects, not a demonstrated normal-link speedup.
 
 One-day collectors remain active until 7 October 20:18 UTC; definitive stall
-attribution remains unfinished. See [status](STATUS.md),
+attribution remains unfinished. See [status](../STATUS.md),
 [incident report](PRODUCTION-INCIDENT-2026-10-06.md) and
 [exact qualification](ownership-qualification-2026-10-07.json). Measurements below
 belong to earlier executables/profiles.
@@ -42,7 +42,7 @@ The binary rollout restarted tunnel processes once; the final log/route update
 applied live. Xray configurations/services were not changed.
 
 Current version/source/hash, final topology/configs, cleanup and recovery archives
-are recorded in [status](STATUS.md), [snapshots](deployed/README.md) and
+are recorded in [status](../STATUS.md), [snapshots](../deployed/README.md) and
 [production evidence](production-deployment-evidence.json). These supersede the
 older executable and profiles below. Test resources and historical owned backups
 were removed, retaining complete current/previous recovery sets.
@@ -146,9 +146,9 @@ one receive worker remain. Reliability
 adaptation remains disabled on these physical-path recovery profiles; generic
 adaptive defaults retain separate virtual-link qualification.
 
-Recorded configs and unit are in [deployed/](deployed/README.md).
-The complete source guide is [CONFIGURATION.md](CONFIGURATION.md). Live safe
-reliability changes and edit-impact rules are in [LIVE-RELOAD.md](LIVE-RELOAD.md).
+Recorded configs and unit are in [deployed/](../deployed/README.md).
+The complete source guide is [CONFIGURATION.md](../CONFIGURATION.md). Live safe
+reliability changes and edit-impact rules are in [LIVE-RELOAD.md](../LIVE-RELOAD.md).
 Use `config validate -c /root/super-paqet/conf.yaml --json`, then atomically
 replace the file. Automatic polling applies it; `systemctl reload super-paqet`
 requests immediate reconciliation. Check `config.applied` and config revision
@@ -247,7 +247,7 @@ previous working executables are retained for operator rollback.
 The full sanitized report is [final-deployment-evidence.json](final-deployment-evidence.json).
 Superseded reports and experimental logs were removed from the checkout;
 committed history remains available in Git. Current failed gates remain recorded
-in this report and [BENCHMARKS.md](BENCHMARKS.md).
+in this report and [BENCHMARKS.md](../BENCHMARKS.md).
 
 ## Subsequent Finland replacement
 
@@ -257,4 +257,4 @@ Its finite qualification passed 1024 checked churn echoes, a two-minute
 sixteen-stream soak, four complete 10 MiB Reality downloads, post-cleanup/regression
 checks and external domain/both-client-IP requests. The prior 65.109.211.233
 profile check failed and remains recorded. Current state is in
-[STATUS.md](STATUS.md) and [the Finland report](FINLAND-CHECK.md).
+[STATUS.md](../STATUS.md) and [the Finland report](FINLAND-CHECK.md).

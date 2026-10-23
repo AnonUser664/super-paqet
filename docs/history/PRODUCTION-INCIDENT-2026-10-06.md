@@ -4,7 +4,7 @@ Updated after the `enterprise-2026.10.07-ownership.2` rollout. The initial recov
 and temporary fallback below are chronological checkpoints; the current binary
 includes all listed fixes and all countries again use adaptation. The full-day
 observation remains unfinished. Exact release and active topology are in
-[STATUS.md](STATUS.md).
+[STATUS.md](../STATUS.md).
 
 The operator reported traffic failure after customers joined, followed by
 recovery when users moved away. Initial inspection at 19:53 UTC found all five

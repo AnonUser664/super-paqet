@@ -3,7 +3,7 @@
 This reference describes the current committed source and the final deployed
 enterprise release, including live reload, validation, shared-source KCP lanes
 and small-write flushing. The older `1c77c55` snapshots are history. See
-[STATUS.md](STATUS.md), [FINAL-DEPLOYMENT-REPORT.md](FINAL-DEPLOYMENT-REPORT.md) and
+[STATUS.md](STATUS.md), [FINAL-DEPLOYMENT-REPORT.md](history/FINAL-DEPLOYMENT-REPORT.md) and
 [LIVE-RELOAD.md](LIVE-RELOAD.md) for deployment and qualification limits.
 
 The old `role`, `server`, `listen`, `transport`, `forward` and SOCKS configuration
@@ -326,9 +326,10 @@ Each string combines flags; list entries form a cycle. Changing flags changes
 observable raw packet behavior and needs deployment testing. It does not turn
 the carrier into normal TCP. Keep `[PA]` when reproducing the known baseline.
 
-The current Netherlands deployment uses client `[S]` / requested return `[PA]`.
-It passed the [recorded path qualification](NETHERLANDS-DIAGNOSIS.md); this is a
-path-specific profile, not a new generic default. SYN also selects the encoder’s
+The current three-country deployment uses client `[SA]` / requested return `[SA]`
+(see [current status](STATUS.md)). The earlier S/PA
+[path qualification](history/NETHERLANDS-DIAGNOSIS.md) is historical, not a new
+generic default. SYN also selects the encoder’s
 original SYN sequence/options branch. Flags are static choices: the application
 does not rotate profiles automatically in response to loss. Structural flag edits
 replace the affected endpoint; coordinate both ends and verify full transfers.
@@ -442,7 +443,7 @@ for longer during a dead path. There is no new per-stream timer, replay buffer,
 wire command or packet format. Application deadlines/cancellation and explicit
 close remain authoritative. Changing this value on live reload replaces the
 affected peer/listener and interrupts its streams; it cannot retrofit an existing
-mux configuration. See the [qualification report](RECOVERY-GRACE-2026-10-08.md).
+mux configuration. See the [qualification report](history/RECOVERY-GRACE-2026-10-08.md).
 
 ## Retransmission behavior and manual overrides
 
@@ -529,7 +530,7 @@ existing bulk/count score for ordinary selection and an all-blocked fallback.
 This hint does not change retransmission settings, close established streams or
 trigger source migration, and has no extra configuration knob. It is not yet
 deployed; qualification and production evidence are in the
-[receive investigation](RECEIVE-PATH-2026-10-08.md).
+[receive investigation](history/RECEIVE-PATH-2026-10-08.md).
 No current policy is established as optimal for every bottleneck, loss pattern,
 reordering level or delay. These are final-review decisions, not completed claims.
 
@@ -545,7 +546,7 @@ reordering level or delay. These are final-review decisions, not completed claim
 | `udp_idle` | `60s` | UDP flow inactivity/read deadlines; positive duration. |
 
 Duration fields accept Go duration strings such as `250ms`, `10s`, `2m`.
-The local [opening candidate](OPENING-FIX-2026-10-09.md) adds no configuration
+The local [opening candidate](history/OPENING-FIX-2026-10-09.md) adds no configuration
 fields: receipt/tombstone storage is capped at `2 × connections`, and identities
 expire after the original server `open_timeout`. Pending target sockets expire
 with those receipts and are released immediately on listener retirement or

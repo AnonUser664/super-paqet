@@ -3,7 +3,7 @@
 This is the historical 12 October experiment journal, retained during branch
 consolidation. Statements about running versions and pending checks describe
 their recorded checkpoints. See [the consolidated decisions](CONSOLIDATION-2026-10-13.md)
-and [current status](STATUS.md) for the final selection and deployment.
+and [current status](../STATUS.md) for the final selection and deployment.
 
 Production remains opening.10, source `2d0e8d1`, SHA-256 `22b2f1ab…`.
 This branch is a local candidate; source/measurement commits are not deployments.

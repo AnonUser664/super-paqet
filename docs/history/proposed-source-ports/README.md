@@ -2,14 +2,14 @@
 
 These 7 October snapshots retain retired hosts and addresses as evidence of the
 original migration proposal. They are not current templates. Use the
-[current deployed snapshots](../deployed/README.md) and
-[deployment guide](../DEPLOYMENT.md) for any new installation or restore.
+[current deployed snapshots](../../deployed/README.md) and
+[deployment guide](../../DEPLOYMENT.md) for any new installation or restore.
 
 # Proposed independent source-port deployment
 
 These five configurations retain their proposal comments. Their settings were
 deployed as migration.4 after the user selected a 10-second stall threshold;
-[deployed/](../deployed/README.md) records actual accepted snapshots.
+[deployed/](../../deployed/README.md) records actual accepted snapshots.
 All five passed read-only `config validate` checks on their actual hosts. See the
 [rollout report](../MIGRATION-DEPLOYMENT-2026-10-07.md) and the earlier
 [migration benchmark report](../MIGRATION-2026-10-07.md).

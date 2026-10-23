@@ -92,7 +92,7 @@ byte deltas, pending bytes, receive window and closed state. The reason says
 idle, briefly delayed and zero-window carriers do not produce stall warnings.
 Transport stalls use the configured 15-second threshold; an occupied carrier
 closing is visible at the next health check. The watch releases a closed carrier promptly and adds no packet hook or
-per-customer log state. See [diagnostics](DIAGNOSTICS.md).
+per-customer log state. See [diagnostics](../DIAGNOSTICS.md).
 
 ## Matched local performance
 

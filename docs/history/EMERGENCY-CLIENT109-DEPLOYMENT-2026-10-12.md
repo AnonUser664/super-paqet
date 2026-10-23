@@ -1,7 +1,7 @@
 # Emergency replacement client
 
 Historical 12 October deployment record. The 13 October release supersedes this
-binary; [current status](STATUS.md) records the active deployment and dependencies.
+binary; [current status](../STATUS.md) records the active deployment and dependencies.
 
 `94.139.180.109` now runs the existing production executable
 **enterprise-2026.10.12-opening.10**, runtime source `2d0e8d1`, SHA-256

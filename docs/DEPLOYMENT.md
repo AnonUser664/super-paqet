@@ -1,7 +1,7 @@
 # Deployment
 
 Five active hosts run enabled systemd services: stalls.1 on both clients and
-final.1 on the three backends. The [current client rollout](PRODUCTION-STALLS-2026-10-24.md)
+final.1 on the three backends. The [current client rollout](history/PRODUCTION-STALLS-2026-10-24.md)
 fixes failed-opening cleanup and migration setup retries without changing the
 SA/SA profile or configuration. Check [current status](STATUS.md) for hashes,
 measured tradeoffs and qualification limits.

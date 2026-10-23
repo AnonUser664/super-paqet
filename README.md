@@ -15,9 +15,9 @@ four distinct client source ports per country, verified connection preservation,
 10-second stall detection, 15-second retry cooldown and two backend capture
 workers. The client update fixes retained closed-opening state and retries
 transient migration setup failures; it retains the existing adaptive controller.
-See the [stalls investigation and measured tradeoffs](docs/PRODUCTION-STALLS-2026-10-24.md),
+See the [stalls investigation and measured tradeoffs](docs/history/PRODUCTION-STALLS-2026-10-24.md),
 [current status](docs/STATUS.md),
-[final qualification and tradeoffs](docs/FINAL-PASS-2026-10-13.md) and
+[final qualification and tradeoffs](docs/history/FINAL-PASS-2026-10-13.md) and
 [production diagnostics](docs/PRODUCTION-DIAGNOSTICS.md).
 This is a substantial transport/runtime rewrite; successful local benchmarks do
 not establish universal optimality, WAN behavior, or production readiness on
@@ -29,6 +29,8 @@ Start with [current status](docs/STATUS.md), then the
 [architecture](docs/ARCHITECTURE.md), [configuration guide](docs/CONFIGURATION.md),
 [deployment guide](docs/DEPLOYMENT.md) and [operations runbook](docs/OPERATIONS.md).
 The [documentation map](docs/README.md) links current guides and compact evidence.
+[Experiment decisions](docs/EXPERIMENTS.md) preserve accepted/rejected tuning paths;
+[artifact retention](docs/ARTIFACTS.md) explains the compact local evidence archive.
 
 Live reload, validation and negotiated carrier migration remain deployed.
 The three active country routes use four adaptive carriers and SA outbound / SA

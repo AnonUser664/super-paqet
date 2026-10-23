@@ -1,0 +1,91 @@
+# Test organization and coordination
+
+Runtime and tests remain in their existing modules. Cleanup removes generated
+test output and repeated compiled executables, not meaningful regression tests.
+The root and two vendored transports are separate Go modules; a root `./...`
+does not include their complete suites. No fresh throughput qualification is
+implied by a documentation/artifact cleanup.
+
+## Before every workload
+
+Read [AGENTS.md](../AGENTS.md), inspect processes for tests/load generators,
+and reserve the machine. No worktree may run overlapping performance tests.
+The wrapper also detects known unlocked workloads and leftover namespaces.
+
+```sh
+ps -eo pid,comm,args | rg 'go test|iperf3|spq-bench|netns_bench|stress|recovery'
+python3 scripts/with_test_lock.py -- go test -race ./...
+```
+
+Exit 75 means busy; wait or do non-test work. Never terminate another owner's
+processes or delete their namespaces. For matrices, acquire one outer lock for
+authentication, every child and cleanup; do not nest wrappers inside it. Put
+`flock`/the wrapper outside sudo and enter passwords only at the actual prompt.
+Heavy builds/profiling also need coordination with performance measurement.
+
+## Native suites
+
+| Location | Coverage |
+|---|---|
+| `cmd/` | CLI validation/version/firewall, benchmark accounting and histogram behavior. |
+| `internal/conf/` | Strict config parsing, defaults, validation and discovery boundaries. |
+| `internal/engine/` | Reload/lifecycle, opening ownership/retry/commit, relay and half-close, recovery and capability negotiation, observers and firewall ownership. |
+| `internal/socket/` | Encoders/decoders, packet driver, batching, filters, checksums and fuzzing entry points. |
+| `third_party/smux/` | Multiplexed ownership, flow control, cancellation/reset cleanup, credit handling, concurrency and large transfers. |
+| `third_party/kcp-go/` | ARQ, RTT eligibility, reorder/pacing, virtual links, session migration, conversation routing, batching and output pressure. |
+| `scripts/test_*.py` | ACK/wire accounting, namespace CLI checks, bounded observer behavior and shared-lock coordination. |
+
+From a checkout with libpcap build dependencies installed:
+
+```sh
+python3 scripts/with_test_lock.py -- make vet test
+python3 scripts/with_test_lock.py -- python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+The full smux race suite includes multi-GiB transfers and takes minutes. KCP's
+full suite has its own timeout in the Makefile. CI runs module checks and a Linux
+namespace integration on its dedicated runner. Avoid broad repeated suites for
+documentation-only changes; use checks appropriate to the change.
+
+## Namespace and performance tools
+
+Keep `build/iperf-local/` for iperf fixtures, and install Linux iproute2, iptables,
+libpcap and the workload binary. `make build bench-build` creates disposable
+current-checkout executables; these are not the pinned deployed release.
+
+| Tool | Purpose |
+|---|---|
+| `scripts/netns_bench.py` | Clean, capped, loss/delay/reorder, mixed, held and integrity fixtures; explicit binaries/settings/affinity. |
+| `scripts/stress_links.py` / `qualify_wan.py` | Serialized multi-profile matrices and schedules. |
+| `scripts/path_recovery_bench.py` | Directional/whole-source failure, sequenced held streams, exact SA/SA or legacy S/PA wire checks, cleanup. |
+| `scripts/live_reload_netns_test.py` | Live route/peer/config changes with unaffected-stream continuity. |
+| `scripts/systemd_netns_test.py` | Isolated startup/shutdown/restart/firewall ownership. |
+| `scripts/measure_ack_budget.py` | Verified upload/download payload and direction-specific ACK/repeat accounting. |
+| `scripts/compare_receive_paths.py` | Explicit matched receive implementation comparisons. |
+| `scripts/export_qualification.py`, `qualification_tail.py`, `summarize_bench.py` | Receipt export, sequential qualification completion and summaries. |
+
+Example, after checking processes:
+
+```sh
+python3 scripts/with_test_lock.py -- sudo env LD_LIBRARY_PATH="$PWD/build/deploy-libs" \
+  python3 scripts/netns_bench.py --enterprise --binary build/releases/stalls.1 \
+  --benchmark-helper build/releases/spq-bench-static --block null \
+  --sessions 4 --max-sessions 4 --conversation-listener --packet-workers 2 \
+  --client-flag SA --server-flag SA --duration 8 --workers 16 \
+  --output "build/experiments/clean-$(date -u +%Y%m%dT%H%M%SZ)"
+```
+
+This example is a tool invocation, not a reproduction of all production manual
+KCP fields or a production-acceptance claim. Use the full receipt arguments for
+an exact comparison. Supply a unique output directory; preserve failed gates and
+interrupted attempts before retrying. Record conditioning, clock/thermal state
+and balanced ordering for laptop throughput tests. Do not compare a cold turbo
+sample with a warm/throttled sample as if only the executable differed.
+
+## Recovered historical fixtures
+
+Old absolute paths in receipts describe original placement. They may have been
+removed by cleanup. [Artifact recovery](ARTIFACTS.md) maps those paths to private
+retained objects. Restored scripts/configs are historical source, not safe current
+deployment instructions. Packet-prefix derivatives do not certify full payload
+integrity or allow complete checksum/ACK accounting to be rerun.

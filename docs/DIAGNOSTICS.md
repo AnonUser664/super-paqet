@@ -8,8 +8,8 @@ This is separate from `peer_carrier_suspect`: healthy transport may be unable to
 parse a new opening reply while an application reader is paused. The hint clears
 at a later sample and never requests source rotation or closes established
 streams. Production migration.4 does not export this newer metric. See the
-[production evidence](PRODUCTION-FOLLOWUP-2026-10-08.md) and
-[candidate experiments](RECEIVE-PATH-2026-10-08.md).
+[production evidence](history/PRODUCTION-FOLLOWUP-2026-10-08.md) and
+[candidate experiments](history/RECEIVE-PATH-2026-10-08.md).
 
 The deployed enterprise release includes pcap ENOBUFS recovery and
 `packet.tx_queue` events. See [STATUS.md](STATUS.md) for the exact release and
@@ -67,7 +67,7 @@ changes. The `transport.sample.tx_queue_drops` field reports the owning client
 socket; accepted server carriers share listener sockets and report null there.
 Permanent injection/device errors still abort the affected transport.
 
-The local [opening/queue candidate](OPENING-FIX-2026-10-09.md) retries rejected
+The local [opening/queue candidate](history/OPENING-FIX-2026-10-09.md) retries rejected
 AF_PACKET prefixes at half their previous size; healthy batches and the existing
 three waits are unchanged. A persistent rejection drops/counts only that last
 prefix, retaining the remaining payload batch at KCP's existing cursor.
@@ -188,7 +188,7 @@ addresses; configuration credentials and application payloads are not read.
 The accepted five-host window uses sixteen 32 MiB sample files and eight 8 MiB
 journal files in a dated subdirectory, with warning logging and profiling off.
 Its exact deadline, verified installation and review commands are in
-[production observation](PRODUCTION-OBSERVATION-2026-10-07.md).
+[production observation](history/PRODUCTION-OBSERVATION-2026-10-07.md).
 `--until` takes an ISO 8601 timestamp with an offset, retaining the fixed deadline
 across restarts. `--sample-file-mib` (1..64) and `--sample-backups` (0..31) set raw
 retention; defaults remain 16 MiB and three backups. `--journal-since` enables a
@@ -398,7 +398,7 @@ These fields/policy are local candidates; production still runs latency.1.
 ## Production observation after the 12 October promotion
 
 The opening/backpressure checkpoint is now deployed; see the
-[rollout receipt](opening-deployment-evidence-2026-10-12.json) for exact hashes,
+[rollout receipt](history/opening-deployment-evidence-2026-10-12.json) for exact hashes,
 archive paths and observer expiry. Logging remains `warn` and profiling remains
 disabled. `super-paqet-watch.service` stores ten-second metrics, including the new
 per-carrier output-loss counter, and a rotating warning-level service journal.

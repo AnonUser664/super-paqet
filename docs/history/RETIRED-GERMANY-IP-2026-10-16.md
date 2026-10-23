@@ -50,7 +50,7 @@ Historical reports, immutable receipts, rollback archives, shell history and
 host-key identity records may still contain the old IP as text. They are not
 active endpoints and are preserved rather than falsified. Old rollback scripts
 must not be run unchanged: use the current accepted bundles listed in the
-[deployment guide](DEPLOYMENT.md). The stopped .14/.118 hosts were not contacted;
+[deployment guide](../DEPLOYMENT.md). The stopped .14/.118 hosts were not contacted;
 their historical files are not counted as active production configuration.
 Provider-side DNS/control-plane records and external customer devices are outside
 this host/repository audit. No reboot or public DNS ownership guarantee is claimed.

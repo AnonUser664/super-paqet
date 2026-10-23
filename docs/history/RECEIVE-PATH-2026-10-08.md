@@ -229,7 +229,7 @@ sudo python3 scripts/compare_receive_paths.py \
 Use available CPU IDs appropriate to the machine and record their physical-core
 mapping. Root is needed for owned namespaces/firewall fixtures. Build the workload
 helper from `cmd/bench` and install the dependencies described in
-[benchmark documentation](BENCHMARKS.md).
+[benchmark documentation](../BENCHMARKS.md).
 
 ## Follow-up boundaries
 

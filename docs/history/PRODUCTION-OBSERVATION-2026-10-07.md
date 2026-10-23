@@ -102,7 +102,7 @@ journal catch-up is included in resource use. New tunnel PIDs had no warning eve
 in the copied journal at this check; summary error/recovery/drop deltas were zero.
 The [compact receipts](production-observation-2026-10-07.json) preserve times,
 hashes, limits and process identities. An observer-only restart additionally
-verified cursor/summary resumption without changing the fixed deadline. The [installed observer unit](deployed/super-paqet-watch.service)
+verified cursor/summary resumption without changing the fixed deadline. The [installed observer unit](../deployed/super-paqet-watch.service)
 records the exact deadline and archive caps.
 
 The first install check exposed the old observer-only

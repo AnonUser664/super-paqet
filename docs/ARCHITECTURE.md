@@ -5,7 +5,7 @@ candidates are identified separately in [STATUS.md](STATUS.md). The source
 includes scoped live reconciliation, independent source-port carriers,
 optional shared-source lanes and an indexed outstanding-ACK path. Unqualified
 outer-sequence experiments are archived separately. The
-[final deployment report](FINAL-DEPLOYMENT-REPORT.md) identify measurements and
+[final deployment report](history/FINAL-DEPLOYMENT-REPORT.md) identify measurements and
 remaining qualification limits.
 
 ## Process model
@@ -151,7 +151,7 @@ See [LIVE-RELOAD.md](LIVE-RELOAD.md) for field-level impact and retry semantics.
 ## TCP opening and data path
 
 The following diagram describes the deployed latency.1 release. The isolated
-[opening-recovery candidate](OPENING-FIX-2026-10-09.md) uses PTCP3/PUDP3 instead:
+[opening-recovery candidate](history/OPENING-FIX-2026-10-09.md) uses PTCP3/PUDP3 instead:
 a random 16-byte request identity lets sibling streams share one unfinished
 target dial; after status 0 the client sends a one-byte commit before target
 reads begin. `internal/engine/opening.go` owns the bounded listener-generation
@@ -214,7 +214,7 @@ hint starts at 4 KiB, doubles on a full read up to the existing 64 KiB maximum,
 and shrinks one class on quarter-full reads. It needs no queued-byte ioctl,
 peek, new timer or held idle buffer. This local scratch adaptation is separate
 from configured KCP/mux receive-window adaptation. See the
-[latency investigation](LATENCY-2026-10-08.md); production remains on the prior
+[latency investigation](history/LATENCY-2026-10-08.md); production remains on the prior
 reader until rollout. The ownership release snapshots asynchronously
 queued payloads into pooled size classes, so an opening/write timeout cannot
 return scratch storage that the carrier still references. Caller and sender
@@ -293,7 +293,7 @@ copy address/port bytes rather than retaining mutable address slices. Stream
 reads retain the original segment/message boundary and pool-ownership behavior.
 The attempted read batching is archived after missing the benefit gate.
 These candidates are qualified separately in
-[the integration review](INTEGRATION-REVIEW-2026-10-08.md). Smux provides
+[the integration review](history/INTEGRATION-REVIEW-2026-10-08.md). Smux provides
 per-stream credits, an aggregate receive budget and bounded-priority controls.
 Its receive rings grow on demand. Fixed-size control headers are parsed even
 when the aggregate data budget is full; PSH payload admission still waits for
@@ -400,9 +400,9 @@ pools retain the ordinary fallback. The same controller sampler supplies this
 hint with adaptation enabled or disabled. Selection uses only cached atomics,
 retains rotating equal-score choices and preserves established streams. It adds
 no stream redistribution, per-packet callback or new timer. This addresses the
-[observed Finland receiver blockage](PRODUCTION-FOLLOWUP-2026-10-08.md), rather
+[observed Finland receiver blockage](history/PRODUCTION-FOLLOWUP-2026-10-08.md), rather
 than treating application backpressure as a request for physical source migration.
-See the [experiment history](RECEIVE-PATH-2026-10-08.md) for qualification status.
+See the [experiment history](history/RECEIVE-PATH-2026-10-08.md) for qualification status.
 
 ## Verified source-tuple recovery
 
@@ -511,4 +511,4 @@ cause recording precedes cleanup, so intentional closure cannot overwrite an IO
 failure. Recovery warnings also explain preservation fallback. Metrics expose
 per-live-carrier grace state; closed-carrier evidence remains in warning logs.
 Default zero preserves existing expiry. Production migration.4 does not include
-this candidate; see [qualification](RECOVERY-GRACE-2026-10-08.md).
+this candidate; see [qualification](history/RECOVERY-GRACE-2026-10-08.md).

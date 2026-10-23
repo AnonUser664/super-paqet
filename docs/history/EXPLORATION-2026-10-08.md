@@ -4,7 +4,7 @@ Master checkpoint **2be348d** is pushed. This work continues independently on
 `exploration/production-tuning-20261008` in
 `/home/shayan/Codes/super-paqet-exploration-20261008`. Nothing here is deployed or
 merged back into master. Other agents should use separate worktrees and the
-shared test reservation in [AGENTS.md](../AGENTS.md).
+shared test reservation in [AGENTS.md](../../AGENTS.md).
 
 ## Baseline and failed gate
 

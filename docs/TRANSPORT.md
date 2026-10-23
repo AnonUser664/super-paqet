@@ -29,7 +29,7 @@ Preserve these properties while optimizing:
   unrelated rules. SIGKILL/power loss cannot execute cleanup; document recovery.
 
 The user confirmed that compatibility with unmodified paqet is not required.
-The isolated [9 October opening candidate](OPENING-FIX-2026-10-09.md) adds
+The isolated [9 October opening candidate](history/OPENING-FIX-2026-10-09.md) adds
 PTCP3/PUDP3 (`0x0c/0x0d`) to the same v1 header, prepending a nonzero 16-byte
 request identity to the existing target body. Retries retain that identity.
 Receipt 2 precedes the single target dial; receipt 0 precedes a one-byte client

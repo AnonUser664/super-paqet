@@ -1,5 +1,5 @@
 The live reload implementation is now deployed in enterprise-2026.10.06.
-See [the final report](FINAL-DEPLOYMENT-REPORT.md) for exact hashes and limits.
+See [the final report](history/FINAL-DEPLOYMENT-REPORT.md) for exact hashes and limits.
 
 # Live configuration reload and validation
 
@@ -174,7 +174,7 @@ exercise concurrent route readers and carrier registration, invalid polling
 budgets, oversized/FIFO files, same-mtime edits and rotated symlinks. Validation
 CLI tests verify errors/nonzero outcomes, JSON results and preparation without
 binding an occupied forward port. The current release results are recorded in
-[final-deployment-evidence.json](final-deployment-evidence.json).
+[final-deployment-evidence.json](history/final-deployment-evidence.json).
 
 These are functional reload qualifications. They do not qualify 100,000 busy
 customers, guarantee lossless structural replacement, or redeploy the feature.

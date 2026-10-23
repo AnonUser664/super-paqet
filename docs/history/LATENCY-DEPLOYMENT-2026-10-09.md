@@ -92,7 +92,7 @@ Every host retains its complete pre-upgrade archive and restore script at
 are disarmed. Owned staged binaries, compressed staging files, standalone probe
 executables and temporary probe configs were removed. Existing customer services,
 prior incident evidence, rollback archives and observation spools were retained.
-Recorded [deployed YAML](deployed/README.md) remains byte-for-byte unchanged;
+Recorded [deployed YAML](../deployed/README.md) remains byte-for-byte unchanged;
 its migration.4 header describes configuration provenance, not the running binary.
 
 All five independent `super-paqet-watch.service` collectors were renewed without
@@ -109,7 +109,7 @@ samples and journal records; tunnel/config/binary/Xray identities before and aft
 observer installation matched. Initial samples reported no error/recovery counter
 increase; client .118 showed up to 2,665 active flows. This brief observation is
 not a completed day of stability or a maximum-customer capacity result. The
-[recorded observer unit](deployed/super-paqet-watch.service) has this window's fixed
+[recorded observer unit](../deployed/super-paqet-watch.service) has this window's fixed
 deadline and requires explicit renewal for another window.
 
 No configuration sweep, global sysctl change, CPU restriction or reboot was made

@@ -89,7 +89,7 @@ The pinned binary remains enterprise-2026.10.13-final.1, SHA-256
 These finite controls establish deployment functionality, not long-term immunity
 to stateful filtering, all client profiles, universal throughput, or continuous
 thousands-user capacity on every link. Current snapshots are in
-[deployed/](deployed/README.md); the [sanitized evidence](two-country-rollout-evidence-2026-10-16.json)
+[deployed/](../deployed/README.md); the [sanitized evidence](two-country-rollout-evidence-2026-10-16.json)
 records hashes, activation results, application gates, carrier identities and
 cleanup, without publishing credentials or customer logs.
 

@@ -125,7 +125,7 @@ race repeats, three KCP timing/virtual-link race repeats and the full KCP suite.
 The conservative executable is `enterprise-2026.10.13-final.1`, SHA-256
 `df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f`.
 It remains a local candidate; native correctness does not qualify a production
-rollout by itself. [Diagnostic definitions](PRODUCTION-DIAGNOSTICS.md) explain
+rollout by itself. [Diagnostic definitions](../PRODUCTION-DIAGNOSTICS.md) explain
 new warning events, counters and interpretation limits.
 
 ## Settled tradeoff

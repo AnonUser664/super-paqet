@@ -80,7 +80,7 @@ on each client:
 These source ports are observed values, not pinned configuration; recovery or
 restart can select others. Both clients now have four independently reserved
 source slots per country. A new source keeps the original KCP/mux/target state
-when negotiated migration succeeds. The [diagnostics guide](DIAGNOSTICS.md)
+when negotiated migration succeeds. The [diagnostics guide](../DIAGNOSTICS.md)
 explains the bounded early-stall signal; it reports evidence, not a filtering
 verdict.
 
@@ -104,7 +104,7 @@ Staged executables/configs and owned temporary client Xray probe binaries were
 removed. The probe only ran standalone client processes and never changed the
 backend Xray instances. Existing systemd units, Finland's address-restoration
 drop-in, topology and unrelated firewall policy remain as before. The exact
-[deployed snapshots](deployed/README.md) describe current settings; the original
+[deployed snapshots](../deployed/README.md) describe current settings; the original
 [proposal files](proposed-source-ports/README.md) differ only in their provenance
 comment. No production filtering fault was injected, no reboot was tested and
 no one-day stability result is claimed by this finite rollout.

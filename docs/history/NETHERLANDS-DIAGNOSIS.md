@@ -195,6 +195,6 @@ Host `89.45.68.14`: peak tunnel RSS 73.4 MiB, mean occupied CPU 0.477 cores, pea
 
 Host `89.45.68.118`: peak tunnel RSS 75.4 MiB, mean occupied CPU 0.436 cores, peak FDs 172. These are whole tunnel-process samples, including any unrelated live routes.
 
-Configuration rollback backups are under `/root/super-paqet/rollback/20261006T083827Z-nl-syn/` on each modified host. Independent rollback timers stayed armed through qualification and were disarmed after successful final checks. Temporary echo services, loopback forwards and probe profiles were removed. Services remain active/enabled; binary SHA-256 is unchanged. The [fresh snapshots](deployed/README.md) record the retained settings. No clean-link bulk investigation was performed.
+Configuration rollback backups are under `/root/super-paqet/rollback/20261006T083827Z-nl-syn/` on each modified host. Independent rollback timers stayed armed through qualification and were disarmed after successful final checks. Temporary echo services, loopback forwards and probe profiles were removed. Services remain active/enabled; binary SHA-256 is unchanged. The [fresh snapshots](../deployed/README.md) record the retained settings. No clean-link bulk investigation was performed.
 
 This verifies the repaired path under this test workload. It does not qualify thousands of simultaneously busy Reality users, multi-day stability, every firewall policy, or the unresolved saturated virtual asymmetric gate.

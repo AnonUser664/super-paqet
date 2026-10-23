@@ -63,7 +63,7 @@ working carrier was restarted to add the drop-in. The primary address and
 existing routes remain unchanged. Future address changes must update both the
 application configuration and this explicitly configured startup drop-in.
 
-Original binaries/configs/units are backed up under `/root/super-paqet/rollback/20261006T091909Z-finland-nl/` on the modified hosts. Rollback timers stayed armed through qualification and were disarmed afterward. Temporary echo services, loopback forwards, test files and processes were removed. Live config hashes match the [recorded snapshots](deployed/README.md).
+Original binaries/configs/units are backed up under `/root/super-paqet/rollback/20261006T091909Z-finland-nl/` on the modified hosts. Rollback timers stayed armed through qualification and were disarmed afterward. Temporary echo services, loopback forwards, test files and processes were removed. Live config hashes match the [recorded snapshots](../deployed/README.md).
 
 The earlier failure evidence below remains useful: the Netherlands profile failed on 65.109.211.233 but passes on the new assigned address. This supports destination/path-selective behavior; it does not identify an intervening policy or prove permanent filtering of the old address.
 
