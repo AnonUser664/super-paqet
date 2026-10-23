@@ -122,6 +122,11 @@ The candidate is `enterprise-2026.10.24-stalls.1`, runtime source
   candidate; download is 3.517/3.242 versus 3.276/3.279 Gbit/s. Paired medians are
   about 9% lower upload and 3% lower download on the candidate. This is not a
   throughput improvement claim, nor proof of identical peak performance.
+  A subsequent [eight-run matched idle repeat](THROUGHPUT-IDLE-2026-10-24.md)
+  does not reproduce that deficit: means are 5.901/5.923 Gbit/s upload and
+  4.149/4.168 Gbit/s download, old/current. New thermal/clock telemetry shows
+  why short runs need conditioning and balanced ordering. Earlier measurements
+  remain here as observed results, not a confirmed permanent bandwidth cost.
 - The 100/20 Mbit/s, nominal 80 ms RTT, jitter/loss/reordering bulk control first
   fails to return iperf's final result. That failure is preserved, not excluded
   silently. A unique repeat passes at 60.39/12.58 Mbit/s upload/download; the

@@ -1,3 +1,16 @@
+# Clean bulk recheck: earlier upload deficit not reproduced — 24 October 2026
+
+Eight counterbalanced, otherwise-idle clean-link runs reuse the exact old/current
+binaries and original settings. Mean received upload is **5.901 / 5.923 Gbit/s**
+and download **4.149 / 4.168 Gbit/s**: both versions are effectively equal within
+the observed variation. The earlier approximately 9% upload deficit is not a
+reproducible fixed cost in this profile. New telemetry shows strong initial
+thermal throttling and clock variation; earlier user activity is plausible but
+cannot be confirmed as the exact historical cause without earlier host samples.
+No code/configuration or production host changes. All cleanup gates pass.
+See [the repeat design, all results and limits](THROUGHPUT-IDLE-2026-10-24.md).
+The earlier independent HTTP tail samples remain unqualified by this bulk repeat.
+
 # Client stall fixes deployed — 24 October 2026 (Tehran)
 
 Clients **94.139.180.142 and 94.139.180.109** now run

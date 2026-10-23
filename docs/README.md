@@ -16,6 +16,7 @@ checkpoints and do not supersede the current status.
 
 | Document | Purpose |
 |---|---|
+| [Clean bulk recheck — 24 October](THROUGHPUT-IDLE-2026-10-24.md) | Exact-binary idle repeat: old/current upload and download within 0.5% by mean; thermal/clock evidence and historical causation limits. |
 | [Production stalls — 24 October](PRODUCTION-STALLS-2026-10-24.md) | Stream cleanup fix, bounded migration setup retries, exact benchmarks, rolling client deployment and remaining limits. |
 | [Germany Reality diagnosis — 16 October](GERMANY-REALITY-2026-10-16.md) | Repeated loopback failures, Myket per-address controls and a verified isolated target candidate; no live changes. |
 | [Retired Germany address — 16 October](RETIRED-GERMANY-IP-2026-10-16.md) | Five-host active-use audit, legacy SIT/startup/socket cleanup and current deployment instructions. |

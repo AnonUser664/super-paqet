@@ -1,0 +1,1477 @@
+{
+  "source_manifest": "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/manifest.json",
+  "manifest_sha256": "c2b3c9ccd04a84fe1cc83e2e86085ff2d9e5b52e9535167490359201c6d4709a",
+  "telemetry": {
+    "path": "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/host-samples.jsonl",
+    "sha256": "76380d9c542bd45b508a46594f7b5619d0061cdf1e963d3fe5c804a33ea52f6a"
+  },
+  "controller": {
+    "path": "/home/shayan/Codes/super-paqet/build/production-stalls-20261024/recheck_idle.py",
+    "sha256": "99d90dc3a1b7f0bcadc50a0af5113867c219bfbf1329e2cec4182dc7076d9920"
+  },
+  "created_utc": "2026-10-23T22:58:29.327238+00:00",
+  "ended_utc": "2026-10-23T23:02:35.053122+00:00",
+  "complete": true,
+  "remaining_namespaces": [],
+  "binaries": {
+    "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/final": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+    "/home/shayan/Codes/super-paqet/build/production-stalls-20261024/bin/candidate": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc"
+  },
+  "harness_sha256": "babbb00f1cfbc2116c886dc7b691b90e05fb94d886b74a32470c36cd949a328f",
+  "git_head": "b215444e365866129be149a73cbe13eba9b63740",
+  "design": "Exact prior 8-second measured directions, two-second omitted warmup, null, SA/SA, adaptation on, four carriers, two capture workers; no global CPU/power changes.",
+  "conditioning_order": [
+    "old",
+    "new"
+  ],
+  "primary_order": [
+    "old",
+    "new",
+    "new",
+    "old",
+    "new",
+    "old",
+    "old",
+    "new"
+  ],
+  "runs": [
+    {
+      "name": "conditioning-old",
+      "version": "old",
+      "conditioning": true,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/netns_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/final",
+        "--benchmark-helper",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/spq-bench-static",
+        "--enterprise",
+        "--mode",
+        "http",
+        "--duration",
+        "8",
+        "--workers",
+        "16",
+        "--block",
+        "null",
+        "--sessions",
+        "4",
+        "--max-sessions",
+        "4",
+        "--conversation-listener",
+        "--packet-workers",
+        "2",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--source-ports",
+        "55001",
+        "55003",
+        "55005",
+        "55007",
+        "--client-procs",
+        "4",
+        "--server-procs",
+        "2",
+        "--client-cpus",
+        "0,1,2,3",
+        "--server-cpus",
+        "4,5,6,7",
+        "--workload-cpus",
+        "8,9,10,11",
+        "--kcp-options",
+        "{\"mode\": \"manual\", \"nodelay\": 0, \"interval\": 30, \"resend\": 2, \"nocongestion\": 1, \"sndwnd\": 4096, \"rcvwnd\": 4096, \"mtu\": 1350, \"wdelay\": true, \"acknodelay\": false, \"small_write_flush\": 256, \"smuxbuf\": 4194304, \"streambuf\": 2097152, \"adaptive_buffers\": false, \"ack_timestamps\": false, \"credit_hints\": false}",
+        "--iperf",
+        "--iperf-directions",
+        "upload",
+        "download",
+        "--warmup",
+        "2",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/conditioning-old/fixture"
+      ],
+      "started_utc": "2026-10-23T22:58:29.330710+00:00",
+      "output": "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/conditioning-old",
+      "exit_code": 0,
+      "seconds": 25.216960850999385,
+      "ended_utc": "2026-10-23T22:58:54.547869+00:00",
+      "result_sha256": "43c8ccf737718112a37c960c0f44ca92d1340327a690e974b780121a9db8302b",
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "measurements": [
+        {
+          "direction": "upload",
+          "received_gbit_s": 8.8490945429267,
+          "cpu_cores": {
+            "client": 2.526,
+            "server": 1.543
+          }
+        },
+        {
+          "direction": "download",
+          "received_gbit_s": 6.13971973992364,
+          "cpu_cores": {
+            "client": 1.536,
+            "server": 1.279
+          }
+        }
+      ],
+      "cleanup": {
+        "process_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "firewall_clean": true,
+        "unrelated_rule_preserved": true
+      }
+    },
+    {
+      "name": "conditioning-new",
+      "version": "new",
+      "conditioning": true,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/netns_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/production-stalls-20261024/bin/candidate",
+        "--benchmark-helper",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/spq-bench-static",
+        "--enterprise",
+        "--mode",
+        "http",
+        "--duration",
+        "8",
+        "--workers",
+        "16",
+        "--block",
+        "null",
+        "--sessions",
+        "4",
+        "--max-sessions",
+        "4",
+        "--conversation-listener",
+        "--packet-workers",
+        "2",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--source-ports",
+        "55001",
+        "55003",
+        "55005",
+        "55007",
+        "--client-procs",
+        "4",
+        "--server-procs",
+        "2",
+        "--client-cpus",
+        "0,1,2,3",
+        "--server-cpus",
+        "4,5,6,7",
+        "--workload-cpus",
+        "8,9,10,11",
+        "--kcp-options",
+        "{\"mode\": \"manual\", \"nodelay\": 0, \"interval\": 30, \"resend\": 2, \"nocongestion\": 1, \"sndwnd\": 4096, \"rcvwnd\": 4096, \"mtu\": 1350, \"wdelay\": true, \"acknodelay\": false, \"small_write_flush\": 256, \"smuxbuf\": 4194304, \"streambuf\": 2097152, \"adaptive_buffers\": false, \"ack_timestamps\": false, \"credit_hints\": false}",
+        "--iperf",
+        "--iperf-directions",
+        "upload",
+        "download",
+        "--warmup",
+        "2",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/conditioning-new/fixture"
+      ],
+      "started_utc": "2026-10-23T22:58:54.548773+00:00",
+      "output": "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/conditioning-new",
+      "exit_code": 0,
+      "seconds": 24.444134436999775,
+      "ended_utc": "2026-10-23T22:59:18.993090+00:00",
+      "result_sha256": "b6c53182d5249d5e38b1b05586166b9d07cdc7e3cc5b5d1cfe68e216130a6352",
+      "binary_sha256": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc",
+      "measurements": [
+        {
+          "direction": "upload",
+          "received_gbit_s": 5.638702812918488,
+          "cpu_cores": {
+            "client": 2.394,
+            "server": 1.531
+          }
+        },
+        {
+          "direction": "download",
+          "received_gbit_s": 4.081758051338565,
+          "cpu_cores": {
+            "client": 1.616,
+            "server": 1.303
+          }
+        }
+      ],
+      "cleanup": {
+        "process_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "firewall_clean": true,
+        "unrelated_rule_preserved": true
+      }
+    },
+    {
+      "name": "idle-01-old",
+      "version": "old",
+      "conditioning": false,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/netns_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/final",
+        "--benchmark-helper",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/spq-bench-static",
+        "--enterprise",
+        "--mode",
+        "http",
+        "--duration",
+        "8",
+        "--workers",
+        "16",
+        "--block",
+        "null",
+        "--sessions",
+        "4",
+        "--max-sessions",
+        "4",
+        "--conversation-listener",
+        "--packet-workers",
+        "2",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--source-ports",
+        "55001",
+        "55003",
+        "55005",
+        "55007",
+        "--client-procs",
+        "4",
+        "--server-procs",
+        "2",
+        "--client-cpus",
+        "0,1,2,3",
+        "--server-cpus",
+        "4,5,6,7",
+        "--workload-cpus",
+        "8,9,10,11",
+        "--kcp-options",
+        "{\"mode\": \"manual\", \"nodelay\": 0, \"interval\": 30, \"resend\": 2, \"nocongestion\": 1, \"sndwnd\": 4096, \"rcvwnd\": 4096, \"mtu\": 1350, \"wdelay\": true, \"acknodelay\": false, \"small_write_flush\": 256, \"smuxbuf\": 4194304, \"streambuf\": 2097152, \"adaptive_buffers\": false, \"ack_timestamps\": false, \"credit_hints\": false}",
+        "--iperf",
+        "--iperf-directions",
+        "upload",
+        "download",
+        "--warmup",
+        "2",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-01-old/fixture"
+      ],
+      "started_utc": "2026-10-23T22:59:18.993983+00:00",
+      "output": "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-01-old",
+      "exit_code": 0,
+      "seconds": 24.532776129000013,
+      "ended_utc": "2026-10-23T22:59:43.529118+00:00",
+      "result_sha256": "c9c54a759de2a5d89e22b5489346b2a4dc1ed1cb9e8d66782eb9cf074f99a7e5",
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "measurements": [
+        {
+          "direction": "upload",
+          "received_gbit_s": 5.86563592557296,
+          "cpu_cores": {
+            "client": 2.343,
+            "server": 1.524
+          }
+        },
+        {
+          "direction": "download",
+          "received_gbit_s": 4.117669086108132,
+          "cpu_cores": {
+            "client": 1.603,
+            "server": 1.316
+          }
+        }
+      ],
+      "cleanup": {
+        "process_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "firewall_clean": true,
+        "unrelated_rule_preserved": true
+      }
+    },
+    {
+      "name": "idle-02-new",
+      "version": "new",
+      "conditioning": false,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/netns_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/production-stalls-20261024/bin/candidate",
+        "--benchmark-helper",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/spq-bench-static",
+        "--enterprise",
+        "--mode",
+        "http",
+        "--duration",
+        "8",
+        "--workers",
+        "16",
+        "--block",
+        "null",
+        "--sessions",
+        "4",
+        "--max-sessions",
+        "4",
+        "--conversation-listener",
+        "--packet-workers",
+        "2",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--source-ports",
+        "55001",
+        "55003",
+        "55005",
+        "55007",
+        "--client-procs",
+        "4",
+        "--server-procs",
+        "2",
+        "--client-cpus",
+        "0,1,2,3",
+        "--server-cpus",
+        "4,5,6,7",
+        "--workload-cpus",
+        "8,9,10,11",
+        "--kcp-options",
+        "{\"mode\": \"manual\", \"nodelay\": 0, \"interval\": 30, \"resend\": 2, \"nocongestion\": 1, \"sndwnd\": 4096, \"rcvwnd\": 4096, \"mtu\": 1350, \"wdelay\": true, \"acknodelay\": false, \"small_write_flush\": 256, \"smuxbuf\": 4194304, \"streambuf\": 2097152, \"adaptive_buffers\": false, \"ack_timestamps\": false, \"credit_hints\": false}",
+        "--iperf",
+        "--iperf-directions",
+        "upload",
+        "download",
+        "--warmup",
+        "2",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-02-new/fixture"
+      ],
+      "started_utc": "2026-10-23T22:59:43.529857+00:00",
+      "output": "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-02-new",
+      "exit_code": 0,
+      "seconds": 24.45230082999933,
+      "ended_utc": "2026-10-23T23:00:08.002371+00:00",
+      "result_sha256": "ece063388e7b46dd355ebf4504214aa7373704bb177913019c6ab2cbf51378aa",
+      "binary_sha256": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc",
+      "measurements": [
+        {
+          "direction": "upload",
+          "received_gbit_s": 5.892808607577156,
+          "cpu_cores": {
+            "client": 2.339,
+            "server": 1.54
+          }
+        },
+        {
+          "direction": "download",
+          "received_gbit_s": 4.114649255843303,
+          "cpu_cores": {
+            "client": 1.6,
+            "server": 1.311
+          }
+        }
+      ],
+      "cleanup": {
+        "process_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "firewall_clean": true,
+        "unrelated_rule_preserved": true
+      }
+    },
+    {
+      "name": "idle-03-new",
+      "version": "new",
+      "conditioning": false,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/netns_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/production-stalls-20261024/bin/candidate",
+        "--benchmark-helper",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/spq-bench-static",
+        "--enterprise",
+        "--mode",
+        "http",
+        "--duration",
+        "8",
+        "--workers",
+        "16",
+        "--block",
+        "null",
+        "--sessions",
+        "4",
+        "--max-sessions",
+        "4",
+        "--conversation-listener",
+        "--packet-workers",
+        "2",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--source-ports",
+        "55001",
+        "55003",
+        "55005",
+        "55007",
+        "--client-procs",
+        "4",
+        "--server-procs",
+        "2",
+        "--client-cpus",
+        "0,1,2,3",
+        "--server-cpus",
+        "4,5,6,7",
+        "--workload-cpus",
+        "8,9,10,11",
+        "--kcp-options",
+        "{\"mode\": \"manual\", \"nodelay\": 0, \"interval\": 30, \"resend\": 2, \"nocongestion\": 1, \"sndwnd\": 4096, \"rcvwnd\": 4096, \"mtu\": 1350, \"wdelay\": true, \"acknodelay\": false, \"small_write_flush\": 256, \"smuxbuf\": 4194304, \"streambuf\": 2097152, \"adaptive_buffers\": false, \"ack_timestamps\": false, \"credit_hints\": false}",
+        "--iperf",
+        "--iperf-directions",
+        "upload",
+        "download",
+        "--warmup",
+        "2",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-03-new/fixture"
+      ],
+      "started_utc": "2026-10-23T23:00:08.003015+00:00",
+      "output": "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-03-new",
+      "exit_code": 0,
+      "seconds": 24.49909639099951,
+      "ended_utc": "2026-10-23T23:00:32.522479+00:00",
+      "result_sha256": "34a037771bae39ae1a530ce14ee410e2e5df78eae0a9bc8f20e77205b2276416",
+      "binary_sha256": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc",
+      "measurements": [
+        {
+          "direction": "upload",
+          "received_gbit_s": 5.98227791665789,
+          "cpu_cores": {
+            "client": 2.341,
+            "server": 1.546
+          }
+        },
+        {
+          "direction": "download",
+          "received_gbit_s": 4.158692963256392,
+          "cpu_cores": {
+            "client": 1.595,
+            "server": 1.32
+          }
+        }
+      ],
+      "cleanup": {
+        "process_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "firewall_clean": true,
+        "unrelated_rule_preserved": true
+      }
+    },
+    {
+      "name": "idle-04-old",
+      "version": "old",
+      "conditioning": false,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/netns_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/final",
+        "--benchmark-helper",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/spq-bench-static",
+        "--enterprise",
+        "--mode",
+        "http",
+        "--duration",
+        "8",
+        "--workers",
+        "16",
+        "--block",
+        "null",
+        "--sessions",
+        "4",
+        "--max-sessions",
+        "4",
+        "--conversation-listener",
+        "--packet-workers",
+        "2",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--source-ports",
+        "55001",
+        "55003",
+        "55005",
+        "55007",
+        "--client-procs",
+        "4",
+        "--server-procs",
+        "2",
+        "--client-cpus",
+        "0,1,2,3",
+        "--server-cpus",
+        "4,5,6,7",
+        "--workload-cpus",
+        "8,9,10,11",
+        "--kcp-options",
+        "{\"mode\": \"manual\", \"nodelay\": 0, \"interval\": 30, \"resend\": 2, \"nocongestion\": 1, \"sndwnd\": 4096, \"rcvwnd\": 4096, \"mtu\": 1350, \"wdelay\": true, \"acknodelay\": false, \"small_write_flush\": 256, \"smuxbuf\": 4194304, \"streambuf\": 2097152, \"adaptive_buffers\": false, \"ack_timestamps\": false, \"credit_hints\": false}",
+        "--iperf",
+        "--iperf-directions",
+        "upload",
+        "download",
+        "--warmup",
+        "2",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-04-old/fixture"
+      ],
+      "started_utc": "2026-10-23T23:00:32.523151+00:00",
+      "output": "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-04-old",
+      "exit_code": 0,
+      "seconds": 24.50531809199947,
+      "ended_utc": "2026-10-23T23:00:57.030751+00:00",
+      "result_sha256": "bcf4f91e57cf3f1b4574656cd8ed585b20aec2e40c1f813e96cdf543e985c0e0",
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "measurements": [
+        {
+          "direction": "upload",
+          "received_gbit_s": 5.91309528591759,
+          "cpu_cores": {
+            "client": 2.355,
+            "server": 1.536
+          }
+        },
+        {
+          "direction": "download",
+          "received_gbit_s": 4.182147238409502,
+          "cpu_cores": {
+            "client": 1.601,
+            "server": 1.309
+          }
+        }
+      ],
+      "cleanup": {
+        "process_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "firewall_clean": true,
+        "unrelated_rule_preserved": true
+      }
+    },
+    {
+      "name": "idle-05-new",
+      "version": "new",
+      "conditioning": false,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/netns_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/production-stalls-20261024/bin/candidate",
+        "--benchmark-helper",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/spq-bench-static",
+        "--enterprise",
+        "--mode",
+        "http",
+        "--duration",
+        "8",
+        "--workers",
+        "16",
+        "--block",
+        "null",
+        "--sessions",
+        "4",
+        "--max-sessions",
+        "4",
+        "--conversation-listener",
+        "--packet-workers",
+        "2",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--source-ports",
+        "55001",
+        "55003",
+        "55005",
+        "55007",
+        "--client-procs",
+        "4",
+        "--server-procs",
+        "2",
+        "--client-cpus",
+        "0,1,2,3",
+        "--server-cpus",
+        "4,5,6,7",
+        "--workload-cpus",
+        "8,9,10,11",
+        "--kcp-options",
+        "{\"mode\": \"manual\", \"nodelay\": 0, \"interval\": 30, \"resend\": 2, \"nocongestion\": 1, \"sndwnd\": 4096, \"rcvwnd\": 4096, \"mtu\": 1350, \"wdelay\": true, \"acknodelay\": false, \"small_write_flush\": 256, \"smuxbuf\": 4194304, \"streambuf\": 2097152, \"adaptive_buffers\": false, \"ack_timestamps\": false, \"credit_hints\": false}",
+        "--iperf",
+        "--iperf-directions",
+        "upload",
+        "download",
+        "--warmup",
+        "2",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-05-new/fixture"
+      ],
+      "started_utc": "2026-10-23T23:00:57.031444+00:00",
+      "output": "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-05-new",
+      "exit_code": 0,
+      "seconds": 24.424650076000034,
+      "ended_utc": "2026-10-23T23:01:21.458525+00:00",
+      "result_sha256": "b021d75f06e835846dd76032d2c5f79af3572c1a7710671ec3b011d825ed2c13",
+      "binary_sha256": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc",
+      "measurements": [
+        {
+          "direction": "upload",
+          "received_gbit_s": 5.899361543238827,
+          "cpu_cores": {
+            "client": 2.349,
+            "server": 1.536
+          }
+        },
+        {
+          "direction": "download",
+          "received_gbit_s": 4.190266433381904,
+          "cpu_cores": {
+            "client": 1.609,
+            "server": 1.31
+          }
+        }
+      ],
+      "cleanup": {
+        "process_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "firewall_clean": true,
+        "unrelated_rule_preserved": true
+      }
+    },
+    {
+      "name": "idle-06-old",
+      "version": "old",
+      "conditioning": false,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/netns_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/final",
+        "--benchmark-helper",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/spq-bench-static",
+        "--enterprise",
+        "--mode",
+        "http",
+        "--duration",
+        "8",
+        "--workers",
+        "16",
+        "--block",
+        "null",
+        "--sessions",
+        "4",
+        "--max-sessions",
+        "4",
+        "--conversation-listener",
+        "--packet-workers",
+        "2",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--source-ports",
+        "55001",
+        "55003",
+        "55005",
+        "55007",
+        "--client-procs",
+        "4",
+        "--server-procs",
+        "2",
+        "--client-cpus",
+        "0,1,2,3",
+        "--server-cpus",
+        "4,5,6,7",
+        "--workload-cpus",
+        "8,9,10,11",
+        "--kcp-options",
+        "{\"mode\": \"manual\", \"nodelay\": 0, \"interval\": 30, \"resend\": 2, \"nocongestion\": 1, \"sndwnd\": 4096, \"rcvwnd\": 4096, \"mtu\": 1350, \"wdelay\": true, \"acknodelay\": false, \"small_write_flush\": 256, \"smuxbuf\": 4194304, \"streambuf\": 2097152, \"adaptive_buffers\": false, \"ack_timestamps\": false, \"credit_hints\": false}",
+        "--iperf",
+        "--iperf-directions",
+        "upload",
+        "download",
+        "--warmup",
+        "2",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-06-old/fixture"
+      ],
+      "started_utc": "2026-10-23T23:01:21.459225+00:00",
+      "output": "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-06-old",
+      "exit_code": 0,
+      "seconds": 24.620621231999394,
+      "ended_utc": "2026-10-23T23:01:46.100115+00:00",
+      "result_sha256": "99d57e6d8d8892bc06ae012519b3c6a773f5f5cdbb1b7d4065e8d978522a1b12",
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "measurements": [
+        {
+          "direction": "upload",
+          "received_gbit_s": 5.9155857894246395,
+          "cpu_cores": {
+            "client": 2.338,
+            "server": 1.529
+          }
+        },
+        {
+          "direction": "download",
+          "received_gbit_s": 4.135622515461082,
+          "cpu_cores": {
+            "client": 1.588,
+            "server": 1.311
+          }
+        }
+      ],
+      "cleanup": {
+        "process_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "firewall_clean": true,
+        "unrelated_rule_preserved": true
+      }
+    },
+    {
+      "name": "idle-07-old",
+      "version": "old",
+      "conditioning": false,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/netns_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/final",
+        "--benchmark-helper",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/spq-bench-static",
+        "--enterprise",
+        "--mode",
+        "http",
+        "--duration",
+        "8",
+        "--workers",
+        "16",
+        "--block",
+        "null",
+        "--sessions",
+        "4",
+        "--max-sessions",
+        "4",
+        "--conversation-listener",
+        "--packet-workers",
+        "2",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--source-ports",
+        "55001",
+        "55003",
+        "55005",
+        "55007",
+        "--client-procs",
+        "4",
+        "--server-procs",
+        "2",
+        "--client-cpus",
+        "0,1,2,3",
+        "--server-cpus",
+        "4,5,6,7",
+        "--workload-cpus",
+        "8,9,10,11",
+        "--kcp-options",
+        "{\"mode\": \"manual\", \"nodelay\": 0, \"interval\": 30, \"resend\": 2, \"nocongestion\": 1, \"sndwnd\": 4096, \"rcvwnd\": 4096, \"mtu\": 1350, \"wdelay\": true, \"acknodelay\": false, \"small_write_flush\": 256, \"smuxbuf\": 4194304, \"streambuf\": 2097152, \"adaptive_buffers\": false, \"ack_timestamps\": false, \"credit_hints\": false}",
+        "--iperf",
+        "--iperf-directions",
+        "upload",
+        "download",
+        "--warmup",
+        "2",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-07-old/fixture"
+      ],
+      "started_utc": "2026-10-23T23:01:46.100775+00:00",
+      "output": "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-07-old",
+      "exit_code": 0,
+      "seconds": 24.4229166289997,
+      "ended_utc": "2026-10-23T23:02:10.543991+00:00",
+      "result_sha256": "9ee59449cf9e5424914f63fde07d29d81f4bc81912f1bae2178e1475627e19fd",
+      "binary_sha256": "df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f",
+      "measurements": [
+        {
+          "direction": "upload",
+          "received_gbit_s": 5.907935437322958,
+          "cpu_cores": {
+            "client": 2.335,
+            "server": 1.515
+          }
+        },
+        {
+          "direction": "download",
+          "received_gbit_s": 4.161265013311847,
+          "cpu_cores": {
+            "client": 1.599,
+            "server": 1.306
+          }
+        }
+      ],
+      "cleanup": {
+        "process_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "firewall_clean": true,
+        "unrelated_rule_preserved": true
+      }
+    },
+    {
+      "name": "idle-08-new",
+      "version": "new",
+      "conditioning": false,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/netns_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/production-stalls-20261024/bin/candidate",
+        "--benchmark-helper",
+        "/home/shayan/Codes/super-paqet/build/archives/consolidation-20261013/final-20261013/build/final-pass-20261013/binaries/spq-bench-static",
+        "--enterprise",
+        "--mode",
+        "http",
+        "--duration",
+        "8",
+        "--workers",
+        "16",
+        "--block",
+        "null",
+        "--sessions",
+        "4",
+        "--max-sessions",
+        "4",
+        "--conversation-listener",
+        "--packet-workers",
+        "2",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--source-ports",
+        "55001",
+        "55003",
+        "55005",
+        "55007",
+        "--client-procs",
+        "4",
+        "--server-procs",
+        "2",
+        "--client-cpus",
+        "0,1,2,3",
+        "--server-cpus",
+        "4,5,6,7",
+        "--workload-cpus",
+        "8,9,10,11",
+        "--kcp-options",
+        "{\"mode\": \"manual\", \"nodelay\": 0, \"interval\": 30, \"resend\": 2, \"nocongestion\": 1, \"sndwnd\": 4096, \"rcvwnd\": 4096, \"mtu\": 1350, \"wdelay\": true, \"acknodelay\": false, \"small_write_flush\": 256, \"smuxbuf\": 4194304, \"streambuf\": 2097152, \"adaptive_buffers\": false, \"ack_timestamps\": false, \"credit_hints\": false}",
+        "--iperf",
+        "--iperf-directions",
+        "upload",
+        "download",
+        "--warmup",
+        "2",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-08-new/fixture"
+      ],
+      "started_utc": "2026-10-23T23:02:10.544694+00:00",
+      "output": "/home/shayan/Codes/super-paqet/build/throughput-idle-20261023T225829Z-825095/idle-08-new",
+      "exit_code": 0,
+      "seconds": 24.48611310999968,
+      "ended_utc": "2026-10-23T23:02:35.051148+00:00",
+      "result_sha256": "f458f8fcd24b3cbe4993dea6924787185ebb22ccc6e98d19faa1df759dfc4a06",
+      "binary_sha256": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc",
+      "measurements": [
+        {
+          "direction": "upload",
+          "received_gbit_s": 5.917226743579093,
+          "cpu_cores": {
+            "client": 2.366,
+            "server": 1.549
+          }
+        },
+        {
+          "direction": "download",
+          "received_gbit_s": 4.210032113745986,
+          "cpu_cores": {
+            "client": 1.613,
+            "server": 1.297
+          }
+        }
+      ],
+      "cleanup": {
+        "process_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "firewall_clean": true,
+        "unrelated_rule_preserved": true
+      }
+    }
+  ],
+  "summary": {
+    "upload": {
+      "old": {
+        "n": 4,
+        "values_gbit_s": [
+          5.86563592557296,
+          5.91309528591759,
+          5.9155857894246395,
+          5.907935437322958
+        ],
+        "mean_gbit_s": 5.900563109559537,
+        "median_gbit_s": 5.9105153616202735,
+        "stdev_gbit_s": 0.023501742860776838,
+        "min_gbit_s": 5.86563592557296,
+        "max_gbit_s": 5.9155857894246395
+      },
+      "new": {
+        "n": 4,
+        "values_gbit_s": [
+          5.892808607577156,
+          5.98227791665789,
+          5.899361543238827,
+          5.917226743579093
+        ],
+        "mean_gbit_s": 5.9229187027632415,
+        "median_gbit_s": 5.90829414340896,
+        "stdev_gbit_s": 0.040896097085657036,
+        "min_gbit_s": 5.892808607577156,
+        "max_gbit_s": 5.98227791665789
+      },
+      "new_vs_old_mean_percent": 0.3788721989514299,
+      "new_vs_old_median_percent": -0.03758078738339554
+    },
+    "download": {
+      "old": {
+        "n": 4,
+        "values_gbit_s": [
+          4.117669086108132,
+          4.182147238409502,
+          4.135622515461082,
+          4.161265013311847
+        ],
+        "mean_gbit_s": 4.149175963322641,
+        "median_gbit_s": 4.148443764386465,
+        "stdev_gbit_s": 0.02834095606033264,
+        "min_gbit_s": 4.117669086108132,
+        "max_gbit_s": 4.182147238409502
+      },
+      "new": {
+        "n": 4,
+        "values_gbit_s": [
+          4.114649255843303,
+          4.158692963256392,
+          4.190266433381904,
+          4.210032113745986
+        ],
+        "mean_gbit_s": 4.168410191556896,
+        "median_gbit_s": 4.174479698319148,
+        "stdev_gbit_s": 0.04161226761454318,
+        "min_gbit_s": 4.114649255843303,
+        "max_gbit_s": 4.210032113745986
+      },
+      "new_vs_old_mean_percent": 0.46356742650299765,
+      "new_vs_old_median_percent": 0.6276072525363885
+    }
+  },
+  "host_by_phase": {
+    "conditioning-old": {
+      "samples": 25,
+      "first_utc": "2026-10-23T22:58:29.342473+00:00",
+      "last_utc": "2026-10-23T22:58:53.756931+00:00",
+      "mean_policy0_frequency_khz": 3373863.52,
+      "background_mean_cpu_cores": 0.33180495062993604,
+      "background_peak_cpu_cores": 1.3258563457080856,
+      "thermal_max_millicelsius": {
+        "/sys/class/thermal/thermal_zone2/temp": 92050,
+        "/sys/class/thermal/thermal_zone0/temp": 27800,
+        "/sys/class/thermal/thermal_zone9/temp": 99000,
+        "/sys/class/thermal/thermal_zone7/temp": 99000,
+        "/sys/class/thermal/thermal_zone5/temp": 50,
+        "/sys/class/thermal/thermal_zone3/temp": 46050,
+        "/sys/class/thermal/thermal_zone1/temp": 20000,
+        "/sys/class/thermal/thermal_zone8/temp": 50000,
+        "/sys/class/thermal/thermal_zone6/temp": 99050,
+        "/sys/class/thermal/thermal_zone4/temp": 36050
+      },
+      "cpu0_thermal_counter_deltas": {
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count": 1,
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 242
+      },
+      "most_active_background_names": [
+        "konsole",
+        "codex",
+        "kwin_wayland",
+        "plasmashell",
+        "tailscaled"
+      ]
+    },
+    "conditioning-new": {
+      "samples": 24,
+      "first_utc": "2026-10-23T22:58:54.819311+00:00",
+      "last_utc": "2026-10-23T22:59:18.386991+00:00",
+      "mean_policy0_frequency_khz": 2371476.5,
+      "background_mean_cpu_cores": 0.39270773497391015,
+      "background_peak_cpu_cores": 1.4425780643959896,
+      "thermal_max_millicelsius": {
+        "/sys/class/thermal/thermal_zone2/temp": 87050,
+        "/sys/class/thermal/thermal_zone0/temp": 27800,
+        "/sys/class/thermal/thermal_zone9/temp": 99000,
+        "/sys/class/thermal/thermal_zone7/temp": 99000,
+        "/sys/class/thermal/thermal_zone5/temp": 50,
+        "/sys/class/thermal/thermal_zone3/temp": 49050,
+        "/sys/class/thermal/thermal_zone1/temp": 20000,
+        "/sys/class/thermal/thermal_zone8/temp": 53000,
+        "/sys/class/thermal/thermal_zone6/temp": 100050,
+        "/sys/class/thermal/thermal_zone4/temp": 38050
+      },
+      "cpu0_thermal_counter_deltas": {
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count": 103,
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 144
+      },
+      "most_active_background_names": [
+        "konsole",
+        "codex",
+        "kwin_wayland",
+        "tailscaled",
+        "plasmashell"
+      ]
+    },
+    "idle-01-old": {
+      "samples": 24,
+      "first_utc": "2026-10-23T22:59:19.395842+00:00",
+      "last_utc": "2026-10-23T22:59:42.744253+00:00",
+      "mean_policy0_frequency_khz": 2397925.0416666665,
+      "background_mean_cpu_cores": 0.32116369204387085,
+      "background_peak_cpu_cores": 0.521307882316504,
+      "thermal_max_millicelsius": {
+        "/sys/class/thermal/thermal_zone2/temp": 69050,
+        "/sys/class/thermal/thermal_zone0/temp": 27800,
+        "/sys/class/thermal/thermal_zone9/temp": 92000,
+        "/sys/class/thermal/thermal_zone7/temp": 92000,
+        "/sys/class/thermal/thermal_zone5/temp": 50,
+        "/sys/class/thermal/thermal_zone3/temp": 48050,
+        "/sys/class/thermal/thermal_zone1/temp": 20000,
+        "/sys/class/thermal/thermal_zone8/temp": 55000,
+        "/sys/class/thermal/thermal_zone6/temp": 92050,
+        "/sys/class/thermal/thermal_zone4/temp": 38050
+      },
+      "cpu0_thermal_counter_deltas": {
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count": 0,
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 0
+      },
+      "most_active_background_names": [
+        "konsole",
+        "codex",
+        "kwin_wayland",
+        "sing-box",
+        "plasmashell"
+      ]
+    },
+    "idle-02-new": {
+      "samples": 24,
+      "first_utc": "2026-10-23T22:59:43.756392+00:00",
+      "last_utc": "2026-10-23T23:00:07.085363+00:00",
+      "mean_policy0_frequency_khz": 2398540.375,
+      "background_mean_cpu_cores": 0.32631815961767396,
+      "background_peak_cpu_cores": 0.5000158470709283,
+      "thermal_max_millicelsius": {
+        "/sys/class/thermal/thermal_zone2/temp": 69050,
+        "/sys/class/thermal/thermal_zone0/temp": 27800,
+        "/sys/class/thermal/thermal_zone9/temp": 88000,
+        "/sys/class/thermal/thermal_zone7/temp": 88000,
+        "/sys/class/thermal/thermal_zone5/temp": 50,
+        "/sys/class/thermal/thermal_zone3/temp": 48050,
+        "/sys/class/thermal/thermal_zone1/temp": 20000,
+        "/sys/class/thermal/thermal_zone8/temp": 56000,
+        "/sys/class/thermal/thermal_zone6/temp": 88050,
+        "/sys/class/thermal/thermal_zone4/temp": 39050
+      },
+      "cpu0_thermal_counter_deltas": {
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count": 0,
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 0
+      },
+      "most_active_background_names": [
+        "konsole",
+        "codex",
+        "kwin_wayland",
+        "sing-box",
+        "plasmashell"
+      ]
+    },
+    "idle-03-new": {
+      "samples": 25,
+      "first_utc": "2026-10-23T23:00:08.101503+00:00",
+      "last_utc": "2026-10-23T23:00:32.482730+00:00",
+      "mean_policy0_frequency_khz": 2195605.44,
+      "background_mean_cpu_cores": 0.3057650702992995,
+      "background_peak_cpu_cores": 0.5308894421520094,
+      "thermal_max_millicelsius": {
+        "/sys/class/thermal/thermal_zone2/temp": 69050,
+        "/sys/class/thermal/thermal_zone0/temp": 27800,
+        "/sys/class/thermal/thermal_zone9/temp": 88000,
+        "/sys/class/thermal/thermal_zone7/temp": 88000,
+        "/sys/class/thermal/thermal_zone5/temp": 50,
+        "/sys/class/thermal/thermal_zone3/temp": 47050,
+        "/sys/class/thermal/thermal_zone1/temp": 20000,
+        "/sys/class/thermal/thermal_zone8/temp": 57000,
+        "/sys/class/thermal/thermal_zone6/temp": 88050,
+        "/sys/class/thermal/thermal_zone4/temp": 39050
+      },
+      "cpu0_thermal_counter_deltas": {
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count": 0,
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 0
+      },
+      "most_active_background_names": [
+        "konsole",
+        "codex",
+        "kwin_wayland",
+        "sing-box",
+        "plasmashell"
+      ]
+    },
+    "idle-04-old": {
+      "samples": 24,
+      "first_utc": "2026-10-23T23:00:33.488816+00:00",
+      "last_utc": "2026-10-23T23:00:56.816348+00:00",
+      "mean_policy0_frequency_khz": 2373155.125,
+      "background_mean_cpu_cores": 0.298149036226047,
+      "background_peak_cpu_cores": 0.4405305633807926,
+      "thermal_max_millicelsius": {
+        "/sys/class/thermal/thermal_zone2/temp": 68050,
+        "/sys/class/thermal/thermal_zone0/temp": 27800,
+        "/sys/class/thermal/thermal_zone9/temp": 85000,
+        "/sys/class/thermal/thermal_zone7/temp": 85000,
+        "/sys/class/thermal/thermal_zone5/temp": 50,
+        "/sys/class/thermal/thermal_zone3/temp": 48050,
+        "/sys/class/thermal/thermal_zone1/temp": 20000,
+        "/sys/class/thermal/thermal_zone8/temp": 57000,
+        "/sys/class/thermal/thermal_zone6/temp": 85050,
+        "/sys/class/thermal/thermal_zone4/temp": 40050
+      },
+      "cpu0_thermal_counter_deltas": {
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count": 0,
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 0
+      },
+      "most_active_background_names": [
+        "konsole",
+        "codex",
+        "kwin_wayland",
+        "plasmashell",
+        "tailscaled"
+      ]
+    },
+    "idle-05-new": {
+      "samples": 24,
+      "first_utc": "2026-10-23T23:00:57.828427+00:00",
+      "last_utc": "2026-10-23T23:01:21.162233+00:00",
+      "mean_policy0_frequency_khz": 2617796.5416666665,
+      "background_mean_cpu_cores": 0.32224084029915695,
+      "background_peak_cpu_cores": 0.471931831232245,
+      "thermal_max_millicelsius": {
+        "/sys/class/thermal/thermal_zone2/temp": 69050,
+        "/sys/class/thermal/thermal_zone0/temp": 27800,
+        "/sys/class/thermal/thermal_zone9/temp": 87000,
+        "/sys/class/thermal/thermal_zone7/temp": 87000,
+        "/sys/class/thermal/thermal_zone5/temp": 50,
+        "/sys/class/thermal/thermal_zone3/temp": 48050,
+        "/sys/class/thermal/thermal_zone1/temp": 20000,
+        "/sys/class/thermal/thermal_zone8/temp": 58000,
+        "/sys/class/thermal/thermal_zone6/temp": 87050,
+        "/sys/class/thermal/thermal_zone4/temp": 40050
+      },
+      "cpu0_thermal_counter_deltas": {
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count": 0,
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 0
+      },
+      "most_active_background_names": [
+        "konsole",
+        "codex",
+        "kwin_wayland",
+        "sing-box",
+        "plasmashell"
+      ]
+    },
+    "idle-06-old": {
+      "samples": 24,
+      "first_utc": "2026-10-23T23:01:22.169086+00:00",
+      "last_utc": "2026-10-23T23:01:45.506396+00:00",
+      "mean_policy0_frequency_khz": 2584108.375,
+      "background_mean_cpu_cores": 0.3095110227604945,
+      "background_peak_cpu_cores": 0.4314509690404591,
+      "thermal_max_millicelsius": {
+        "/sys/class/thermal/thermal_zone2/temp": 68050,
+        "/sys/class/thermal/thermal_zone0/temp": 27800,
+        "/sys/class/thermal/thermal_zone9/temp": 85000,
+        "/sys/class/thermal/thermal_zone7/temp": 85000,
+        "/sys/class/thermal/thermal_zone5/temp": 50,
+        "/sys/class/thermal/thermal_zone3/temp": 48050,
+        "/sys/class/thermal/thermal_zone1/temp": 20000,
+        "/sys/class/thermal/thermal_zone8/temp": 58000,
+        "/sys/class/thermal/thermal_zone6/temp": 85050,
+        "/sys/class/thermal/thermal_zone4/temp": 41050
+      },
+      "cpu0_thermal_counter_deltas": {
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count": 0,
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 0
+      },
+      "most_active_background_names": [
+        "konsole",
+        "codex",
+        "kwin_wayland",
+        "plasmashell",
+        "tailscaled"
+      ]
+    },
+    "idle-07-old": {
+      "samples": 24,
+      "first_utc": "2026-10-23T23:01:46.515037+00:00",
+      "last_utc": "2026-10-23T23:02:09.834144+00:00",
+      "mean_policy0_frequency_khz": 2436402.375,
+      "background_mean_cpu_cores": 0.32568725714582963,
+      "background_peak_cpu_cores": 0.5007308161351822,
+      "thermal_max_millicelsius": {
+        "/sys/class/thermal/thermal_zone2/temp": 69050,
+        "/sys/class/thermal/thermal_zone0/temp": 27800,
+        "/sys/class/thermal/thermal_zone9/temp": 89000,
+        "/sys/class/thermal/thermal_zone7/temp": 89000,
+        "/sys/class/thermal/thermal_zone5/temp": 50,
+        "/sys/class/thermal/thermal_zone3/temp": 48050,
+        "/sys/class/thermal/thermal_zone1/temp": 20000,
+        "/sys/class/thermal/thermal_zone8/temp": 59000,
+        "/sys/class/thermal/thermal_zone6/temp": 88050,
+        "/sys/class/thermal/thermal_zone4/temp": 41050
+      },
+      "cpu0_thermal_counter_deltas": {
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count": 0,
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 0
+      },
+      "most_active_background_names": [
+        "konsole",
+        "codex",
+        "kwin_wayland",
+        "sing-box",
+        "tailscaled"
+      ]
+    },
+    "idle-08-new": {
+      "samples": 24,
+      "first_utc": "2026-10-23T23:02:10.846434+00:00",
+      "last_utc": "2026-10-23T23:02:34.213158+00:00",
+      "mean_policy0_frequency_khz": 2498562.2083333335,
+      "background_mean_cpu_cores": 0.30574317813021723,
+      "background_peak_cpu_cores": 0.41115656702593106,
+      "thermal_max_millicelsius": {
+        "/sys/class/thermal/thermal_zone2/temp": 69050,
+        "/sys/class/thermal/thermal_zone0/temp": 27800,
+        "/sys/class/thermal/thermal_zone9/temp": 92000,
+        "/sys/class/thermal/thermal_zone7/temp": 92000,
+        "/sys/class/thermal/thermal_zone5/temp": 50,
+        "/sys/class/thermal/thermal_zone3/temp": 48050,
+        "/sys/class/thermal/thermal_zone1/temp": 20000,
+        "/sys/class/thermal/thermal_zone8/temp": 59000,
+        "/sys/class/thermal/thermal_zone6/temp": 92050,
+        "/sys/class/thermal/thermal_zone4/temp": 41050
+      },
+      "cpu0_thermal_counter_deltas": {
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count": 0,
+        "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 0
+      },
+      "most_active_background_names": [
+        "konsole",
+        "codex",
+        "kwin_wayland",
+        "plasmashell",
+        "tailscaled"
+      ]
+    }
+  },
+  "limits": [
+    "A new idle comparison cannot identify the historical cause without historical interference measurements.",
+    "Four runs per executable, one local host and one clean SA/SA null-encryption profile; no new HTTP latency, WAN or production capacity claim.",
+    "The conditioning runs were declared in advance and remain in the receipt. The initial cold/turbo result must not be presented as sustained capacity."
+  ],
+  "production_modified": false,
+  "environment_after": {
+    "created_utc": "2026-10-23T23:03:48.360494+00:00",
+    "thermal_labels": {
+      "/sys/class/thermal/thermal_zone2": "SEN1",
+      "/sys/class/thermal/thermal_zone0": "acpitz",
+      "/sys/class/thermal/thermal_zone9": "x86_pkg_temp",
+      "/sys/class/thermal/thermal_zone7": "TCPU_PCI",
+      "/sys/class/thermal/thermal_zone5": "SEN4",
+      "/sys/class/thermal/thermal_zone3": "SEN2",
+      "/sys/class/thermal/thermal_zone1": "INT3400 Thermal",
+      "/sys/class/thermal/thermal_zone8": "iwlwifi_1",
+      "/sys/class/thermal/thermal_zone6": "TCPU",
+      "/sys/class/thermal/thermal_zone4": "SEN3"
+    },
+    "power_policy": {
+      "policy11": {
+        "scaling_governor": "powersave",
+        "energy_performance_preference": "performance",
+        "scaling_min_freq": "400000",
+        "scaling_max_freq": "3400000"
+      },
+      "policy8": {
+        "scaling_governor": "powersave",
+        "energy_performance_preference": "performance",
+        "scaling_min_freq": "400000",
+        "scaling_max_freq": "3400000"
+      },
+      "policy6": {
+        "scaling_governor": "powersave",
+        "energy_performance_preference": "performance",
+        "scaling_min_freq": "400000",
+        "scaling_max_freq": "4600000"
+      },
+      "policy4": {
+        "scaling_governor": "powersave",
+        "energy_performance_preference": "performance",
+        "scaling_min_freq": "400000",
+        "scaling_max_freq": "4600000"
+      },
+      "policy2": {
+        "scaling_governor": "powersave",
+        "energy_performance_preference": "performance",
+        "scaling_min_freq": "400000",
+        "scaling_max_freq": "4600000"
+      },
+      "policy0": {
+        "scaling_governor": "powersave",
+        "energy_performance_preference": "performance",
+        "scaling_min_freq": "400000",
+        "scaling_max_freq": "4600000"
+      },
+      "policy9": {
+        "scaling_governor": "powersave",
+        "energy_performance_preference": "performance",
+        "scaling_min_freq": "400000",
+        "scaling_max_freq": "3400000"
+      },
+      "policy10": {
+        "scaling_governor": "powersave",
+        "energy_performance_preference": "performance",
+        "scaling_min_freq": "400000",
+        "scaling_max_freq": "3400000"
+      },
+      "policy7": {
+        "scaling_governor": "powersave",
+        "energy_performance_preference": "performance",
+        "scaling_min_freq": "400000",
+        "scaling_max_freq": "4600000"
+      },
+      "policy5": {
+        "scaling_governor": "powersave",
+        "energy_performance_preference": "performance",
+        "scaling_min_freq": "400000",
+        "scaling_max_freq": "4600000"
+      },
+      "policy3": {
+        "scaling_governor": "powersave",
+        "energy_performance_preference": "performance",
+        "scaling_min_freq": "400000",
+        "scaling_max_freq": "4600000"
+      },
+      "policy1": {
+        "scaling_governor": "powersave",
+        "energy_performance_preference": "performance",
+        "scaling_min_freq": "400000",
+        "scaling_max_freq": "4600000"
+      }
+    },
+    "ac_online": {
+      "ADP0": "1",
+      "ucsi-source-psy-USBC000:001": "0"
+    }
+  },
+  "interpretation": "The earlier approximately 9% upload deficit is not reproduced: balanced idle means differ by less than 0.5% in either direction. Strong conditioning thermal/clock variation is observed. Historical laptop activity is plausible but is not causally confirmed."
+}
