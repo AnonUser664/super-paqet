@@ -10,8 +10,8 @@ hashes, counts and original byte totals.
 
 | Path | Purpose |
 |---|---|
-| `build/releases/stalls.1` | Exact currently deployed client executable; SHA-256 `71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc`. |
-| `build/releases/final.1` | Exact current backend / previous client executable; SHA-256 `df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f`. |
+| `build/releases/stalls.1` | Exact currently deployed fleet executable; SHA-256 `71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc`. |
+| `build/releases/final.1` | Previous backend/client executable, retained for comparison/rollback; SHA-256 `df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f`. |
 | `build/releases/spq-bench-static` | Archived matched workload helper; identity is in `build/releases/manifest.json`. |
 | `build/deploy-libs/` | Target-compatible libpcap for pinned release execution/builds. |
 | `build/iperf-local/` | Local iperf dependency expected by namespace fixtures. |

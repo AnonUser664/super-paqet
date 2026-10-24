@@ -32,6 +32,8 @@ facts about their recorded dates. They are not current operating instructions.
 
 Latest investigations:
 
+- [24 October fleet alignment and emergency .147](history/FLEET-STALLS1-EMERGENCY147-2026-10-24.md).
+
 - [24 October stall fixes and client rollout](history/PRODUCTION-STALLS-2026-10-24.md).
 - [24 October idle throughput comparison](history/THROUGHPUT-IDLE-2026-10-24.md).
 - [13 October final baseline tradeoffs](history/FINAL-PASS-2026-10-13.md).

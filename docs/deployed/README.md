@@ -8,13 +8,15 @@ last live verification. Repository cleanup does not reread or modify production.
 |---|---|---|
 | 94.139.180.109 | Client | [YAML](94.139.180.109.yaml) |
 | 94.139.180.142 | Client | [YAML](94.139.180.142.yaml), [unit](94.139.180.142.service) |
+| 94.139.180.147 | Emergency client | [YAML](94.139.180.147.yaml); same service layout as .142 |
 | 91.107.251.85 | Germany | [YAML](91.107.251.85.yaml) |
 | 65.109.211.233 | Finland | [YAML](65.109.211.233.yaml) |
 | 171.22.132.226 | France | [YAML](171.22.132.226.yaml) |
 
-The common profile is SA/SA, null encryption, port 29999, four independent client
+The [six-host rollout](../history/FLEET-STALLS1-EMERGENCY147-2026-10-24.md) records
+validation, rollback and acceptance. The common profile is SA/SA, null encryption, port 29999, four independent client
 source-port carriers, adaptation enabled and ten-second stall detection.
-Clients run stalls.1; backends retain the compatible final.1 baseline. Application
+All six hosts run the same stalls.1 executable. Application
 ports are 443 and 8880. The latest live Reality handshake targets were Wikipedia.
 
 [Common tunnel unit](super-paqet.service) and [observer unit](super-paqet-watch.service)

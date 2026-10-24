@@ -10,7 +10,8 @@ TCP and UDP ports. SOCKS5 and the old role-based configuration have been removed
 The transport contract and its reasons are documented in [docs/TRANSPORT.md](docs/TRANSPORT.md).
 Measured results and qualification limits are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
-The current stalls.1 clients and final.1 backends run on five active hosts, with
+The current stalls.1 release runs on three clients (including emergency .147)
+and three backends, with
 four distinct client source ports per country, verified connection preservation,
 10-second stall detection, 15-second retry cooldown and two backend capture
 workers. The client update fixes retained closed-opening state and retries
@@ -36,8 +37,8 @@ Live reload, validation and negotiated carrier migration remain deployed.
 The three active country routes use four adaptive carriers and SA outbound / SA
 return. The previous baseline includes 20,000 held-and-verified real-host forwards
 beside mixed traffic; that is historical qualification, not a fresh capacity test
-of every update. Both protocols currently pass authenticated checks on all six
-forwards of both clients. No Xray or Nginx settings were changed in the client
+of every update. Both protocols pass authenticated checks on the six forwards of all three
+clients. No Xray or Nginx settings were changed in the client
 update. Bounded production observers continue through 30 October 21:53 UTC;
 [current status](docs/STATUS.md) records exact
 versions, topology, log locations, measured tradeoffs and qualification limits.

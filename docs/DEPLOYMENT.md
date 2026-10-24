@@ -1,9 +1,9 @@
 # Deployment
 
-Five active hosts run enabled systemd services: stalls.1 on both clients and
-final.1 on the three backends. The [current client rollout](history/PRODUCTION-STALLS-2026-10-24.md)
-fixes failed-opening cleanup and migration setup retries without changing the
-SA/SA profile or configuration. Check [current status](STATUS.md) for hashes,
+Six hosts run enabled systemd services on the common stalls.1 release: clients
+.109/.142 and emergency .147, plus Germany/Finland/France backends. The
+[fleet rollout](history/FLEET-STALLS1-EMERGENCY147-2026-10-24.md) aligns the exact
+binary while retaining the SA/SA profile and existing configurations. Check [current status](STATUS.md) for hashes,
 measured tradeoffs and qualification limits.
 
 ## Topology
@@ -13,13 +13,13 @@ measured tradeoffs and qualification limits.
 | 91.107.251.85 | Germany backend | Tunnel 29999; loopback application targets 443/8880. |
 | 171.22.132.226 | France backend | Tunnel 29999; application targets 443/8880. |
 | 65.109.211.233 | Finland backend | Tunnel 29999; application targets 443/8880. |
-| 94.139.180.109 and 94.139.180.142 | Multi-peer clients | TCP 9001/9002/9003 → country port 443; 8001/8002/8003 → country port 8880. |
+| 94.139.180.109, 94.139.180.142 and emergency 94.139.180.147 | Multi-peer clients | TCP 9001/9002/9003 → country port 443; 8001/8002/8003 → country port 8880. |
 
 Country order is Germany, Finland, France. Each country has four independently
 reserved automatic client source ports; there is no relay through another backend.
 Germany's application targets are 127.0.0.1:443/8880 on the backend. Finland and
 France retain their current backend IP targets. Fresh authenticated Reality and
-Shadowsocks checks pass through both clients and all three countries; their live
+Shadowsocks checks pass through all three clients and all three countries; their live
 Reality handshake targets now use Wikipedia. Earlier target failures remain
 documented history, not current configuration.
 The retired .14/.118 clients remain stopped and are not deployment templates.
@@ -73,7 +73,15 @@ Validate a staged config before atomic replacement. Automatic polling or
 `systemctl reload super-paqet` reconciles it; check `config.applied` and revision
 metrics. See [LIVE-RELOAD.md](LIVE-RELOAD.md) for affected-stream behavior.
 
-Current configuration rollback bundles for Germany and both clients are beneath
+The backend binary-alignment rollout retains the old executable and unchanged
+config under `/root/super-paqet/fleet-stalls1-20261023T234423Z/` on Germany/Finland
+and `/root/super-paqet/fleet-stalls1-20261023T235621Z/` on France. The emergency
+client's installation/disable rollback script is under the latter path on .147.
+All transient rollback timers are disarmed after acceptance. See the
+[fleet receipt](history/fleet-stalls1-emergency147-2026-10-24.json) before reusing
+any rollback; a backend process restore interrupts live connections.
+
+Earlier configuration rollback bundles for Germany and the original clients are beneath
 `/root/super-paqet/germany-sa-20261016T103900Z/`. France and Finland retain their
 accepted `/root/super-paqet/rollout-20261016T095033Z/` bundles. Older archives are
 historical evidence and can restore retired IPs; do not run them unchanged.

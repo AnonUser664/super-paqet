@@ -1,21 +1,23 @@
 # Current status
 
-Last production verification: **23 October 2026, 22:43 UTC** (24 October in
-Tehran). Repository cleanup changes no running host, tunnel configuration or
-transport behavior. Dated reports are evidence of their own checkpoints;
+Last production verification: **24 October 2026, 00:02 UTC** (24 October in
+Tehran). All six hosts have matching stalls.1 running/disk hashes, healthy
+services and active observers. Dated reports are evidence of their own checkpoints;
 this page is the current deployment reference.
 
 ## Deployed versions
 
 | Role | Hosts | Version | Executable SHA-256 |
 |---|---|---|---|
-| Clients | 94.139.180.109, 94.139.180.142 | enterprise-2026.10.24-stalls.1 | `71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc` |
-| Backends | Germany 91.107.251.85; Finland 65.109.211.233; France 171.22.132.226 | enterprise-2026.10.13-final.1 | `df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f` |
+| Clients | 94.139.180.109, 94.139.180.142; emergency 94.139.180.147 | enterprise-2026.10.24-stalls.1 | `71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc` |
+| Backends | Germany 91.107.251.85; Finland 65.109.211.233; France 171.22.132.226 | enterprise-2026.10.24-stalls.1 | `71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc` |
 
-Client runtime source is `89e1a5b6fc0c5e1848e1cb201dd2db7eb0694027`.
-Client-only rolling restarts fixed retained failed-opening state and bounded
-migration capability retries. Backend compatibility and preserving recovery
-were verified. A source commit or Git push is not a deployment.
+Common runtime source is `89e1a5b6fc0c5e1848e1cb201dd2db7eb0694027`.
+The release fixes retained failed-opening state and bounded migration capability
+retries. All three backends are now updated as requested, and .147 is installed
+with the same six forwards/four-carrier profile. Existing .109/.142 processes and
+configs remain unchanged. See the [fleet rollout](history/FLEET-STALLS1-EMERGENCY147-2026-10-24.md).
+A source commit or Git push is not a deployment.
 
 ## Active profile and forwarding
 
@@ -39,9 +41,13 @@ only. Do not restore their archived configs as current deployment templates.
 
 - Root and full smux race gates passed for the client fixes; source/return-path
   blocking retained sequenced held streams with the old backend executable.
-- 24 rollout 1 MiB application checks and 12 subsequent rate-limited 8 MiB checks
-  passed across both protocols, countries and clients. Post-start observation
-  lasted fifteen–sixteen minutes with zero opening errors/retries/recoveries.
+- The final fleet rollout passes 48 authenticated 1 MiB transfers, including
+  two rounds across all six forwards on .147 and renewed checks on .109/.142.
+  Existing configs/application identities remain unchanged; all six run the exact
+  common hash and enabled services with zero automatic restarts. Earlier client
+  rollout also passed 12 rate-limited 8 MiB checks and fifteen–sixteen minutes
+  of observation. Backend restarts interrupt paths; the existing client opening
+  retry totals grow during the planned upgrade/reconnection window.
   This is finite acceptance, not proof every intermittent customer stall is gone.
 - The exact-binary clean bulk repeat measured old/current upload **5.901/5.923
   Gbit/s** and download **4.149/4.168 Gbit/s**, four runs per version. The earlier
@@ -51,9 +57,11 @@ only. Do not restore their archived configs as current deployment templates.
 
 ## Observation and open questions
 
-All five bounded observers were renewed through **30 October 21:53 UTC**, under
+The original five bounded observers run through **30 October 21:53 UTC**, under
 `/var/log/super-paqet-watch/stalls-20261023T215323Z`. Tunnel logs remain warning
-level, metrics bind to loopback port 29090, and profiling is disabled. Retention
+level, metrics bind to loopback port 29090, and profiling is disabled. The .147
+observer runs through **31 October 00:00 UTC**, under
+`/var/log/super-paqet-watch/emergency147-20261023T235621Z`. Retention
 rotates within fixed size limits; the deadline does not promise every sample
 from an entire week remains available. See [diagnostics](PRODUCTION-DIAGNOSTICS.md).
 
