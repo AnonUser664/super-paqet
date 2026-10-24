@@ -27,6 +27,25 @@ Compact local artifacts are recoverable through [ARTIFACTS.md](ARTIFACTS.md).
 | Retrying initial migration capability setup | Selected bounded background retry, terminal explicit refusal, owner cancellation and atomic first-install. Fixes one transient failure mode; does not prove every historical missing capability had that cause. | [Stalls investigation](history/PRODUCTION-STALLS-2026-10-24.md), [configuration](CONFIGURATION.md) |
 | Apparent 9–10% clean upload penalty | Not reproduced in eight counterbalanced exact-binary idle runs: mean upload/download differ by less than 0.5%. Thermal/clock shifts are measured; earlier laptop activity remains plausible, not proved. Separate HTTP tail samples remain adverse evidence. | [Idle repeat](history/THROUGHPUT-IDLE-2026-10-24.md) |
 
+## First production-day findings — 24 October
+
+[Twenty-hour review](history/PRODUCTION-REVIEW-2026-10-24-DAY1.md): leak fix holds,
+all six processes/PIDs/configs stable, one preserving Finland migration takes
+0.376 s from probe start, and no failed recovery probe occurs after deployment.
+There are still substantial France opening disruptions with sampled ACK progress,
+plus 38,477 Finland per-session output-drop increments. Fresh forwarded checks
+pass 17/18; France backend loopback subsequently passes repeated controls.
+
+Shorter retry/probe caps are assessed and **not applied**: they would not speed
+up that observed successful probe, and the main recorded failures are not simple
+continuous ACK silence. The runtime currently rejects stall/retry values below
+10 s. A 5 s detector would need code/false-positive qualification; ten-second
+production samples cannot certify it. Prioritize partial-progress/ordered-delivery
+or repeated receipt-failure evidence while preserving legitimate backpressure
+exclusions. Do not assume all stalls are filtering or every passing KCP ACK means
+customer bytes progressed. Sequential loopback checks do not prove the exact
+cause of a previous transient timeout.
+
 ## Unresolved or insufficiently qualified
 
 - Partial/selective ACK-byte progress may protect a carrier while an older

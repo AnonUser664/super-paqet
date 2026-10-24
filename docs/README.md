@@ -32,6 +32,8 @@ facts about their recorded dates. They are not current operating instructions.
 
 Latest investigations:
 
+- [24 October day-one log review and timeout decision](history/PRODUCTION-REVIEW-2026-10-24-DAY1.md).
+
 - [24 October fleet alignment and emergency .147](history/FLEET-STALLS1-EMERGENCY147-2026-10-24.md).
 
 - [24 October stall fixes and client rollout](history/PRODUCTION-STALLS-2026-10-24.md).

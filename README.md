@@ -37,8 +37,9 @@ Live reload, validation and negotiated carrier migration remain deployed.
 The three active country routes use four adaptive carriers and SA outbound / SA
 return. The previous baseline includes 20,000 held-and-verified real-host forwards
 beside mixed traffic; that is historical qualification, not a fresh capacity test
-of every update. Both protocols pass authenticated checks on the six forwards of all three
-clients. No Xray or Nginx settings were changed in the client
+of every update. The latest production review passes 17 of 18 authenticated forward checks;
+France on .109 still has intermittent stalls. Backend loopback controls pass.
+See the [review and timeout assessment](docs/history/PRODUCTION-REVIEW-2026-10-24-DAY1.md). No Xray or Nginx settings were changed in the client
 update. Bounded production observers continue through 30 October 21:53 UTC;
 [current status](docs/STATUS.md) records exact
 versions, topology, log locations, measured tradeoffs and qualification limits.
