@@ -103,3 +103,13 @@ tombstone waiting for cumulative retirement; it is not the oldest proven lost
 segment or proof of application delivery. The receive frontier describes ordered
 KCP queue admission, not customer socket consumption. All values wrap at uint32:
 compare within the same process/conversation using modular sequence arithmetic.
+
+The local observer candidate additionally retains resource peaks inside each
+bounded `summary.json` `runs[pid]` entry: active forwards, RSS, descriptors and,
+when available, heap, goroutines and opening bookkeeping. `resource_first_utc`,
+`resource_last_utc` and `resource_samples` describe their actual coverage. Resuming
+an older summary starts these new fields at upgrade time; it does not backfill a
+current process from another process's global peak. Global peaks remain for
+compatibility. Cross-check PID/start time when using a summary across host
+reboots; PID reuse is not a durable process identity. This Python change is
+separate from the compiled tunnel and has not been installed on the backends.

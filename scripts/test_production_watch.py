@@ -67,6 +67,37 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(summary["peak_rss_kib"], 20)
         self.assertEqual(summary["observed_processes"], 2)
 
+    def test_resource_peaks_belong_to_each_process(self):
+        """An old leaking process cannot inflate the replacement's resource peak."""
+        summary = {}
+        for sample in [row("01", "old", 10, 100, 1000),
+                       row("02", "new", 0, 3, 20), row("03", "new", 1, 4, 30)]:
+            sample["metrics"] += "super_paqet_heap_bytes 123\nsuper_paqet_goroutines 11\n"
+            watch.update_summary(summary, sample)
+        self.assertEqual(summary["peak_rss_kib"], 1000)
+        current = summary["runs"]["new"]
+        self.assertEqual(current["peak_rss_kib"], 30)
+        self.assertEqual(current["peak_active"], 4)
+        self.assertEqual(current["peak_heap_bytes"], 123)
+        self.assertEqual(current["peak_goroutines"], 11)
+        self.assertEqual(current["resource_first_utc"], "02")
+        self.assertEqual(current["resource_last_utc"], "03")
+        self.assertEqual(current["resource_samples"], 2)
+        watch.update_summary(summary, row("02", "new", 0, 3, 20))
+        self.assertEqual(current["resource_samples"], 2)
+
+    def test_legacy_summary_does_not_invent_prior_resource_coverage(self):
+        """New per-process fields begin at upgrade, not at historical PID start."""
+        summary = {"last_utc": "01", "peak_rss_kib": 1000,
+                   "runs": {"a": {"first_utc": "00", "last_counters": {}}}}
+        watch.update_summary(summary, row("02", "a", 5, 3, 20))
+        current = summary["runs"]["a"]
+        self.assertEqual(current["first_utc"], "00")
+        self.assertEqual(current["resource_first_utc"], "02")
+        self.assertEqual(current["resource_samples"], 1)
+        self.assertEqual(current["peak_rss_kib"], 20)
+        self.assertEqual(summary["peak_rss_kib"], 1000)
+
     def test_summary_survives_raw_history_removal(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)

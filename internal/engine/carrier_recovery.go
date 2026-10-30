@@ -285,6 +285,14 @@ func (e *Engine) recoverCarrier(name string, p *peer, index int, oldSlot *slot) 
 		}
 	}
 	candidate.close()
+	if preserved {
+		// Negotiation belonged to the now-closed probe, while the adopted
+		// carrier already has a token. Drop probe/temporary-owner references
+		// and fence any late probe completion from the live slot's diagnostics.
+		newSlot.migrationMu.Lock()
+		newSlot.migrationSetup = migrationNegotiationState{conn: newSlot.conn.Load(), owner: p}
+		newSlot.migrationMu.Unlock()
+	}
 	// A replacement keeps the staged carrier but retires its temporary peer.
 	// That cancellation also stops any unfinished capability negotiation. Resume
 	// bounded setup under the lasting owner so a successful source-port recovery

@@ -33,5 +33,19 @@ class MetricsObserverPreflight(unittest.TestCase):
         self.assertIn('metrics timeline requires enterprise', result.stderr)
 
 
+class RecoveryThresholdPreflight(unittest.TestCase):
+    """Match recovery-duration validation before any privileged fixture starts."""
+
+    def test_invalid_stall_threshold_fails_before_namespace_creation(self):
+        for value in ('0', '9', '601'):
+            with self.subTest(seconds=value):
+                result = subprocess.run(
+                    [sys.executable, '-B', str(Path(__file__).with_name('netns_bench.py')),
+                     '--stall-seconds', value],
+                    capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn('stall-seconds must be 10..600', result.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()

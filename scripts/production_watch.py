@@ -194,6 +194,21 @@ def update_summary(summary, row):
         summary["observed_processes"] = summary.get("observed_processes", 0) + 1
     run = runs[pid]
     run["last_utc"] = utc
+    # Global peaks may belong to an older executable with a different PID.
+    # Keep bounded per-run resources and explicit coverage, including when an
+    # old summary is resumed after this observer upgrade. Never backfill a
+    # current process peak from the previous process's global high-water mark.
+    run.setdefault("resource_first_utc", utc)
+    run["resource_last_utc"] = utc
+    run["resource_samples"] = run.get("resource_samples", 0) + 1
+    resources = {"active": values.get("super_paqet_active_connections"),
+                 "rss_kib": rss, "fds": row.get("fds")}
+    for name in ["heap_bytes", "goroutines", "opening_receipts", "opening_pending_targets"]:
+        resources[name] = values.get("super_paqet_" + name)
+    for name, value in resources.items():
+        if value is not None:
+            key = "peak_" + name
+            run[key] = max(run.get(key, 0), value)
     for suffix in SUMMARY_COUNTERS:
         value = values.get("super_paqet_" + suffix)
         if value is None:
