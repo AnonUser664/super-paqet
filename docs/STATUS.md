@@ -1,13 +1,13 @@
 # Current status
 
-Latest fleet review: **24 October 2026, 20:04–20:21 UTC**, covering about twenty
-hours after release alignment. All six keep matching stalls.1 hashes, unchanged
-tunnel PIDs/configs and zero automatic restarts/OOM. The stream-retention fix is
-holding. **Remaining France stalls are real:** fresh checks pass 17/18, with one
-.109 Reality timeout and a slow .109 Shadowsocks transfer; backend loopback
-controls subsequently pass 10/10. This is not an incident-free acceptance.
-See the [day-one review and timeout decision](history/PRODUCTION-REVIEW-2026-10-24-DAY1.md).
-No production setting, binary or service is changed by that review.
+Latest production application review: **30 October 2026**. All six tunnel
+processes retain their expected stalls.1 hashes/PIDs/configs after nearly seven
+days, with no tunnel restart/OOM or observed return of the failed-opening leak.
+Recent busy-client peaks are about 202 MiB RSS, with mean CPU below one core.
+The review finds and locally fixes a recovery handoff bug that could cancel
+unfinished migration negotiation when a replacement carrier changes owners.
+**The fix is tested locally, not deployed.** Production remains unchanged.
+See the [review, qualification and remaining opportunities](history/PRODUCTION-REVIEW-2026-10-30.md).
 
 ## Deployed versions
 
@@ -43,7 +43,7 @@ only. Do not restore their archived configs as current deployment templates.
 
 ## Latest verified results
 
-- The latest twenty-hour review samples client peaks of 4,549/4,812 forwards,
+- The 24 October twenty-hour review samples client peaks of 4,549/4,812 forwards,
   about 184 MiB RSS and mean tunnel CPU 0.87/0.86 cores. Current mux stream counts
   match active forwards. There is one preserving Finland recovery, completing
   about 0.376 s after its probe starts. Most remaining opening failures concern

@@ -284,6 +284,16 @@ func (e *Engine) recoverCarrier(name string, p *peer, index int, oldSlot *slot) 
 		}
 	}
 	candidate.close()
+	// A replacement keeps the staged carrier but retires its temporary peer.
+	// That cancellation also stops any unfinished capability negotiation. Resume
+	// bounded setup under the lasting owner so a successful source-port recovery
+	// cannot silently disable preservation on the next outage. Already adopted
+	// or negotiated carriers keep their current token/epoch without another RPC.
+	if !preserved && contract.endpoint.PathRecovery.PreserveConnections {
+		if c := newSlot.conn.Load(); c != nil && c.Migration.Load() == nil {
+			e.launch(func() { e.negotiateMigration(p, c) })
+		}
+	}
 	retired := &liveResource{fw: oldSlot.fw, release: func() {
 		oldSlot.mu.Lock()
 		defer oldSlot.mu.Unlock()

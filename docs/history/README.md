@@ -9,6 +9,8 @@ results remain historical. Original raw build paths can be looked up using the
 
 ## Investigations and decisions
 
+- [Production application health and recovery handoff fix — 30 October](PRODUCTION-REVIEW-2026-10-30.md).
+
 - [First production-day review and timeout assessment](PRODUCTION-REVIEW-2026-10-24-DAY1.md).
 
 - [Fleet alignment and emergency .147 — 24 October](FLEET-STALLS1-EMERGENCY147-2026-10-24.md).

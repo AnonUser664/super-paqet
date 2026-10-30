@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"paqet/internal/conf"
+	"paqet/internal/protocol"
 	"paqet/internal/tnet/kcp"
 )
 
@@ -245,5 +246,110 @@ func TestCarrierBackpressurePreservesFailureEvidence(t *testing.T) {
 	h.observeCarrier(now.Add(17*time.Second), 3, time.Time{}, c, carrierProgress{acked: 100}, 1024, 1, 100)
 	if !h.ready(now.Add(17*time.Second), 3, cfg, true) {
 		t.Fatal("remote window reopening erased failed-opening evidence")
+	}
+}
+
+// TestCarrierRecoveryRestartsStagedNegotiation reproduces a verified candidate
+// whose PMTOKEN reply is still outstanding when its temporary peer is retired.
+// The installed carrier must finish negotiation under the lasting peer instead
+// of silently losing preservation support for its entire remaining lifetime.
+func TestCarrierRecoveryRestartsStagedNegotiation(t *testing.T) {
+	e, p, old := carrierRecoveryFixture(t)
+	ep := *p.configuration()
+	ep.PathRecovery.PreserveConnections = true
+	e.resources["peer/broken"].spec.endpoint = ep
+	p.settings.Store(&ep)
+	stagedSlot, server := openingCarrier(t, 4815)
+	c := stagedSlot.conn.Load()
+	firstRequest := make(chan struct{})
+	negotiated := make(chan struct{})
+	var stagedContext context.Context
+	e.pathProbe = func(_ context.Context, staged *peer) error {
+		staged.ctx, staged.cancel = context.WithCancel(e.ctx)
+		stagedContext = staged.ctx
+		staged.slots[0].conn.Store(c)
+		go func() {
+			s, err := server.AcceptStream()
+			if err != nil {
+				return
+			}
+			var request protocol.Proto
+			if request.Read(s) != nil || request.Type != protocol.PMTOKEN {
+				s.Close()
+				return
+			}
+			close(firstRequest)
+			<-staged.ctx.Done()
+			s.Close()
+			// Only a new negotiation owned by the live pool can reach here.
+			s, err = server.AcceptStream()
+			if err != nil {
+				return
+			}
+			defer s.Close()
+			if request.Read(s) != nil || request.Type != protocol.PMTOKEN {
+				return
+			}
+			if (&protocol.Proto{Type: protocol.PMREPLY, Capability: [32]byte{23}}).Write(s) == nil {
+				close(negotiated)
+			}
+		}()
+		e.launch(func() { e.negotiateMigration(staged, c) })
+		select {
+		case <-firstRequest:
+			return nil
+		case <-time.After(2 * time.Second):
+			return errors.New("initial staged negotiation never started")
+		}
+	}
+	e.recoverCarrier("broken", p, 0, old)
+	if e.pathRecoverySucceeded.Load() != 1 || stagedContext == nil || stagedContext.Err() == nil {
+		t.Fatal("fixture did not commit and retire the temporary owner")
+	}
+	select {
+	case <-negotiated:
+	case <-time.After(2 * time.Second):
+		t.Fatal("installed carrier lost negotiation when temporary owner was canceled")
+	}
+	deadline := time.Now().Add(time.Second)
+	for c.Migration.Load() == nil && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	if cap := c.Migration.Load(); cap == nil || cap.Token[0] != 23 {
+		t.Fatal("replacement did not retain its migration capability")
+	}
+	if p.slots[0].conn.Load() != c || c.Session.IsClosed() || p.lifecycle().Err() != nil {
+		t.Fatal("negotiation disrupted the installed carrier or lasting peer")
+	}
+}
+
+// TestCarrierRecoveryNegotiationHandoffGuards keeps disabled preservation quiet
+// and retains an already negotiated token/epoch through temporary-owner cleanup.
+func TestCarrierRecoveryNegotiationHandoffGuards(t *testing.T) {
+	for _, ready := range []bool{false, true} {
+		t.Run(map[bool]string{false: "disabled", true: "already-ready"}[ready], func(t *testing.T) {
+			e, p, old := carrierRecoveryFixture(t)
+			ep := *p.configuration()
+			ep.PathRecovery.PreserveConnections = ready
+			e.resources["peer/broken"].spec.endpoint = ep
+			p.settings.Store(&ep)
+			candidateSlot, server := openingCarrier(t, 4816)
+			c := candidateSlot.conn.Load()
+			var capability *kcp.MigrationCapability
+			if ready {
+				capability = &kcp.MigrationCapability{Token: [32]byte{29}, Epoch: 7}
+				c.Migration.Store(capability)
+			}
+			e.pathProbe = func(_ context.Context, staged *peer) error {
+				staged.ctx, staged.cancel = context.WithCancel(e.ctx)
+				staged.slots[0].conn.Store(c)
+				return nil
+			}
+			e.recoverCarrier("broken", p, 0, old)
+			e.wg.Wait()
+			if e.pathRecoverySucceeded.Load() != 1 || c.Migration.Load() != capability || c.Session.IsClosed() || server.NumStreams() != 0 {
+				t.Fatal("handoff changed capability or launched unnecessary negotiation")
+			}
+		})
 	}
 }

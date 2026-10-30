@@ -27,6 +27,18 @@ Compact local artifacts are recoverable through [ARTIFACTS.md](ARTIFACTS.md).
 | Retrying initial migration capability setup | Selected bounded background retry, terminal explicit refusal, owner cancellation and atomic first-install. Fixes one transient failure mode; does not prove every historical missing capability had that cause. | [Stalls investigation](history/PRODUCTION-STALLS-2026-10-24.md), [configuration](CONFIGURATION.md) |
 | Apparent 9–10% clean upload penalty | Not reproduced in eight counterbalanced exact-binary idle runs: mean upload/download differ by less than 0.5%. Thermal/clock shifts are measured; earlier laptop activity remains plausible, not proved. Separate HTTP tail samples remain adverse evidence. | [Idle repeat](history/THROUGHPUT-IDLE-2026-10-24.md) |
 
+## Production application review — 30 October
+
+[Latest review](history/PRODUCTION-REVIEW-2026-10-30.md): process/config stability
+continues; the old stream leak is not observed. A new deterministic regression
+proves temporary-candidate cancellation can stop unfinished migration capability
+setup after carrier handoff. A local fix resumes bounded negotiation under the
+lasting owner. Original-source overlay fails; fixed race repetitions, application
+race/vet and two SA/SA raw recovery checks against the deployed backend pass.
+**Not deployed.** No new throughput gain is claimed. Partial-progress detection,
+late capability readiness and Finland soft-output pressure remain opportunities.
+Retained resource detail covers roughly 24–31 hours, not the entire week.
+
 ## First production-day findings — 24 October
 
 [Twenty-hour review](history/PRODUCTION-REVIEW-2026-10-24-DAY1.md): leak fix holds,
