@@ -24,6 +24,11 @@ func (s *UDPSession) PostProcessingDrops() uint64 { return s.postProcessingDrops
 
 // TransportStats is a coherent per-session snapshot for adaptive window control.
 type TransportStats struct {
+	// Sequence frontiers aid diagnosis of ordered stalls despite selective ACK
+	// progress. SendBufferFront is local ring ownership (possibly an ACKed
+	// tombstone), not proof of the peer application's consumption. All wrap at
+	// uint32 and must be compared within one conversation using modular distance.
+	SendBufferFront, NextSendSequence, NextReceiveSequence uint32
 	// Peer feedback scheduling cost in milliseconds, not attributed path queue.
 	PeerACKDelay uint32
 	// Cumulative successful segment acknowledgments used to estimate packet delivery rate.
@@ -70,7 +75,7 @@ func (s *UDPSession) TransportStats() TransportStats {
 	if s.postQueue != nil {
 		pipeline = s.postQueue.len()
 	}
-	return TransportStats{AckedBytes: k.ackedBytes, SentSegments: k.sentSegments, RetransmittedSegments: k.retransmittedSegments, AckedSegments: k.ackedSegments, PeerACKDelay: k.peerACKDelay,
+	return TransportStats{SendBufferFront: k.snd_una, NextSendSequence: k.snd_nxt, NextReceiveSequence: k.rcv_nxt, AckedBytes: k.ackedBytes, SentSegments: k.sentSegments, RetransmittedSegments: k.retransmittedSegments, AckedSegments: k.ackedSegments, PeerACKDelay: k.peerACKDelay,
 		ReceivedBytes:  k.receivedBytes,
 		PendingBytes:   k.enqueuedBytes - k.ackedBytes,
 		TransitSamples: k.transitSamples, ForwardQueue: k.forwardQueue, ReverseQueue: k.reverseQueue,

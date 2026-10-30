@@ -167,15 +167,21 @@ func migrationRPC(ctx context.Context, c *kcp.Conn, request protocol.Proto) (pro
 
 // negotiateMigration runs after ordinary setup publication, avoiding an extra
 // round trip on customer openings. Older backends simply retain replacement.
-func (e *Engine) negotiateMigration(p *peer, c *kcp.Conn) {
+func (e *Engine) negotiateMigration(p *peer, c *kcp.Conn) error {
 	// Capability setup is off the customer opening path. A single transient
 	// lost/reset reply must not disable preservation for this carrier's entire
 	// lifetime. Three bounded attempts add no packet-path or per-flow polling.
 	const attempts = 3
 	var last error
 	for attempt := 0; attempt < attempts; attempt++ {
-		if c.Session.IsClosed() || p.lifecycle().Err() != nil || c.Migration.Load() != nil {
-			return
+		if c.Session.IsClosed() {
+			return net.ErrClosed
+		}
+		if err := p.lifecycle().Err(); err != nil {
+			return err
+		}
+		if c.Migration.Load() != nil {
+			return nil
 		}
 		if attempt > 0 {
 			pause := min(time.Duration(attempt)*time.Second, p.configuration().PathRecovery.probeTimeout)
@@ -183,10 +189,10 @@ func (e *Engine) negotiateMigration(p *peer, c *kcp.Conn) {
 			select {
 			case <-p.lifecycle().Done():
 				timer.Stop()
-				return
+				return p.lifecycle().Err()
 			case <-c.Session.CloseChan():
 				timer.Stop()
-				return
+				return net.ErrClosed
 			case <-timer.C:
 			}
 		}
@@ -201,8 +207,12 @@ func (e *Engine) negotiateMigration(p *peer, c *kcp.Conn) {
 			e.log().Debug("path.migration_negotiation_retry", "conv", c.UDPSession.GetConv(), "attempt", attempt+1, "error", err)
 			continue
 		}
-		if reply.Capability == ([32]byte{}) || c.Session.IsClosed() {
-			return
+		if c.Session.IsClosed() {
+			return net.ErrClosed
+		}
+		if reply.Capability == ([32]byte{}) {
+			last = fmt.Errorf("migration reply contains an empty capability")
+			continue
 		}
 		// A delayed setup reply cannot downgrade a capability/epoch already
 		// installed while the idempotent negotiation was in flight.
@@ -210,12 +220,13 @@ func (e *Engine) negotiateMigration(p *peer, c *kcp.Conn) {
 			c.Session.EnableRecoveryGrace()
 		}
 		e.log().Debug("path.migration_ready", "conv", c.UDPSession.GetConv(), "attempts", attempt+1)
-		return
+		return nil
 	}
 	if p.lifecycle().Err() == nil && !c.Session.IsClosed() && c.Migration.Load() == nil {
 		e.log().Warn("path.migration_unavailable", "conv", c.UDPSession.GetConv(), "error", last,
 			"reason", "bounded capability negotiation failed; recovery may replace established streams")
 	}
+	return last
 }
 
 // finishMigration retries an ambiguous commit without reverting or closing

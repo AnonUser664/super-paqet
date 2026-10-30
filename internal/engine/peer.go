@@ -108,6 +108,9 @@ type slot struct {
 	recoveryHealth carrierHealth
 	// One bounded post-move warning is sampled with ordinary carrier health.
 	migrationWatch migrationObservation
+	// Bounds background capability negotiation independently of relay ownership.
+	migrationMu    sync.Mutex
+	migrationSetup migrationNegotiationState
 }
 
 // connection lazily creates or reuses a slot carrier, sends its flag setup and preserves
@@ -199,7 +202,7 @@ func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
 	// Publish only after control setup succeeded; other opens may now reuse this complete carrier generation.
 	s.conn.Store(c)
 	if endpoint.PathRecovery.PreserveConnections {
-		p.engine.launch(func() { p.engine.negotiateMigration(p, c) })
+		p.engine.scheduleMigrationNegotiation(p, s, c, time.Now(), true)
 	}
 	p.engine.log().Debug("session.connected", "conv", c.UDPSession.GetConv(), "remote", p.configuration().Address, "local", c.LocalAddr().String(), "phase", "local_setup", "peer_verified", false)
 	if p.settings != nil {

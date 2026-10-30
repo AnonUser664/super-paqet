@@ -12,6 +12,7 @@ import (
 	tkcp "paqet/internal/tnet/kcp"
 	"runtime"
 	"strconv"
+	"time"
 )
 
 // metrics exports process and carrier snapshots; expensive stream scans are bounded separately
@@ -80,6 +81,9 @@ func (e *Engine) metrics(w http.ResponseWriter, r *http.Request) {
 		} {
 			fmt.Fprintf(w, "super_paqet_session_%s{%s} %d\n", v.name, labels, v.value)
 		}
+		// Snapshot existing sequence fields only; no per-packet counter, scan,
+		// timestamp, protocol extension or automatic migration decision is added.
+		fmt.Fprintf(w, "super_paqet_session_send_buffer_front_sequence{%s} %d\nsuper_paqet_session_next_send_sequence{%s} %d\nsuper_paqet_session_next_receive_sequence{%s} %d\n", labels, state.SendBufferFront, labels, state.NextSendSequence, labels, state.NextReceiveSequence)
 		grace := 0
 		if graceActive {
 			grace = 1
@@ -138,7 +142,10 @@ func (e *Engine) metrics(w http.ResponseWriter, r *http.Request) {
 				blocked = 1
 			}
 			fmt.Fprintf(w, "super_paqet_peer_carrier_opening_blocked{%s} %d\n", labels, blocked)
-			if c := s.conn.Load(); c != nil && !c.Session.IsClosed() {
+			c := s.conn.Load()
+			ready, negotiating, declined, failed, retry := s.migrationReadiness(c, time.Now())
+			fmt.Fprintf(w, "super_paqet_peer_migration_ready{%s} %d\nsuper_paqet_peer_migration_negotiating{%s} %d\nsuper_paqet_peer_migration_declined{%s} %d\nsuper_paqet_peer_migration_failed_batches{%s} %d\nsuper_paqet_peer_migration_retry_after_seconds{%s} %.3f\n", labels, ready, labels, negotiating, labels, declined, labels, failed, labels, retry)
+			if c != nil && !c.Session.IsClosed() {
 				fmt.Fprintf(w, "super_paqet_peer_conversation_id{peer=%s,session=%s} %d\nsuper_paqet_peer_source_port{peer=%s,session=%s} %d\n", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), c.UDPSession.GetConv(), strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), s.network.Port)
 				state := c.UDPSession.TransportStats()
 				fmt.Fprintf(w, "super_paqet_peer_rto_ms{peer=%s,session=%s} %d\n", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), state.RTO)

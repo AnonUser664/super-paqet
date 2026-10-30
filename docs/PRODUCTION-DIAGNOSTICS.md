@@ -79,3 +79,27 @@ The unexplained 17:47 UTC retry cohort on 12 October is not retrospectively
 classified by these new counters. Its old receipts remain valid. Use the added
 phase and queue evidence to investigate any recurrence rather than claiming the
 new metrics prove its cause.
+
+## Local recovery-readiness candidate — not deployed
+
+The 30 October exploration adds five outgoing peer/session gauges, all prefixed
+`super_paqet_peer_`: `migration_ready`, `migration_negotiating`,
+`migration_declined`, `migration_failed_batches` and
+`migration_retry_after_seconds`. A ready token permits attempting preservation;
+it does not prove the path is healthy or that a restarted backend kept its state.
+Failed batches is a bounded gauge for the current carrier, not a lifetime counter.
+The backoff gauge is a minimum wait, not a promised retry time: fresh ACK progress
+is also required. No bearer capability is exported. Recovery after exhausted
+setup emits one `path.migration_restored` warning with conversation ID and failed
+batch count. Ordinary successful initial setup stays at debug level.
+
+The same candidate adds `super_paqet_session_send_buffer_front_sequence`,
+`session_next_send_sequence` and `session_next_receive_sequence`, with the latter
+two also prefixed `super_paqet_`. These snapshot existing KCP fields; there is no
+new wire field, per-packet timestamp or automatic gap-triggered migration.
+Increasing acknowledged-byte totals alongside a stationary sequence frontier
+can justify closer investigation. The send-buffer front can be an acknowledged
+tombstone waiting for cumulative retirement; it is not the oldest proven lost
+segment or proof of application delivery. The receive frontier describes ordered
+KCP queue admission, not customer socket consumption. All values wrap at uint32:
+compare within the same process/conversation using modular sequence arithmetic.

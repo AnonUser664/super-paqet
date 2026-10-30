@@ -44,6 +44,7 @@ def main():
     p.add_argument('--down-rate-mbit', type=int, help='reverse direction bandwidth cap')
     p.add_argument('--sessions', type=int, default=4)
     p.add_argument('--max-sessions', type=int, help='carrier ceiling; defaults to --sessions so qualification uses a fixed pool')
+    p.add_argument('--stall-seconds', type=int, default=15, help='carrier stall threshold in seconds; use 10 for the deployed profile')
     p.add_argument('--path-recovery', action='store_true', help='enable verified fresh-source recovery on the outgoing peer')
     p.add_argument('--preserve-connections', action='store_true', help='enable negotiated live-session source migration')
     p.add_argument('--shared-source', action='store_true', help='independent KCP lanes on one peer source tuple')
@@ -146,6 +147,7 @@ def main():
     if a.fq_flow_limit and (a.loss or a.burst_loss or a.delay_ms or a.jitter_ms or a.rate_mbit or a.down_rate_mbit or a.reorder or epochs or a.bridge): p.error('isolated fq fixture excludes other shaping and schedules')
     if a.preserve_connections and (not a.path_recovery or a.shared_source):p.error('preserve-connections requires independent source ports and path-recovery')
     if a.path_recovery and not a.enterprise:p.error('path-recovery requires enterprise')
+    if not 10 <= a.stall_seconds <= 600:p.error('stall-seconds must be 10..600')
     if min(a.client_memory_mib,a.server_memory_mib)<0:p.error('memory budgets cannot be negative')
     if min(a.client_procs,a.server_procs)<0:p.error('process core budgets cannot be negative')
     for cpu_list in (a.client_cpus, a.server_cpus, a.workload_cpus):
@@ -375,7 +377,7 @@ def main():
                 # Recovery may reserve a fresh replacement source.
                 client=client.replace('    address:', '    source_ports: '+json.dumps(a.source_ports)+'\n    address:',1)
             if a.path_recovery:
-                recovery_fields='{enabled: true'+(', preserve_connections: true' if a.preserve_connections else '')+'}'
+                recovery_fields='{enabled: true, stalled_after: '+str(a.stall_seconds)+'s'+(', preserve_connections: true' if a.preserve_connections else '')+'}'
                 client=client.replace('    address:', '    path_recovery: '+recovery_fields+'\n    address:',-1 if a.pinned_lanes else 1)
             client += 'metrics: 127.0.0.1:29090\n'
             server += 'metrics: 127.0.0.1:29090\n'

@@ -199,6 +199,15 @@ striping or per-TCP replay buffer. The published pool still contains at most
 independent outgoing source ports (`shared_source: false`) and FEC disabled.
 The backend needs the migration-capable executable and conversation-aware
 listeners (`shared_source: true`); backend client-facing ports do not change.
+**Local 30 October candidate, not deployed:** after an exhausted three-attempt
+batch, the same carrier can retry setup following fresh ACK progress and a
+15/30/60/120/240/300-second backoff (five-minute ceiling). Explicit protocol refusal
+is terminal for that carrier, including across a temporary-owner handoff.
+Closing/replacing the carrier or removing its owning peer cancels pending work.
+No new YAML field is required. These are capability-setup retries, independent
+of `stalled_after`, recovery `retry_interval` and KCP data retransmission. See
+[readiness diagnostics](PRODUCTION-DIAGNOSTICS.md#local-recovery-readiness-candidate--not-deployed).
+
 Capability negotiation runs asynchronously after ordinary carrier setup. Older
 backends or an already closed logical session retain ordinary replacement.
 Changing this option replaces the affected peer pool on live reload.

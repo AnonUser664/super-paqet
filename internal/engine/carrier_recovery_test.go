@@ -294,7 +294,7 @@ func TestCarrierRecoveryRestartsStagedNegotiation(t *testing.T) {
 				close(negotiated)
 			}
 		}()
-		e.launch(func() { e.negotiateMigration(staged, c) })
+		e.scheduleMigrationNegotiation(staged, staged.slots[0], c, time.Now(), true)
 		select {
 		case <-firstRequest:
 			return nil

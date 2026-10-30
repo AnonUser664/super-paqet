@@ -104,6 +104,7 @@ func (e *Engine) checkCarrierRecovery(now time.Time, name string, p *peer) {
 	for index, s := range slots {
 		cfg := p.configuration().PathRecovery
 		e.observeMigration(now, name, index, s, cfg)
+		e.scheduleMigrationNegotiation(p, s, s.conn.Load(), now, false)
 		if !s.carrierRecoveryAllowed(now, cfg, false, true) {
 			continue
 		}
@@ -291,7 +292,7 @@ func (e *Engine) recoverCarrier(name string, p *peer, index int, oldSlot *slot) 
 	// or negotiated carriers keep their current token/epoch without another RPC.
 	if !preserved && contract.endpoint.PathRecovery.PreserveConnections {
 		if c := newSlot.conn.Load(); c != nil && c.Migration.Load() == nil {
-			e.launch(func() { e.negotiateMigration(p, c) })
+			e.scheduleMigrationNegotiation(p, newSlot, c, time.Now(), true)
 		}
 	}
 	retired := &liveResource{fw: oldSlot.fw, release: func() {
