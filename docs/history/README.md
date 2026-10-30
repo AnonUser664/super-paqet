@@ -9,6 +9,8 @@ results remain historical. Original raw build paths can be looked up using the
 
 ## Investigations and decisions
 
+- [Recovery-readiness exploration, adverse gates and observer renewal — 30 October](EXPLORATION-2026-10-30-RECOVERY.md).
+
 - [Production application health and recovery handoff fix — 30 October](PRODUCTION-REVIEW-2026-10-30.md).
 
 - [First production-day review and timeout assessment](PRODUCTION-REVIEW-2026-10-24-DAY1.md).

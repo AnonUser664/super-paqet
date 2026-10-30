@@ -86,6 +86,16 @@ class SummaryTests(unittest.TestCase):
         watch.update_summary(summary, row("02", "new", 0, 3, 20))
         self.assertEqual(current["resource_samples"], 2)
 
+    def test_kernel_high_water_is_separate_from_sampled_peak(self):
+        """VmHWM covers this PID's lifetime even if raw old samples rotated."""
+        summary = {}
+        sample = row("01", "a", 0, 3, 20)
+        sample["proc_status"] += "VmHWM: 80 kB\n"
+        watch.update_summary(summary, sample)
+        current = summary["runs"]["a"]
+        self.assertEqual(current["peak_rss_kib"], 20)
+        self.assertEqual(current["kernel_peak_rss_kib"], 80)
+
     def test_legacy_summary_does_not_invent_prior_resource_coverage(self):
         """New per-process fields begin at upgrade, not at historical PID start."""
         summary = {"last_utc": "01", "peak_rss_kib": 1000,

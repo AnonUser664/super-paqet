@@ -9,6 +9,17 @@ unfinished migration negotiation when a replacement carrier changes owners.
 **The fix is tested locally, not deployed.** Production remains unchanged.
 See the [review, qualification and remaining opportunities](history/PRODUCTION-REVIEW-2026-10-30.md).
 
+## Local recovery-readiness candidate
+
+The [30 October exploration](history/EXPLORATION-2026-10-30-RECOVERY.md) adds
+progress-gated capability retries, terminal refusal/ownership guards and clearer
+readiness/sequence diagnostics. Native checks and final raw recovery pass, and
+100,000 held forwards establish/verify/close without error. Clean bulk medians
+remain about 5.870/4.138 Gbit/s. **Overall WAN qualification is not cleared:** a
+primary asymmetric iperf result exchange fails, and an earlier severe-link startup
+deadline remains unexplained despite successful repeats. The candidate is local;
+no fleet tunnel upgrade is performed. This source checkpoint is not a release.
+
 ## Deployed versions
 
 | Role | Hosts | Version | Executable SHA-256 |
@@ -68,13 +79,14 @@ only. Do not restore their archived configs as current deployment templates.
 
 ## Observation and open questions
 
-The original five bounded observers run through **30 October 21:53 UTC**, under
-`/var/log/super-paqet-watch/stalls-20261023T215323Z`. Tunnel logs remain warning
-level, metrics bind to loopback port 29090, and profiling is disabled. The .147
-observer runs through **31 October 00:00 UTC**, under
-`/var/log/super-paqet-watch/emergency147-20261023T235621Z`. Retention
-rotates within fixed size limits; the deadline does not promise every sample
-from an entire week remains available. See [diagnostics](PRODUCTION-DIAGNOSTICS.md).
+All six passive observers are upgraded and renewed through **6 November 2026,
+18:29 UTC**, retaining their existing directories, warning-level journals,
+ten-second cadence and bounded resources. Per-PID resource peaks now carry
+coverage timestamps; Linux `VmHWM` is retained separately. Tunnel binary/configs,
+PIDs and restart counts remain unchanged. See the
+[observer-only renewal](history/EXPLORATION-2026-10-30-RECOVERY.md#observer-only-production-renewal)
+and [diagnostics](PRODUCTION-DIAGNOSTICS.md). Retention is size bounded and does
+not guarantee a full week of individual ten-second samples.
 
 Remaining questions are partial ACK progress masking ordered delivery stalls,
 Finland local output queue pressure, control probes that pass before larger

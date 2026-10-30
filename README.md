@@ -37,12 +37,18 @@ Live reload, validation and negotiated carrier migration remain deployed.
 The three active country routes use four adaptive carriers and SA outbound / SA
 return. The previous baseline includes 20,000 held-and-verified real-host forwards
 beside mixed traffic; that is historical qualification, not a fresh capacity test
-of every update. The latest production review passes 17 of 18 authenticated forward checks;
-France on .109 still has intermittent stalls. Backend loopback controls pass.
-See the [review and timeout assessment](docs/history/PRODUCTION-REVIEW-2026-10-24-DAY1.md). No Xray or Nginx settings were changed in the client
-update. Bounded production observers continue through 30 October 21:53 UTC;
-[current status](docs/STATUS.md) records exact
-versions, topology, log locations, measured tradeoffs and qualification limits.
+of every update. The 24 October forward checks pass 17/18, with an intermittent
+France failure retained in the [day-one review](docs/history/PRODUCTION-REVIEW-2026-10-24-DAY1.md).
+The [30 October production review](docs/history/PRODUCTION-REVIEW-2026-10-30.md)
+finds stable tunnel processes and no observed return of the opening leak.
+
+The [new local recovery-readiness candidate](docs/history/EXPLORATION-2026-10-30-RECOVERY.md)
+adds sparse capability retries and better diagnostics. It passes native/raw
+recovery and 100,000 held forwards, but its overall WAN gate is **not cleared**;
+one result exchange and an earlier startup deadline remain adverse evidence.
+The compiled candidate is not deployed. Only passive observers are upgraded,
+with a finite deadline of **6 November 18:29 UTC**. See
+[current status](docs/STATUS.md) for exact identities and qualification limits.
 
 ## Build and run
 

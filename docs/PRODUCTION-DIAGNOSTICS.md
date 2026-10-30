@@ -6,10 +6,11 @@ bounded metric samples, process identity, kernel queue/drop/scheduling evidence
 and warning journals. It never collects customer payloads or authentication
 configuration. The final.1 release exports these fields; earlier opening.10 binaries do not.
 
-The [24 October observer renewal and client fixes](history/PRODUCTION-STALLS-2026-10-24.md)
-retain samples through 30 October 21:53 UTC on the original five hosts. The
-[emergency .147 observer](history/FLEET-STALLS1-EMERGENCY147-2026-10-24.md) runs
-through 31 October 00:00 UTC. Initial migration negotiation now
+The [30 October observer-only renewal](history/EXPLORATION-2026-10-30-RECOVERY.md#observer-only-production-renewal)
+extends all six bounded jobs through **6 November 18:29 UTC**, preserving their
+existing sample/journal directories and resource limits. Per-PID resource peaks
+and kernel RSS high-water marks are now recorded. The compiled tunnel remains
+stalls.1. Initial migration negotiation now
 retries transient failures at most three times in the background. One
 `path.migration_unavailable` warning means a live carrier exhausted setup and may
 fall back to replacement on a future recovery. Debug events
@@ -104,7 +105,9 @@ segment or proof of application delivery. The receive frontier describes ordered
 KCP queue admission, not customer socket consumption. All values wrap at uint32:
 compare within the same process/conversation using modular sequence arithmetic.
 
-The local observer candidate additionally retains resource peaks inside each
+## Observer process resource coverage — deployed 30 October
+
+The observer upgrade retains resource peaks inside each
 bounded `summary.json` `runs[pid]` entry: active forwards, RSS, descriptors and,
 when available, heap, goroutines and opening bookkeeping. `resource_first_utc`,
 `resource_last_utc` and `resource_samples` describe their actual coverage. Resuming
@@ -112,4 +115,9 @@ an older summary starts these new fields at upgrade time; it does not backfill a
 current process from another process's global peak. Global peaks remain for
 compatibility. Cross-check PID/start time when using a summary across host
 reboots; PID reuse is not a durable process identity. This Python change is
-separate from the compiled tunnel and has not been installed on the backends.
+separate from the compiled tunnel and is installed on all six hosts.
+
+`kernel_peak_rss_kib` separately preserves Linux `VmHWM` for that process when
+available. It can include an earlier same-PID peak before observer upgrade;
+`peak_rss_kib` describes only observed samples within the resource coverage.
+Neither field is a peak for a different PID or a durable identity across reboots.

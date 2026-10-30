@@ -453,6 +453,16 @@ setup failure from silently disabling preservation for the carrier's lifetime;
 exhaustion emits a single warning. It adds no per-packet work or customer-opening
 round trip.
 
+The local 30 October candidate adds `internal/engine/migration_readiness.go`.
+Its per-slot state serializes setup batches, gates later retries on fresh ACK
+progress and bounded backoff, and fences canceled temporary owners. Explicit
+refusal stays terminal for the same carrier. Adopted slots discard probe setup
+references; closed idle carriers release setup references. Readiness and existing
+KCP sequence-frontier snapshots are exported by `metrics.go`; no packet format
+or adaptive data-window rule changes. This candidate is not deployed and its
+[overall WAN gate remains incomplete](history/EXPLORATION-2026-10-30-RECOVERY.md).
+
+
 Failed client openings release their mux stream through `abortOpening`. A remote
 reset can arrive before that local release, so `smux.stream.Abort` reclaims the
 stream-map entry, receive tokens and credit bookkeeping even if its close signal

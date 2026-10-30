@@ -209,6 +209,11 @@ def update_summary(summary, row):
         if value is not None:
             key = "peak_" + name
             run[key] = max(run.get(key, 0), value)
+    # Linux retains a process-lifetime RSS high-water mark even after old
+    # ten-second samples rotate. Keep it separate from sampled resource peaks.
+    if status.get("VmHWM"):
+        kernel_peak = int(status["VmHWM"].strip().split()[0])
+        run["kernel_peak_rss_kib"] = max(run.get("kernel_peak_rss_kib", 0), kernel_peak)
     for suffix in SUMMARY_COUNTERS:
         value = values.get("super_paqet_" + suffix)
         if value is None:

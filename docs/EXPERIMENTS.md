@@ -27,6 +27,21 @@ Compact local artifacts are recoverable through [ARTIFACTS.md](ARTIFACTS.md).
 | Retrying initial migration capability setup | Selected bounded background retry, terminal explicit refusal, owner cancellation and atomic first-install. Fixes one transient failure mode; does not prove every historical missing capability had that cause. | [Stalls investigation](history/PRODUCTION-STALLS-2026-10-24.md), [configuration](CONFIGURATION.md) |
 | Apparent 9–10% clean upload penalty | Not reproduced in eight counterbalanced exact-binary idle runs: mean upload/download differ by less than 0.5%. Thermal/clock shifts are measured; earlier laptop activity remains plausible, not proved. Separate HTTP tail samples remain adverse evidence. | [Idle repeat](history/THROUGHPUT-IDLE-2026-10-24.md) |
 
+## Recovery-readiness exploration — 30 October
+
+[Complete checkpoint](history/EXPLORATION-2026-10-30-RECOVERY.md): retain sparse,
+progress-gated token setup retries and explicit readiness/sequence metrics as a
+local candidate. Root race/vet, full KCP non-race, focused races, 32 Python checks,
+three raw SA/SA recovery cases against the deployed backend and final 100,000
+held forwards pass. Clean medians remain within 0.5% of reference; no bandwidth
+gain is claimed. Preserve both adverse timing cases and setup/timeout failures.
+The final primary WAN matrix has one failed result exchange; **fleet acceptance
+is not cleared**. Four captured asymmetric repeats and the earlier twelve startup
+controls complete, without proving the failure causes. No adaptive-controller or
+queue-policy change is selected. Per-PID observer resource summaries are the only
+production upgrade and run for another bounded week; tunnel processes/configs
+remain unchanged.
+
 ## Production application review — 30 October
 
 [Latest review](history/PRODUCTION-REVIEW-2026-10-30.md): process/config stability
