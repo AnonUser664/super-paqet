@@ -307,7 +307,7 @@ func (e *Engine) forward(listener *net.TCPListener, key string) {
 			continue
 		}
 		f, p := binding.forward, binding.peer
-		if !e.acquire() {
+		if !e.acquireForward(p, f.Peer) {
 			conn.Close()
 			continue
 		}
@@ -323,6 +323,7 @@ func (e *Engine) forward(listener *net.TCPListener, key string) {
 			// already queued client bytes; it never waits for application data.
 			strm, err := p.open(ctx, protocol.PTCP3, f.Target, conn)
 			cancel()
+			p.pendingOpenings.Add(-1)
 			if err != nil {
 				e.log().Debug("flow.open_failed", "flow_id", trace, "peer", f.Peer, "target", f.Target, "error", err)
 				e.report(fmt.Errorf("open %s via %s: %w", f.Target, f.Peer, err))

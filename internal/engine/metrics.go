@@ -126,6 +126,7 @@ func (e *Engine) metrics(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for name, p := range view.peers {
+		fmt.Fprintf(w, "super_paqet_peer_pending_openings{peer=%s} %d\nsuper_paqet_peer_pending_opening_limit{peer=%s} %d\nsuper_paqet_peer_opening_rejected_total{peer=%s} %d\n", strconv.Quote(name), p.pendingOpenings.Load(), strconv.Quote(name), peerOpeningLimit(view.cfg), strconv.Quote(name), p.openingRejected.Load())
 		p.mu.RLock()
 		for i, s := range p.slots {
 			labels := fmt.Sprintf("peer=%s,session=%s", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)))

@@ -92,6 +92,10 @@ type Forward struct {
 type Limits struct {
 	// Admission limit for active handled streams/flows, not an upfront allocation.
 	Connections int64 `yaml:"connections"`
+	// Maximum simultaneous unfinished local openings per outgoing peer; zero
+	// derives a bounded share when several peers use one engine. Established
+	// relays and accepted server streams retain the separate connection ceiling.
+	PendingOpeningsPerPeer int64 `yaml:"pending_openings_per_peer"`
 	// Global accepted-carrier admission limit, separate from each outgoing pool.
 	Sessions int64 `yaml:"sessions"`
 	// Optional soft Go memory limit; kernel socket and other process memory are additional.
@@ -175,6 +179,7 @@ func (c *Config) prepare() error {
 	}
 	if c.Limits.Connections < 1 || c.Limits.Connections > (int64(math.MaxInt)-4096)/2 ||
 		c.Limits.Sessions < 1 || c.Limits.Sessions > int64(math.MaxInt) ||
+		c.Limits.PendingOpeningsPerPeer < 0 || c.Limits.PendingOpeningsPerPeer > c.Limits.Connections ||
 		c.Limits.MemoryMiB < 0 || c.Limits.MemoryMiB > math.MaxInt64>>20 {
 		return fmt.Errorf("invalid resource limits")
 	}

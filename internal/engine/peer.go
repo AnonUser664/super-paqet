@@ -24,6 +24,14 @@ import (
 // peer owns the outgoing carrier pool; pool membership and growth are serialized separately
 // from each carrier reconnect.
 type peer struct {
+	// Unfinished locally forwarded TCP/UDP openings reserve capacity before the
+	// global connection ceiling. A silent peer cannot consume every shared slot.
+	pendingOpenings atomic.Int64
+	// Saturation is distinct from transport failure: rejecting excess local work
+	// must never trigger source rotation or increase transport failure counters.
+	openingRejected atomic.Uint64
+	// Bounds saturation warning frequency independently for each peer.
+	openingWarnAt atomic.Int64
 	// Protects pool membership and closed state; expensive creation also uses growMu.
 	mu sync.RWMutex
 	// Serializes expensive pool expansion separately from read-only carrier selection.

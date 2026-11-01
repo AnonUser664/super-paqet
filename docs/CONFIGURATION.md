@@ -548,11 +548,28 @@ reordering level or delay. These are final-review decisions, not completed claim
 | Field under `limits` | Default | Meaning |
 |---|---|---|
 | `connections` | 200000 | Active handled-flow/stream admission limit (brief control streams also count). It is not preallocation or a throughput guarantee. |
+| `pending_openings_per_peer` | `0` (automatic) | Candidate client-side bound on unfinished TCP/UDP openings per peer, checked before the shared connection ceiling. With several configured peers: `min(4096, connections / (peer_count + 1))`, at least one. A single-peer engine keeps `connections`. Explicit positive values up to `connections` override the automatic choice. Established relays do not count against this opening budget. |
 | `sessions` | 1024 | Accepted server carrier admission limit; outgoing pools have separate endpoint limits. |
 | `memory_mib` | 0 | Optional soft Go runtime memory limit in MiB; zero leaves existing runtime/environment behavior. Excludes kernel socket buffers and other processes. |
 | `open_timeout` | `10s` | Overall opening deadline; positive duration. The ownership release includes SYN submission in this budget. |
 | `dial_timeout` | `5s` | Remote target dial deadline; positive and less than `open_timeout`. |
 | `udp_idle` | `60s` | UDP flow inactivity/read deadlines; positive duration. |
+
+The pending-opening guard is a local candidate from the
+[France incident investigation](history/FRANCE-INCIDENT-2026-11-02.md), not yet
+installed on the production clients. Excess openings are rejected immediately;
+there is no additional queue, timer or packet-path operation. Both local
+protocols and all forwards referencing one peer share its generation-owned
+reservation. A timeout, rejected target or successful opening releases that
+reservation. A successful relay keeps its ordinary global connection slot.
+
+This protects unfinished-opening capacity, not arbitrary CPU/network/RSS usage
+or a globally exhausted process full of established flows. Automatic budgets
+may reject unusually large simultaneous bursts even on a healthy high-RTT peer;
+set an explicit budget if measured opening concurrency requires more room.
+Explicit values can also remove the automatic headroom, so choose them within
+the shared process budget. Lowering the limit on reload never evicts admitted
+work; future reservations are rejected until usage drops.
 
 Duration fields accept Go duration strings such as `250ms`, `10s`, `2m`.
 The local [opening candidate](history/OPENING-FIX-2026-10-09.md) adds no configuration

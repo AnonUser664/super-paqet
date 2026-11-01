@@ -196,7 +196,7 @@ func (e *Engine) serveUDP(ctx context.Context, conn *net.UDPConn, key string) {
 					continue
 				}
 				f, peer := binding.forward, binding.peer
-				if !e.acquire() {
+				if !e.acquireForward(peer, f.Peer) {
 					mu.Unlock()
 					continue
 				}
@@ -225,6 +225,7 @@ func (e *Engine) serveUDP(ctx context.Context, conn *net.UDPConn, key string) {
 					openCtx, cancel := context.WithTimeout(ctx, e.current().Limits.OpenDuration)
 					strm, err := peer.open(openCtx, protocol.PUDP3, f.Target)
 					cancel()
+					peer.pendingOpenings.Add(-1)
 					if err != nil {
 						e.stats.Errors.Add(1)
 						return

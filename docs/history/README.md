@@ -9,6 +9,8 @@ results remain historical. Original raw build paths can be looked up using the
 
 ## Investigations and decisions
 
+- [France WARP OOM, recovered application controls and local admission-isolation guard — 2 November](FRANCE-INCIDENT-2026-11-02.md).
+
 - [Recovery-readiness exploration, adverse gates and observer renewal — 30 October](EXPLORATION-2026-10-30-RECOVERY.md).
 
 - [Production application health and recovery handoff fix — 30 October](PRODUCTION-REVIEW-2026-10-30.md).

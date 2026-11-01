@@ -1,13 +1,19 @@
 # Current status
 
-Latest production application review: **30 October 2026**. All six tunnel
-processes retain their expected stalls.1 hashes/PIDs/configs after nearly seven
-days, with no tunnel restart/OOM or observed return of the failed-opening leak.
-Recent busy-client peaks are about 202 MiB RSS, with mean CPU below one core.
-The review finds and locally fixes a recovery handoff bug that could cancel
-unfinished migration negotiation when a replacement carrier changes owners.
-**The fix is tested locally, not deployed.** Production remains unchanged.
-See the [review, qualification and remaining opportunities](history/PRODUCTION-REVIEW-2026-10-30.md).
+Latest production application review: **2 November 2026 (Tehran)**. France
+recovered without operator changes. Its kernel killed WARP at 21:00:37 UTC on
+1 November after about 3.2 GiB anonymous RSS; WARP restarted automatically.
+Authenticated France Shadowsocks transfers through both busy clients and a
+Reality control pass. Germany/Finland retained delivery during the event; all
+six tunnel processes retain the expected stalls.1 executable and zero restarts.
+See the [incident evidence and limits of the diagnosis](history/FRANCE-INCIDENT-2026-11-02.md).
+
+A separate fault test reproduced global admission exhaustion by unanswered
+openings to one peer. A local candidate adds a bounded pending-opening budget
+per peer, shared by TCP/UDP, with metrics and live limit reload. Root race/vet
+and repeated failure-isolation tests pass. **This guard is not deployed**;
+production binaries/configs/application services remain unchanged. It does not
+supply CPU/NIC isolation or clear the earlier WAN candidate's failed gates.
 
 ## Local recovery-readiness candidate
 
