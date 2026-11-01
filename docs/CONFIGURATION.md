@@ -199,14 +199,14 @@ striping or per-TCP replay buffer. The published pool still contains at most
 independent outgoing source ports (`shared_source: false`) and FEC disabled.
 The backend needs the migration-capable executable and conversation-aware
 listeners (`shared_source: true`); backend client-facing ports do not change.
-**Local 30 October candidate, not deployed:** after an exhausted three-attempt
+**Deployed in isolation.1 (2 November):** after an exhausted three-attempt
 batch, the same carrier can retry setup following fresh ACK progress and a
 15/30/60/120/240/300-second backoff (five-minute ceiling). Explicit protocol refusal
 is terminal for that carrier, including across a temporary-owner handoff.
 Closing/replacing the carrier or removing its owning peer cancels pending work.
 No new YAML field is required. These are capability-setup retries, independent
 of `stalled_after`, recovery `retry_interval` and KCP data retransmission. See
-[readiness diagnostics](PRODUCTION-DIAGNOSTICS.md#local-recovery-readiness-candidate--not-deployed).
+[readiness diagnostics](PRODUCTION-DIAGNOSTICS.md#recovery-readiness-metrics--deployed-in-isolation1).
 
 Capability negotiation runs asynchronously after ordinary carrier setup. Older
 backends or an already closed logical session retain ordinary replacement.
@@ -548,16 +548,15 @@ reordering level or delay. These are final-review decisions, not completed claim
 | Field under `limits` | Default | Meaning |
 |---|---|---|
 | `connections` | 200000 | Active handled-flow/stream admission limit (brief control streams also count). It is not preallocation or a throughput guarantee. |
-| `pending_openings_per_peer` | `0` (automatic) | Candidate client-side bound on unfinished TCP/UDP openings per peer, checked before the shared connection ceiling. With several configured peers: `min(4096, connections / (peer_count + 1))`, at least one. A single-peer engine keeps `connections`. Explicit positive values up to `connections` override the automatic choice. Established relays do not count against this opening budget. |
+| `pending_openings_per_peer` | `0` (automatic) | Client-side bound on unfinished TCP/UDP openings per peer, checked before the shared connection ceiling. With several configured peers: `min(4096, connections / (peer_count + 1))`, at least one. A single-peer engine keeps `connections`. Explicit positive values up to `connections` override the automatic choice. Established relays do not count against this opening budget. |
 | `sessions` | 1024 | Accepted server carrier admission limit; outgoing pools have separate endpoint limits. |
 | `memory_mib` | 0 | Optional soft Go runtime memory limit in MiB; zero leaves existing runtime/environment behavior. Excludes kernel socket buffers and other processes. |
 | `open_timeout` | `10s` | Overall opening deadline; positive duration. The ownership release includes SYN submission in this budget. |
 | `dial_timeout` | `5s` | Remote target dial deadline; positive and less than `open_timeout`. |
 | `udp_idle` | `60s` | UDP flow inactivity/read deadlines; positive duration. |
 
-The pending-opening guard is a local candidate from the
-[France incident investigation](history/FRANCE-INCIDENT-2026-11-02.md), not yet
-installed on the production clients. Excess openings are rejected immediately;
+The pending-opening guard is deployed in isolation.1; see the
+[rollout record](history/FLEET-ISOLATION1-2026-11-02.md). Excess openings are rejected immediately;
 there is no additional queue, timer or packet-path operation. Both local
 protocols and all forwards referencing one peer share its generation-owned
 reservation. A timeout, rejected target or successful opening releases that

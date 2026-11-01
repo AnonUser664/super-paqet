@@ -1,10 +1,11 @@
 # Deployment
 
-Six hosts run enabled systemd services on the common stalls.1 release: clients
-.109/.142 and emergency .147, plus Germany/Finland/France backends. The
-[fleet rollout](history/FLEET-STALLS1-EMERGENCY147-2026-10-24.md) aligns the exact
-binary while retaining the SA/SA profile and existing configurations. Check [current status](STATUS.md) for hashes,
-measured tradeoffs and qualification limits.
+Six hosts run enabled systemd services on the common **isolation.1** release:
+clients .109/.142 and emergency .147, plus Germany/Finland/France backends. The
+[2 November rollout](history/FLEET-ISOLATION1-2026-11-02.md) records the exact
+binary, application gates, retained adverse tests and per-host rollback paths.
+Current configs, application services, SA/SA profile and observer jobs are
+preserved. Check [status](STATUS.md) for source/executable identities and limits.
 
 ## Topology
 
@@ -61,6 +62,14 @@ cleanup on exit. `ProtectHome=read-only` permits the requested /root layout.
 No CPU quota or affinity restriction was added.
 
 ## Validation, monitoring and rollback
+
+The latest rollback bundle is retained on **each** host beneath
+`/root/super-paqet/isolation1-20261101T214453Z/`:
+`previous`, `conf.before.yaml` and the hash-guarded `rollback.py` script.
+All six independent rollout timers are disarmed after acceptance. Restoring the
+old executable restarts the tunnel and interrupts established connections.
+The older bundles below are historical; prefer the latest verified bundle and
+inspect hashes before running any restore script.
 
 ```sh
 /root/super-paqet/super-paqet config validate --json -c /root/super-paqet/conf.yaml

@@ -1,44 +1,33 @@
 # Current status
 
-Latest production application review: **2 November 2026 (Tehran)**. France
-recovered without operator changes. Its kernel killed WARP at 21:00:37 UTC on
-1 November after about 3.2 GiB anonymous RSS; WARP restarted automatically.
-Authenticated France Shadowsocks transfers through both busy clients and a
-Reality control pass. Germany/Finland retained delivery during the event; all
-six tunnel processes retain the expected stalls.1 executable and zero restarts.
-See the [incident evidence and limits of the diagnosis](history/FRANCE-INCIDENT-2026-11-02.md).
+Latest production rollout: **2 November 2026 (Tehran)**. All six hosts now run
+**enterprise-2026.11.02-isolation.1**, with the current configs and SA/SA four-session
+profile unchanged. The release adds per-peer unfinished-opening admission and
+the recent recovery-readiness ownership/retry fixes. Six-host hashes, stable
+post-rollout PIDs, enabled services and active observers are verified;
+18/18 final authenticated 1 MiB checks pass (overall 60/61 attempts;
+one immediate post-restart timeout passed its recorded retry). Xray/Nginx/WARP
+settings and application process identities remain unchanged. See the
+[rollout, exact qualification, adverse attempts and rollback](history/FLEET-ISOLATION1-2026-11-02.md).
 
-A separate fault test reproduced global admission exhaustion by unanswered
-openings to one peer. A local candidate adds a bounded pending-opening budget
-per peer, shared by TCP/UDP, with metrics and live limit reload. Root race/vet
-and repeated failure-isolation tests pass. **This guard is not deployed**;
-production binaries/configs/application services remain unchanged. It does not
-supply CPU/NIC isolation or clear the earlier WAN candidate's failed gates.
-
-## Local recovery-readiness candidate
-
-The [30 October exploration](history/EXPLORATION-2026-10-30-RECOVERY.md) adds
-progress-gated capability retries, terminal refusal/ownership guards and clearer
-readiness/sequence diagnostics. Native checks and final raw recovery pass, and
-100,000 held forwards establish/verify/close without error. Clean bulk medians
-remain about 5.870/4.138 Gbit/s. **Overall WAN qualification is not cleared:** a
-primary asymmetric iperf result exchange fails, and an earlier severe-link startup
-deadline remains unexplained despite successful repeats. The candidate is local;
-no fleet tunnel upgrade is performed. This source checkpoint is not a release.
+France recovered before this rollout following a confirmed WARP OOM/automatic
+restart. The tunnel upgrade does not repair WARP's underlying memory growth.
+The earlier intermittent asymmetric iperf result-exchange failure is retained;
+the final package passes a fresh finite clean/asymmetric/recovery matrix, not
+universal link qualification. See the [incident](history/FRANCE-INCIDENT-2026-11-02.md)
+and [earlier exploration](history/EXPLORATION-2026-10-30-RECOVERY.md).
 
 ## Deployed versions
 
 | Role | Hosts | Version | Executable SHA-256 |
 |---|---|---|---|
-| Clients | 94.139.180.109, 94.139.180.142; emergency 94.139.180.147 | enterprise-2026.10.24-stalls.1 | `71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc` |
-| Backends | Germany 91.107.251.85; Finland 65.109.211.233; France 171.22.132.226 | enterprise-2026.10.24-stalls.1 | `71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc` |
+| Clients | 94.139.180.109, 94.139.180.142; emergency 94.139.180.147 | enterprise-2026.11.02-isolation.1 | `f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf` |
+| Backends | Germany 91.107.251.85; Finland 65.109.211.233; France 171.22.132.226 | enterprise-2026.11.02-isolation.1 | `f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf` |
 
-Common runtime source is `89e1a5b6fc0c5e1848e1cb201dd2db7eb0694027`.
-The release fixes retained failed-opening state and bounded migration capability
-retries. All three backends are now updated as requested, and .147 is installed
-with the same six forwards/four-carrier profile. Existing .109/.142 processes and
-configs remain unchanged. See the [fleet rollout](history/FLEET-STALLS1-EMERGENCY147-2026-10-24.md).
-A source commit or Git push is not a deployment.
+Common runtime source is `1ec253e6f6bad13a513ff533634afa8dc8ae48a6`.
+Every host retains its prior stalls.1 binary and an unchanged config snapshot;
+all independent rollback timers are disarmed after acceptance. The source code
+and deployment records are committed separately. A Git push is not a deployment.
 
 ## Active profile and forwarding
 
@@ -59,6 +48,12 @@ The removed Germany secondary address and retired .14/.118 clients are historica
 only. Do not restore their archived configs as current deployment templates.
 
 ## Latest verified results
+
+- The 2 November rollout passes all six forwards on all three clients before and
+  after replacement. Exact-package local clean/asymmetric and old/new backend
+  recovery checks pass; earlier adverse attempts are retained in the rollout
+  record. New default unfinished-opening capacity is 4096 per peer for these
+  unchanged three-peer configs; established traffic has no new packet-path work.
 
 - The 24 October twenty-hour review samples client peaks of 4,549/4,812 forwards,
   about 184 MiB RSS and mean tunnel CPU 0.87/0.86 cores. Current mux stream counts

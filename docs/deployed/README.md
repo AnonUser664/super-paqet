@@ -16,7 +16,9 @@ last live verification. Repository cleanup does not reread or modify production.
 The [six-host rollout](../history/FLEET-STALLS1-EMERGENCY147-2026-10-24.md) records
 validation, rollback and acceptance. The common profile is SA/SA, null encryption, port 29999, four independent client
 source-port carriers, adaptation enabled and ten-second stall detection.
-All six hosts run the same stalls.1 executable. Application
+All six hosts now run the same isolation.1 executable; the
+[2 November binary rollout](../history/FLEET-ISOLATION1-2026-11-02.md) preserves
+these configurations and service units. Application
 ports are 443 and 8880. The latest live Reality handshake targets were Wikipedia.
 
 [Common tunnel unit](super-paqet.service) and [observer unit](super-paqet-watch.service)

@@ -418,13 +418,13 @@ deadline. Raw sample rotation may retain less than the full week; summary peaks
 and counter deltas cover the observation window. Existing archives are retained.
 To continue observation after expiry, create a new dated window.
 
-## Pending-opening isolation candidate
+## Pending-opening isolation
 
-The November 2 local candidate exports `super_paqet_peer_pending_openings`,
+The deployed isolation.1 release exports `super_paqet_peer_pending_openings`,
 `super_paqet_peer_pending_opening_limit`, and
 `super_paqet_peer_opening_rejected_total`, each labelled by peer. Counts belong
 to the current peer generation. `peer.opening_capacity` warns at most once per
 ten seconds per saturated peer. These rejections also increment the existing
 process rejection counter, but do not report network failure or rotate a source
 port. The guard covers local TCP and UDP forwards together. It adds no debug or
-packet-path sampling requirement and has not been deployed to production.
+packet-path sampling requirement. See the [rollout](history/FLEET-ISOLATION1-2026-11-02.md).

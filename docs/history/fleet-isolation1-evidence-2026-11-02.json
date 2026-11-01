@@ -1,0 +1,2082 @@
+{
+  "published_utc": "2026-11-01T21:54:34.512061+00:00",
+  "operation": "fleet_isolation1_rollout",
+  "complete": true,
+  "build": {
+    "source": "1ec253e6f6bad13a513ff533634afa8dc8ae48a6",
+    "version": "enterprise-2026.11.02-isolation.1",
+    "build_utc": "2026-11-01T21:41:44Z",
+    "sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+    "root_race": true,
+    "root_vet": true,
+    "link_flags": "-L/home/shayan/Codes/super-paqet/build/deploy-libs -O2 -g",
+    "ldd": "\tlinux-vdso.so.1 (0x00007f50fe50f000)\n\tlibresolv.so.2 => /usr/lib/libresolv.so.2 (0x00007f50fe4cb000)\n\tlibpcap.so.0.8 => /home/shayan/Codes/super-paqet/build/deploy-libs/libpcap.so.0.8 (0x00007f50fe47e000)\n\tlibc.so.6 => /usr/lib/libc.so.6 (0x00007f50fe200000)\n\tlibdbus-1.so.3 => /usr/lib/libdbus-1.so.3 (0x00007f50fe42b000)\n\t/lib64/ld-linux-x86-64.so.2 => /usr/lib64/ld-linux-x86-64.so.2 (0x00007f50fe511000)\n\tlibsystemd.so.0 => /usr/lib/libsystemd.so.0 (0x00007f50fe0b8000)\n\tlibgcc_s.so.1 => /usr/lib/libgcc_s.so.1 (0x00007f50fe08b000)\n"
+  },
+  "configurations_changed": false,
+  "xray_nginx_changed": false,
+  "stage": "/root/super-paqet/isolation1-20261101T214453Z",
+  "deployment_sequence": [
+    {
+      "host": "94.139.180.147",
+      "utc": "2026-11-01T21:49:05.923727+00:00"
+    },
+    {
+      "host": "91.107.251.85",
+      "utc": "2026-11-01T21:49:31.154697+00:00"
+    },
+    {
+      "host": "65.109.211.233",
+      "utc": "2026-11-01T21:50:01.118491+00:00"
+    },
+    {
+      "host": "171.22.132.226",
+      "utc": "2026-11-01T21:50:05.083968+00:00"
+    },
+    {
+      "host": "94.139.180.109",
+      "utc": "2026-11-01T21:50:57.763630+00:00"
+    },
+    {
+      "host": "94.139.180.142",
+      "utc": "2026-11-01T21:51:48.872630+00:00"
+    }
+  ],
+  "hosts": {
+    "91.107.251.85": {
+      "old_pid": "1863466",
+      "new_pid": "2432943",
+      "old_sha256": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc",
+      "new_sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+      "config_sha256": "70f95f0c702bd940835f27c11f1ab343c64ba15bbc807eac807754ce6d9cd181",
+      "config_unchanged": true,
+      "application_processes_unchanged": true,
+      "unit_unchanged": true,
+      "unit": {
+        "MainPID": "2432943",
+        "NRestarts": "0",
+        "ExecMainStatus": "0",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled"
+      },
+      "health": "ok",
+      "observer": "active",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\n",
+      "metrics": {
+        "super_paqet_log_dropped_total": 0.0,
+        "super_paqet_active_connections": 2141.0,
+        "super_paqet_rejected_total": 0.0,
+        "super_paqet_errors_total": 2.0,
+        "super_paqet_goroutines": 4360.0,
+        "super_paqet_config_degraded": 0.0,
+        "super_paqet_heap_bytes": 32964216.0
+      },
+      "profile": {
+        "log": {
+          "level": "warn",
+          "format": "json",
+          "interval": "10s",
+          "flow_sample": 1000
+        },
+        "limits": {
+          "connections": 200000,
+          "sessions": 1024,
+          "open_timeout": "15s",
+          "dial_timeout": "5s",
+          "udp_idle": "60s",
+          "memory_mib": 1536
+        },
+        "peers": {}
+      },
+      "bounded_journal_event_counts": {
+        "session.closed": 9,
+        "connection.failed": 2
+      },
+      "version": "Version:    enterprise-2026.11.02-isolation.1\nGit Tag:    production-isolation.1\nGit Commit: 1ec253e6f6bad13a513ff533634afa8dc8ae48a6\nBuild Time: 2026-11-01T21:41:44Z\nGo Version: go1.27.0-X:nodwarf5\nPlatform:   linux/amd64\n",
+      "validation": {
+        "forwards": 0,
+        "listeners": 1,
+        "path": "/root/super-paqet/conf.yaml",
+        "peers": 0,
+        "valid": true
+      }
+    },
+    "65.109.211.233": {
+      "old_pid": "1177615",
+      "new_pid": "1836071",
+      "old_sha256": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc",
+      "new_sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+      "config_sha256": "dbe230b664b68f1db07016abc80187617a8c7ba436fd02ae6ef9c2601418e9c3",
+      "config_unchanged": true,
+      "application_processes_unchanged": true,
+      "unit_unchanged": true,
+      "unit": {
+        "MainPID": "1836071",
+        "NRestarts": "0",
+        "ExecMainStatus": "0",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled"
+      },
+      "health": "ok",
+      "observer": "active",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\n",
+      "metrics": {
+        "super_paqet_log_dropped_total": 0.0,
+        "super_paqet_active_connections": 1837.0,
+        "super_paqet_rejected_total": 0.0,
+        "super_paqet_errors_total": 0.0,
+        "super_paqet_goroutines": 3763.0,
+        "super_paqet_config_degraded": 0.0,
+        "super_paqet_heap_bytes": 21672696.0
+      },
+      "profile": {
+        "log": {
+          "level": "warn",
+          "format": "json",
+          "interval": "10s",
+          "flow_sample": 1000
+        },
+        "limits": {
+          "connections": 200000,
+          "sessions": 1024,
+          "open_timeout": "15s",
+          "dial_timeout": "5s",
+          "udp_idle": "60s",
+          "memory_mib": 1536
+        },
+        "peers": {}
+      },
+      "bounded_journal_event_counts": {
+        "session.closed": 13
+      },
+      "version": "Version:    enterprise-2026.11.02-isolation.1\nGit Tag:    production-isolation.1\nGit Commit: 1ec253e6f6bad13a513ff533634afa8dc8ae48a6\nBuild Time: 2026-11-01T21:41:44Z\nGo Version: go1.27.0-X:nodwarf5\nPlatform:   linux/amd64\n",
+      "validation": {
+        "forwards": 0,
+        "listeners": 1,
+        "path": "/root/super-paqet/conf.yaml",
+        "peers": 0,
+        "valid": true
+      }
+    },
+    "171.22.132.226": {
+      "old_pid": "4026028",
+      "new_pid": "519403",
+      "old_sha256": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc",
+      "new_sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+      "config_sha256": "8a38687af7b3453bf4a4337a1d6d50711a7b3232d5cc631866e18e99e618b800",
+      "config_unchanged": true,
+      "application_processes_unchanged": true,
+      "unit_unchanged": true,
+      "unit": {
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled",
+        "MainPID": "519403",
+        "NRestarts": "0",
+        "ExecMainStatus": "0"
+      },
+      "health": "ok",
+      "observer": "active",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "metrics": {
+        "super_paqet_log_dropped_total": 0.0,
+        "super_paqet_active_connections": 296.0,
+        "super_paqet_rejected_total": 0.0,
+        "super_paqet_errors_total": 0.0,
+        "super_paqet_goroutines": 684.0,
+        "super_paqet_config_degraded": 0.0,
+        "super_paqet_heap_bytes": 15329560.0
+      },
+      "profile": {
+        "log": {
+          "level": "warn",
+          "format": "json",
+          "interval": "10s",
+          "flow_sample": 1000
+        },
+        "limits": {
+          "connections": 200000,
+          "sessions": 1024,
+          "open_timeout": "15s",
+          "dial_timeout": "5s",
+          "udp_idle": "60s",
+          "memory_mib": 1536
+        },
+        "peers": {}
+      },
+      "bounded_journal_event_counts": {
+        "session.closed": 13
+      },
+      "version": "Version:    enterprise-2026.11.02-isolation.1\nGit Tag:    production-isolation.1\nGit Commit: 1ec253e6f6bad13a513ff533634afa8dc8ae48a6\nBuild Time: 2026-11-01T21:41:44Z\nGo Version: go1.27.0-X:nodwarf5\nPlatform:   linux/amd64\n",
+      "validation": {
+        "forwards": 0,
+        "listeners": 1,
+        "path": "/root/super-paqet/conf.yaml",
+        "peers": 0,
+        "valid": true
+      }
+    },
+    "94.139.180.147": {
+      "old_pid": "532643",
+      "new_pid": "982403",
+      "old_sha256": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc",
+      "new_sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+      "config_sha256": "cdc2765c1904cd17571a6beae09505ff10acce08877743c25a97aade9c998792",
+      "config_unchanged": true,
+      "application_processes_unchanged": true,
+      "unit_unchanged": true,
+      "unit": {
+        "MainPID": "982403",
+        "NRestarts": "0",
+        "ExecMainStatus": "0",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled"
+      },
+      "health": "ok",
+      "observer": "active",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\n",
+      "metrics": {
+        "super_paqet_log_dropped_total": 0.0,
+        "super_paqet_active_connections": 0.0,
+        "super_paqet_rejected_total": 0.0,
+        "super_paqet_errors_total": 0.0,
+        "super_paqet_goroutines": 95.0,
+        "super_paqet_config_degraded": 0.0,
+        "super_paqet_heap_bytes": 17471984.0,
+        "super_paqet_peer_pending_openings{peer=\"france\"}": 0.0,
+        "super_paqet_peer_pending_opening_limit{peer=\"france\"}": 4096.0,
+        "super_paqet_peer_opening_rejected_total{peer=\"france\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"france\",session=\"0\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"france\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"france\",session=\"1\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"france\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"france\",session=\"2\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"france\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"france\",session=\"3\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"france\",session=\"3\"}": 0.0,
+        "super_paqet_peer_pending_openings{peer=\"germany\"}": 0.0,
+        "super_paqet_peer_pending_opening_limit{peer=\"germany\"}": 4096.0,
+        "super_paqet_peer_opening_rejected_total{peer=\"germany\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"germany\",session=\"0\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"germany\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"germany\",session=\"1\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"germany\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"germany\",session=\"2\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"germany\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"germany\",session=\"3\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"germany\",session=\"3\"}": 0.0,
+        "super_paqet_peer_pending_openings{peer=\"finland\"}": 0.0,
+        "super_paqet_peer_pending_opening_limit{peer=\"finland\"}": 4096.0,
+        "super_paqet_peer_opening_rejected_total{peer=\"finland\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"finland\",session=\"0\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"finland\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"finland\",session=\"1\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"finland\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"finland\",session=\"2\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"finland\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"finland\",session=\"3\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"finland\",session=\"3\"}": 0.0
+      },
+      "profile": {
+        "log": {
+          "level": "warn",
+          "format": "json",
+          "interval": "10s",
+          "flow_sample": 1000
+        },
+        "limits": {
+          "connections": 200000,
+          "sessions": 1024,
+          "open_timeout": "15s",
+          "dial_timeout": "5s",
+          "udp_idle": "60s",
+          "memory_mib": 3975
+        },
+        "peers": {
+          "germany": {
+            "sessions": 4,
+            "max_sessions": 4,
+            "flags": {
+              "local_flag": [
+                "SA"
+              ],
+              "remote_flag": [
+                "SA"
+              ]
+            },
+            "address": "91.107.251.85:29999"
+          },
+          "finland": {
+            "sessions": 4,
+            "max_sessions": 4,
+            "flags": {
+              "local_flag": [
+                "SA"
+              ],
+              "remote_flag": [
+                "SA"
+              ]
+            },
+            "address": "65.109.211.233:29999"
+          },
+          "france": {
+            "sessions": 4,
+            "max_sessions": 4,
+            "flags": {
+              "local_flag": [
+                "SA"
+              ],
+              "remote_flag": [
+                "SA"
+              ]
+            },
+            "address": "171.22.132.226:29999"
+          }
+        }
+      },
+      "bounded_journal_event_counts": {},
+      "version": "Version:    enterprise-2026.11.02-isolation.1\nGit Tag:    production-isolation.1\nGit Commit: 1ec253e6f6bad13a513ff533634afa8dc8ae48a6\nBuild Time: 2026-11-01T21:41:44Z\nGo Version: go1.27.0-X:nodwarf5\nPlatform:   linux/amd64\n",
+      "validation": {
+        "forwards": 6,
+        "listeners": 0,
+        "path": "/root/super-paqet/conf.yaml",
+        "peers": 3,
+        "valid": true
+      }
+    },
+    "94.139.180.109": {
+      "old_pid": "919026",
+      "new_pid": "1372976",
+      "old_sha256": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc",
+      "new_sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+      "config_sha256": "6d7cf00787ca7be83e2675f1ebb47bf6a479a47773eb6c952ab8597197fe4647",
+      "config_unchanged": true,
+      "application_processes_unchanged": true,
+      "unit_unchanged": true,
+      "unit": {
+        "MainPID": "1372976",
+        "NRestarts": "0",
+        "ExecMainStatus": "0",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled"
+      },
+      "health": "ok",
+      "observer": "active",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\n",
+      "metrics": {
+        "super_paqet_log_dropped_total": 0.0,
+        "super_paqet_active_connections": 2278.0,
+        "super_paqet_rejected_total": 0.0,
+        "super_paqet_errors_total": 0.0,
+        "super_paqet_goroutines": 3926.0,
+        "super_paqet_config_degraded": 0.0,
+        "super_paqet_heap_bytes": 46005624.0,
+        "super_paqet_peer_pending_openings{peer=\"germany\"}": 0.0,
+        "super_paqet_peer_pending_opening_limit{peer=\"germany\"}": 4096.0,
+        "super_paqet_peer_opening_rejected_total{peer=\"germany\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"germany\",session=\"0\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"germany\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"germany\",session=\"1\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"germany\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"germany\",session=\"2\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"germany\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"germany\",session=\"3\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"germany\",session=\"3\"}": 0.0,
+        "super_paqet_peer_pending_openings{peer=\"finland\"}": 6.0,
+        "super_paqet_peer_pending_opening_limit{peer=\"finland\"}": 4096.0,
+        "super_paqet_peer_opening_rejected_total{peer=\"finland\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"finland\",session=\"0\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"finland\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"finland\",session=\"1\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"finland\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"finland\",session=\"2\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"finland\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"finland\",session=\"3\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"finland\",session=\"3\"}": 0.0,
+        "super_paqet_peer_pending_openings{peer=\"france\"}": 0.0,
+        "super_paqet_peer_pending_opening_limit{peer=\"france\"}": 4096.0,
+        "super_paqet_peer_opening_rejected_total{peer=\"france\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"france\",session=\"0\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"france\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"france\",session=\"1\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"france\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"france\",session=\"2\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"france\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"france\",session=\"3\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"france\",session=\"3\"}": 0.0
+      },
+      "profile": {
+        "log": {
+          "level": "warn",
+          "format": "json",
+          "interval": "10s",
+          "flow_sample": 1000
+        },
+        "limits": {
+          "connections": 200000,
+          "sessions": 1024,
+          "open_timeout": "15s",
+          "dial_timeout": "5s",
+          "udp_idle": "60s",
+          "memory_mib": 4096
+        },
+        "peers": {
+          "germany": {
+            "sessions": 4,
+            "max_sessions": 4,
+            "flags": {
+              "local_flag": [
+                "SA"
+              ],
+              "remote_flag": [
+                "SA"
+              ]
+            },
+            "address": "91.107.251.85:29999"
+          },
+          "finland": {
+            "sessions": 4,
+            "max_sessions": 4,
+            "flags": {
+              "local_flag": [
+                "SA"
+              ],
+              "remote_flag": [
+                "SA"
+              ]
+            },
+            "address": "65.109.211.233:29999"
+          },
+          "france": {
+            "sessions": 4,
+            "max_sessions": 4,
+            "flags": {
+              "local_flag": [
+                "SA"
+              ],
+              "remote_flag": [
+                "SA"
+              ]
+            },
+            "address": "171.22.132.226:29999"
+          }
+        }
+      },
+      "bounded_journal_event_counts": {
+        "opening.retry_burst": 4,
+        "path.recovery_probe": 12,
+        "path.recovered": 12,
+        "connection.failed": 2
+      },
+      "version": "Version:    enterprise-2026.11.02-isolation.1\nGit Tag:    production-isolation.1\nGit Commit: 1ec253e6f6bad13a513ff533634afa8dc8ae48a6\nBuild Time: 2026-11-01T21:41:44Z\nGo Version: go1.27.0-X:nodwarf5\nPlatform:   linux/amd64\n",
+      "validation": {
+        "forwards": 6,
+        "listeners": 0,
+        "path": "/root/super-paqet/conf.yaml",
+        "peers": 3,
+        "valid": true
+      }
+    },
+    "94.139.180.142": {
+      "old_pid": "774719",
+      "new_pid": "1244416",
+      "old_sha256": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc",
+      "new_sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+      "config_sha256": "144db49b3e9ca3ef352df06040fce083463888a333e670d781bb160de92f4558",
+      "config_unchanged": true,
+      "application_processes_unchanged": true,
+      "unit_unchanged": true,
+      "unit": {
+        "MainPID": "1244416",
+        "NRestarts": "0",
+        "ExecMainStatus": "0",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled"
+      },
+      "health": "ok",
+      "observer": "active",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\n",
+      "metrics": {
+        "super_paqet_log_dropped_total": 0.0,
+        "super_paqet_active_connections": 2062.0,
+        "super_paqet_rejected_total": 0.0,
+        "super_paqet_errors_total": 0.0,
+        "super_paqet_goroutines": 3734.0,
+        "super_paqet_config_degraded": 0.0,
+        "super_paqet_heap_bytes": 44291544.0,
+        "super_paqet_peer_pending_openings{peer=\"germany\"}": 0.0,
+        "super_paqet_peer_pending_opening_limit{peer=\"germany\"}": 4096.0,
+        "super_paqet_peer_opening_rejected_total{peer=\"germany\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"germany\",session=\"0\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"germany\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"germany\",session=\"1\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"germany\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"germany\",session=\"2\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"germany\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"germany\",session=\"3\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"germany\",session=\"3\"}": 0.0,
+        "super_paqet_peer_pending_openings{peer=\"finland\"}": 0.0,
+        "super_paqet_peer_pending_opening_limit{peer=\"finland\"}": 4096.0,
+        "super_paqet_peer_opening_rejected_total{peer=\"finland\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"finland\",session=\"0\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"finland\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"finland\",session=\"1\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"finland\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"finland\",session=\"2\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"finland\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"finland\",session=\"3\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"finland\",session=\"3\"}": 0.0,
+        "super_paqet_peer_pending_openings{peer=\"france\"}": 0.0,
+        "super_paqet_peer_pending_opening_limit{peer=\"france\"}": 4096.0,
+        "super_paqet_peer_opening_rejected_total{peer=\"france\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"france\",session=\"0\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"france\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"france\",session=\"1\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"france\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"france\",session=\"2\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"france\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"france\",session=\"3\"}": 1.0,
+        "super_paqet_peer_migration_declined{peer=\"france\",session=\"3\"}": 0.0
+      },
+      "profile": {
+        "log": {
+          "level": "warn",
+          "format": "json",
+          "interval": "10s",
+          "flow_sample": 1000
+        },
+        "limits": {
+          "connections": 200000,
+          "sessions": 1024,
+          "open_timeout": "15s",
+          "dial_timeout": "5s",
+          "udp_idle": "60s",
+          "memory_mib": 4096
+        },
+        "peers": {
+          "germany": {
+            "sessions": 4,
+            "max_sessions": 4,
+            "flags": {
+              "local_flag": [
+                "SA"
+              ],
+              "remote_flag": [
+                "SA"
+              ]
+            },
+            "address": "91.107.251.85:29999"
+          },
+          "finland": {
+            "sessions": 4,
+            "max_sessions": 4,
+            "flags": {
+              "local_flag": [
+                "SA"
+              ],
+              "remote_flag": [
+                "SA"
+              ]
+            },
+            "address": "65.109.211.233:29999"
+          },
+          "france": {
+            "sessions": 4,
+            "max_sessions": 4,
+            "flags": {
+              "local_flag": [
+                "SA"
+              ],
+              "remote_flag": [
+                "SA"
+              ]
+            },
+            "address": "171.22.132.226:29999"
+          }
+        }
+      },
+      "bounded_journal_event_counts": {
+        "connection.failed": 3,
+        "opening.retry_burst": 4,
+        "path.recovery_probe": 12,
+        "path.recovered": 12
+      },
+      "version": "Version:    enterprise-2026.11.02-isolation.1\nGit Tag:    production-isolation.1\nGit Commit: 1ec253e6f6bad13a513ff533634afa8dc8ae48a6\nBuild Time: 2026-11-01T21:41:44Z\nGo Version: go1.27.0-X:nodwarf5\nPlatform:   linux/amd64\n",
+      "validation": {
+        "forwards": 6,
+        "listeners": 0,
+        "path": "/root/super-paqet/conf.yaml",
+        "peers": 3,
+        "valid": true
+      }
+    }
+  },
+  "application_checks": [
+    {
+      "client": "94.139.180.147",
+      "country": "germany",
+      "protocol": "shadowsocks",
+      "port": 8001,
+      "phase": "before",
+      "utc": "2026-11-01T21:46:49.847520+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.506263",
+          "1.716479"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "germany",
+      "protocol": "vless",
+      "port": 9001,
+      "phase": "before",
+      "utc": "2026-11-01T21:46:51.770546+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.710881",
+          "2.039368"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "finland",
+      "protocol": "shadowsocks",
+      "port": 8002,
+      "phase": "before",
+      "utc": "2026-11-01T21:46:54.087081+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.746748",
+          "2.091275"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "finland",
+      "protocol": "vless",
+      "port": 9002,
+      "phase": "before",
+      "utc": "2026-11-01T21:46:56.424159+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.866251",
+          "2.516839"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "france",
+      "protocol": "shadowsocks",
+      "port": 8003,
+      "phase": "before",
+      "utc": "2026-11-01T21:46:59.142292+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.364933",
+          "2.644841"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "france",
+      "protocol": "vless",
+      "port": 9003,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:02.057983+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.066519",
+          "2.302489"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "germany",
+      "protocol": "shadowsocks",
+      "port": 8001,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:04.577453+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.740320",
+          "2.737775"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "germany",
+      "protocol": "vless",
+      "port": 9001,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:07.526137+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.837851",
+          "1.673154"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "finland",
+      "protocol": "shadowsocks",
+      "port": 8002,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:09.444404+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.751846",
+          "1.761492"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "finland",
+      "protocol": "vless",
+      "port": 9002,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:11.360402+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.776038",
+          "1.764857"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "france",
+      "protocol": "shadowsocks",
+      "port": 8003,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:13.277099+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.797106",
+          "0.981223"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "france",
+      "protocol": "vless",
+      "port": 9003,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:14.394062+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.039607",
+          "3.111760"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "germany",
+      "protocol": "shadowsocks",
+      "port": 8001,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:17.731383+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.459361",
+          "1.543209"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "germany",
+      "protocol": "vless",
+      "port": 9001,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:19.448777+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.429211",
+          "3.390480"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "finland",
+      "protocol": "shadowsocks",
+      "port": 8002,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:22.987111+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.628167",
+          "2.518704"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "finland",
+      "protocol": "vless",
+      "port": 9002,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:25.701964+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.688458",
+          "2.469039"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "france",
+      "protocol": "shadowsocks",
+      "port": 8003,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:28.440117+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.843148",
+          "2.697761"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "france",
+      "protocol": "vless",
+      "port": 9003,
+      "phase": "before",
+      "utc": "2026-11-01T21:47:31.357397+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.133503",
+          "3.667003"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "germany",
+      "protocol": "shadowsocks",
+      "port": 8001,
+      "phase": "canary-after",
+      "utc": "2026-11-01T21:49:11.365042+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.690995",
+          "2.143969"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "germany",
+      "protocol": "vless",
+      "port": 9001,
+      "phase": "canary-after",
+      "utc": "2026-11-01T21:49:13.679074+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "2.771882",
+          "3.765899"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "finland",
+      "protocol": "shadowsocks",
+      "port": 8002,
+      "phase": "canary-after",
+      "utc": "2026-11-01T21:49:17.595969+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.998564",
+          "2.314924"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "finland",
+      "protocol": "vless",
+      "port": 9002,
+      "phase": "canary-after",
+      "utc": "2026-11-01T21:49:20.110714+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.133847",
+          "2.581507"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "france",
+      "protocol": "shadowsocks",
+      "port": 8003,
+      "phase": "canary-after",
+      "utc": "2026-11-01T21:49:22.824710+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.708717",
+          "2.171150"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "france",
+      "protocol": "vless",
+      "port": 9003,
+      "phase": "canary-after",
+      "utc": "2026-11-01T21:49:25.140933+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "3.041663",
+          "4.131338"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "germany",
+      "protocol": "shadowsocks",
+      "port": 8001,
+      "phase": "new-backends-canary",
+      "utc": "2026-11-01T21:50:12.202552+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.821410",
+          "3.051581"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "germany",
+      "protocol": "vless",
+      "port": 9001,
+      "phase": "new-backends-canary",
+      "utc": "2026-11-01T21:50:15.518927+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.975053",
+          "2.217503"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "finland",
+      "protocol": "shadowsocks",
+      "port": 8002,
+      "phase": "new-backends-canary",
+      "utc": "2026-11-01T21:50:18.036498+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.058730",
+          "2.243616"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "finland",
+      "protocol": "vless",
+      "port": 9002,
+      "phase": "new-backends-canary",
+      "utc": "2026-11-01T21:50:20.552963+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.971814",
+          "2.243951"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "france",
+      "protocol": "shadowsocks",
+      "port": 8003,
+      "phase": "new-backends-canary",
+      "utc": "2026-11-01T21:50:23.067687+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.731001",
+          "2.204264"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "france",
+      "protocol": "vless",
+      "port": 9003,
+      "phase": "new-backends-canary",
+      "utc": "2026-11-01T21:50:25.585324+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "2.374389",
+          "5.173959"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "germany",
+      "protocol": "shadowsocks",
+      "port": 8001,
+      "phase": "after",
+      "utc": "2026-11-01T21:51:03.345985+00:00",
+      "result": {
+        "exit_code": 28,
+        "status": "000",
+        "bytes": "0",
+        "timing": [
+          "0.000000",
+          "30.002219"
+        ],
+        "passed": false
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "germany",
+      "protocol": "shadowsocks",
+      "port": 8001,
+      "phase": "after-retry",
+      "utc": "2026-11-01T21:51:36.499378+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "2.072993",
+          "2.675781"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "germany",
+      "protocol": "vless",
+      "port": 9001,
+      "phase": "after",
+      "utc": "2026-11-01T21:51:39.963774+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.852592",
+          "2.237742"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "finland",
+      "protocol": "shadowsocks",
+      "port": 8002,
+      "phase": "after",
+      "utc": "2026-11-01T21:51:42.498345+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.618017",
+          "0.860123"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "finland",
+      "protocol": "vless",
+      "port": 9002,
+      "phase": "after",
+      "utc": "2026-11-01T21:51:43.611236+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.766301",
+          "1.278778"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "france",
+      "protocol": "shadowsocks",
+      "port": 8003,
+      "phase": "after",
+      "utc": "2026-11-01T21:51:45.125082+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.666289",
+          "1.228312"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "france",
+      "protocol": "vless",
+      "port": 9003,
+      "phase": "after",
+      "utc": "2026-11-01T21:51:46.637695+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.990600",
+          "1.513400"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "germany",
+      "protocol": "shadowsocks",
+      "port": 8001,
+      "phase": "after",
+      "utc": "2026-11-01T21:51:54.823853+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.686441",
+          "0.902286"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "germany",
+      "protocol": "vless",
+      "port": 9001,
+      "phase": "after",
+      "utc": "2026-11-01T21:51:55.938740+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.662083",
+          "0.856335"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "finland",
+      "protocol": "shadowsocks",
+      "port": 8002,
+      "phase": "after",
+      "utc": "2026-11-01T21:51:57.053554+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.629676",
+          "1.159846"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "finland",
+      "protocol": "vless",
+      "port": 9002,
+      "phase": "after",
+      "utc": "2026-11-01T21:51:58.366122+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.063557",
+          "1.271200"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "france",
+      "protocol": "shadowsocks",
+      "port": 8003,
+      "phase": "after",
+      "utc": "2026-11-01T21:51:59.880435+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.867913",
+          "2.445262"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "france",
+      "protocol": "vless",
+      "port": 9003,
+      "phase": "after",
+      "utc": "2026-11-01T21:52:02.599202+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.994472",
+          "2.802612"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "germany",
+      "protocol": "shadowsocks",
+      "port": 8001,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:05.840433+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.791909",
+          "2.031866"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "germany",
+      "protocol": "vless",
+      "port": 9001,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:08.174728+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.284231",
+          "2.592750"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "finland",
+      "protocol": "shadowsocks",
+      "port": 8002,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:10.888046+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.933179",
+          "2.276309"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "finland",
+      "protocol": "vless",
+      "port": 9002,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:13.404210+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.902920",
+          "2.180095"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "france",
+      "protocol": "shadowsocks",
+      "port": 8003,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:15.719291+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.906842",
+          "2.224940"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "france",
+      "protocol": "vless",
+      "port": 9003,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:18.235356+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "3.302281",
+          "4.471421"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "germany",
+      "protocol": "shadowsocks",
+      "port": 8001,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:22.954675+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.534697",
+          "1.013367"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "germany",
+      "protocol": "vless",
+      "port": 9001,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:24.269131+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.826046",
+          "1.163912"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "finland",
+      "protocol": "shadowsocks",
+      "port": 8002,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:25.583012+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.655070",
+          "0.985758"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "finland",
+      "protocol": "vless",
+      "port": 9002,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:26.698231+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.902602",
+          "1.533207"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "france",
+      "protocol": "shadowsocks",
+      "port": 8003,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:28.413924+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.727977",
+          "1.032031"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "france",
+      "protocol": "vless",
+      "port": 9003,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:29.727127+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.059829",
+          "1.683058"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "germany",
+      "protocol": "shadowsocks",
+      "port": 8001,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:31.642422+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.574458",
+          "0.803098"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "germany",
+      "protocol": "vless",
+      "port": 9001,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:32.757952+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.806202",
+          "0.963778"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "finland",
+      "protocol": "shadowsocks",
+      "port": 8002,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:33.871830+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.530180",
+          "0.783011"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "finland",
+      "protocol": "vless",
+      "port": 9002,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:34.786878+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.947411",
+          "1.200350"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "france",
+      "protocol": "shadowsocks",
+      "port": 8003,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:36.097517+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.640811",
+          "1.207572"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "france",
+      "protocol": "vless",
+      "port": 9003,
+      "phase": "final",
+      "utc": "2026-11-01T21:52:37.612950+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.496404",
+          "2.778379"
+        ],
+        "passed": true
+      }
+    }
+  ],
+  "rollback_timers": {
+    "94.139.180.147": {
+      "unit": "spq-isolation1-rollback-20261101t214453z-94-139-180-147",
+      "disarmed": true
+    },
+    "91.107.251.85": {
+      "unit": "spq-isolation1-rollback-20261101t214453z-91-107-251-85",
+      "disarmed": true
+    },
+    "65.109.211.233": {
+      "unit": "spq-isolation1-rollback-20261101t214453z-65-109-211-233",
+      "disarmed": true
+    },
+    "171.22.132.226": {
+      "unit": "spq-isolation1-rollback-20261101t214453z-171-22-132-226",
+      "disarmed": true
+    },
+    "94.139.180.109": {
+      "unit": "spq-isolation1-rollback-20261101t214453z-94-139-180-109",
+      "disarmed": true
+    },
+    "94.139.180.142": {
+      "unit": "spq-isolation1-rollback-20261101t214453z-94-139-180-142",
+      "disarmed": true
+    }
+  },
+  "local_qualification": [
+    {
+      "name": "clean",
+      "command": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/netns_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/rollouts/peer-isolation-20261101T2136Z/super-paqet.2",
+        "--benchmark-helper",
+        "/home/shayan/Codes/super-paqet/build/releases/spq-bench-static",
+        "--sessions",
+        "4",
+        "--max-sessions",
+        "4",
+        "--conversation-listener",
+        "--packet-workers",
+        "2",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--block",
+        "null",
+        "--adaptive",
+        "on",
+        "--path-recovery",
+        "--preserve-connections",
+        "--stall-seconds",
+        "10",
+        "--client-procs",
+        "4",
+        "--server-procs",
+        "2",
+        "--kcp-options",
+        "{\"mode\": \"manual\", \"sndwnd\": 4096, \"rcvwnd\": 4096, \"mtu\": 1350, \"nodelay\": 0, \"interval\": 30, \"resend\": 2, \"nocongestion\": 1, \"wdelay\": true, \"acknodelay\": false, \"small_write_flush\": 256, \"smuxbuf\": 4194304, \"streambuf\": 2097152, \"adaptive_buffers\": false, \"ack_timestamps\": false, \"credit_hints\": false}",
+        "--mode",
+        "bulk",
+        "--iperf",
+        "--iperf-directions",
+        "upload",
+        "download",
+        "--duration",
+        "6",
+        "--warmup",
+        "2",
+        "--workers",
+        "16",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/rollouts/peer-isolation-20261101T2136Z/compatible-clean"
+      ],
+      "status": 0,
+      "seconds": 20.425063960999978,
+      "cleanup.json": {
+        "process_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "firewall_clean": true,
+        "unrelated_rule_preserved": true
+      },
+      "sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+      "throughput": [
+        {
+          "direction": "upload",
+          "receiver_bps": 7796377111.067024,
+          "tunnel_cpu_cores": {
+            "client": 2.752,
+            "server": 1.716
+          }
+        },
+        {
+          "direction": "download",
+          "receiver_bps": 4864684670.74477,
+          "tunnel_cpu_cores": {
+            "client": 1.699,
+            "server": 1.545
+          }
+        }
+      ]
+    },
+    {
+      "name": "asymmetric",
+      "command": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/netns_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/rollouts/peer-isolation-20261101T2136Z/super-paqet.2",
+        "--benchmark-helper",
+        "/home/shayan/Codes/super-paqet/build/releases/spq-bench-static",
+        "--sessions",
+        "4",
+        "--max-sessions",
+        "4",
+        "--conversation-listener",
+        "--packet-workers",
+        "2",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--block",
+        "null",
+        "--adaptive",
+        "on",
+        "--path-recovery",
+        "--preserve-connections",
+        "--stall-seconds",
+        "10",
+        "--client-procs",
+        "4",
+        "--server-procs",
+        "2",
+        "--kcp-options",
+        "{\"mode\": \"manual\", \"sndwnd\": 4096, \"rcvwnd\": 4096, \"mtu\": 1350, \"nodelay\": 0, \"interval\": 30, \"resend\": 2, \"nocongestion\": 1, \"wdelay\": true, \"acknodelay\": false, \"small_write_flush\": 256, \"smuxbuf\": 4194304, \"streambuf\": 2097152, \"adaptive_buffers\": false, \"ack_timestamps\": false, \"credit_hints\": false}",
+        "--mode",
+        "bulk",
+        "--iperf",
+        "--iperf-directions",
+        "upload",
+        "download",
+        "--duration",
+        "8",
+        "--warmup",
+        "2",
+        "--workers",
+        "8",
+        "--bridge",
+        "--delay-ms",
+        "40",
+        "--rate-mbit",
+        "50",
+        "--down-rate-mbit",
+        "10",
+        "--strict-rate",
+        "--queue-packets",
+        "2048",
+        "--seed",
+        "20261030",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/rollouts/peer-isolation-20261101T2136Z/compatible-asymmetric"
+      ],
+      "status": 0,
+      "seconds": 30.22411576400009,
+      "cleanup.json": {
+        "process_exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "firewall_clean": true,
+        "unrelated_rule_preserved": true
+      },
+      "sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+      "throughput": [
+        {
+          "direction": "upload",
+          "receiver_bps": 39932325.85979372,
+          "tunnel_cpu_cores": {
+            "client": 0.09,
+            "server": 0.072
+          }
+        },
+        {
+          "direction": "download",
+          "receiver_bps": 8126553.392087312,
+          "tunnel_cpu_cores": {
+            "client": 0.058,
+            "server": 0.048
+          }
+        }
+      ]
+    },
+    {
+      "name": "old-backend-recovery",
+      "command": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/path_recovery_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/rollouts/peer-isolation-20261101T2136Z/super-paqet.2",
+        "--server-binary",
+        "/home/shayan/Codes/super-paqet/build/releases/stalls.1",
+        "--expect-backend-preservation",
+        "--case",
+        "repeat-established",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--preserve-connections",
+        "--sequenced-payloads",
+        "--held-payload-bytes",
+        "16384",
+        "--packet-workers",
+        "2",
+        "--stall-seconds",
+        "10",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/rollouts/peer-isolation-20261101T2136Z/compatible-old-backend-recovery"
+      ],
+      "status": 0,
+      "seconds": 57.647098816999915,
+      "cleanup.json": {
+        "spq-rec-c-21986_owned_rules_removed": true,
+        "spq-rec-s-21986_owned_rules_removed": true,
+        "unrelated_rule_preserved": true,
+        "namespaces_removed": true
+      },
+      "recovery": {
+        "sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+        "server_sha256": "71d9c3a1b9cf55e244848630cdf07fab22af5bd68a8e5921b8e22ce960a410dc",
+        "broken_errors": 0,
+        "healthy_successes": 176,
+        "established_streams_preserved": 4,
+        "recovery_after_injection_seconds": 11.997609343000022,
+        "logical_carriers_preserved": true,
+        "live_sibling_rules_preserved": true,
+        "healthy_carriers_preserved": true,
+        "fixed_four_ceiling_verified": true
+      }
+    },
+    {
+      "name": "new-backend-recovery",
+      "command": [
+        "/usr/bin/python3",
+        "/home/shayan/Codes/super-paqet/scripts/path_recovery_bench.py",
+        "--binary",
+        "/home/shayan/Codes/super-paqet/build/rollouts/peer-isolation-20261101T2136Z/super-paqet.2",
+        "--server-binary",
+        "/home/shayan/Codes/super-paqet/build/rollouts/peer-isolation-20261101T2136Z/super-paqet.2",
+        "--expect-backend-preservation",
+        "--case",
+        "all-established",
+        "--client-flag",
+        "SA",
+        "--server-flag",
+        "SA",
+        "--preserve-connections",
+        "--sequenced-payloads",
+        "--held-payload-bytes",
+        "16384",
+        "--packet-workers",
+        "2",
+        "--stall-seconds",
+        "10",
+        "--output",
+        "/home/shayan/Codes/super-paqet/build/rollouts/peer-isolation-20261101T2136Z/compatible-new-backend-recovery"
+      ],
+      "status": 0,
+      "seconds": 57.028982945999815,
+      "cleanup.json": {
+        "spq-rec-c-22816_owned_rules_removed": true,
+        "spq-rec-s-22816_owned_rules_removed": true,
+        "unrelated_rule_preserved": true,
+        "namespaces_removed": true
+      },
+      "recovery": {
+        "sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+        "server_sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+        "broken_errors": 0,
+        "healthy_successes": 176,
+        "established_streams_preserved": 4,
+        "recovery_after_injection_seconds": 12.061711933999959,
+        "logical_carriers_preserved": true,
+        "live_sibling_rules_preserved": true,
+        "healthy_carriers_preserved": true,
+        "fixed_four_ceiling_verified": true
+      }
+    }
+  ],
+  "prior_adverse_attempts": [
+    {
+      "file": "/home/shayan/Codes/super-paqet/build/rollouts/peer-isolation-20261101T2136Z/qualification.json",
+      "runs": [
+        {
+          "name": "clean",
+          "status": 0,
+          "seconds": 20.409614884000348
+        },
+        {
+          "name": "asymmetric",
+          "status": 1,
+          "seconds": 42.42370046799988
+        }
+      ],
+      "sha256": "71d45485a908f130385e244cffa6f6d2e5626137a1b626094acb626000ec34a6"
+    },
+    {
+      "file": "/home/shayan/Codes/super-paqet/build/rollouts/peer-isolation-20261101T2136Z/qualification-continuation.json",
+      "runs": [
+        {
+          "name": "baseline-asymmetric",
+          "status": 1,
+          "seconds": 0.1784277789997759
+        },
+        {
+          "name": "candidate-asymmetric-control",
+          "status": 0,
+          "seconds": 28.649050320000242
+        },
+        {
+          "name": "old-backend-recovery",
+          "status": 1,
+          "seconds": 0.25870295499998974
+        },
+        {
+          "name": "new-backend-recovery",
+          "status": 0,
+          "seconds": 57.57663926899977
+        }
+      ],
+      "sha256": "71d45485a908f130385e244cffa6f6d2e5626137a1b626094acb626000ec34a6"
+    }
+  ],
+  "limitations": [
+    "Finite local and live application gates do not prove every intermittent stall or link condition is solved.",
+    "Earlier iperf result-exchange failure is retained; this rollout does not establish its cause.",
+    "WARP unrestricted memory growth remains outside the tunnel fix; no WARP routing, service or memory policy was changed.",
+    "Application probes enter actual client-local forwards via owned SSH relays and do not test every public Nginx entrypoint/customer access network."
+  ],
+  "artifact_hashes": {
+    "build/rollouts/peer-isolation-20261101T2136Z/auth-20261101T214453Z/receipt.json": "c0d5038170878fc8d444c3d32a14c2d20c08e9ef91740090fb9e9b127258bdfb",
+    "build/rollouts/peer-isolation-20261101T2136Z/qualification-compatible.json": "c12af2ae09e97e316e442fb0fe05c92196ecbaca6289345045e9661a8507bd44",
+    "build/rollouts/peer-isolation-20261101T2136Z/qualification.json": "4d4c7472ef04a3721e4ce14daf5f5943ec326c872d2a0c217b554c5b052b8b23",
+    "build/rollouts/peer-isolation-20261101T2136Z/qualification-continuation.json": "f5e7d667237fc1a9d45ca8b7bfa7ca65413331de66ba9aef924007ece7c035ca",
+    "build/rollouts/peer-isolation-20261101T2136Z/root-race.log": "e153caaf87df2ad6c7a29290fd4a81ab74c7d73382737e34d74fecede6536176",
+    "build/rollouts/peer-isolation-20261101T2136Z/root-race-clean-worktree.log": "d3527fef897dd254378cd9854c4fb1cbfa833c45f8a6d6bdfeda53b3b0ff3e9e",
+    "build/rollouts/peer-isolation-20261101T2136Z/vet-clean-worktree.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/rollouts/peer-isolation-20261101T2136Z/fleet.py": "09eb16666e7738c54dbb88d6ba84cea91c449861a5eea50ea28b7ca3d1d5e47e"
+  }
+}

@@ -4,6 +4,9 @@ Dates in operational evidence are UTC: this investigation ran on 1 November
 at approximately 21:04–21:30 UTC, already 2 November in Tehran. France is
 171.22.132.226; busy clients are 94.139.180.109 and 94.139.180.142.
 
+Later promotion: the [six-host isolation.1 rollout](FLEET-ISOLATION1-2026-11-02.md)
+subsequently deploys the guard. The incident-time state below remains historical.
+
 ## Result and deployment boundary
 
 France recovered without an operator change during this investigation. Both

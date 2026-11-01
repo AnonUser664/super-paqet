@@ -7,7 +7,7 @@ Compact local artifacts are recoverable through [ARTIFACTS.md](ARTIFACTS.md).
 
 | Approach | Outcome and reason | Detailed record |
 |---|---|---|
-| Per-peer unfinished-opening admission | Baseline unanswered peer exhausts global slots and rejects a healthy peer. Candidate bounds local TCP/UDP pending openings before global admission; repeated race/fault/reload tests pass, no established packet-path work. Local only; healthy high-concurrency bursts can need an explicit ceiling. France itself recovered after a confirmed WARP OOM/restart without flags changes. | [Incident and qualification](history/FRANCE-INCIDENT-2026-11-02.md) |
+| Per-peer unfinished-opening admission | Baseline unanswered peer exhausts global slots and rejects a healthy peer. Candidate bounds local TCP/UDP pending openings before global admission; repeated race/fault/reload tests pass, no established packet-path work. Deployed as isolation.1 after finite exact-package and six-host gates; healthy high-concurrency bursts can need an explicit ceiling. France itself recovered after a confirmed WARP OOM/restart without flags changes. | [Incident and qualification](history/FRANCE-INCIDENT-2026-11-02.md) |
 | Preserve original raw packet behavior while rewriting the engine | Retained the packet encoder/capture/injection contract; removed SOCKS and added multi-peer forwarding, lifecycle ownership and reload. Changing flag profiles remains an explicit deployment choice. | [Architecture](ARCHITECTURE.md), [transport](TRANSPORT.md) |
 | Independent source ports and established-stream migration | Selected four independently owned client slots, verified fresh tuple before moving the same KCP/mux state. Source/return blocking preserves held bytes; backend process loss or application restart cannot be reversed. | [Migration](history/MIGRATION-2026-10-07.md), [carrier recovery](history/CARRIER-RECOVERY-2026-10-07.md) |
 | Opening receipt/retry/commit handling | Selected bounded retry of an unfinished opening, deduplicated target ownership and explicit commit; avoid reconnecting targets after an ambiguous successful commit. | [Opening fix](history/OPENING-FIX-2026-10-09.md), [deployment](history/OPENING-DEPLOYMENT-2026-10-12.md) |
@@ -97,3 +97,11 @@ For every new candidate, record the executable hash, clean source identity,
 settings, rate/loss/delay/reordering, CPU/worker placement, offered work,
 latency/error budgets, failed attempts and cleanup. Do not select winners by
 discarding timeouts or applying old acceptance to a different executable.
+
+## Production promotion — 2 November
+
+The [isolation.1 rollout](history/FLEET-ISOLATION1-2026-11-02.md) promotes the
+recovery-readiness/ownership changes and pending-opening guard after fresh
+exact-package local gates and six-host application checks. The earlier failed
+WAN gate and new preliminary packaging/runtime failures remain in the evidence;
+this is finite deployment acceptance, not a retroactive rewrite of those tests.

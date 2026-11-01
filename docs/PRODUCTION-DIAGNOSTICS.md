@@ -1,6 +1,6 @@
 # Production diagnostics
 
-All six deployed stalls.1 instances keep warning-level logging and loopback-only `/metrics`
+All six deployed isolation.1 instances keep warning-level logging and loopback-only `/metrics`
 on port 29090, with profiling disabled. The finite systemd observer retains
 bounded metric samples, process identity, kernel queue/drop/scheduling evidence
 and warning journals. It never collects customer payloads or authentication
@@ -9,14 +9,18 @@ configuration. The final.1 release exports these fields; earlier opening.10 bina
 The [30 October observer-only renewal](history/EXPLORATION-2026-10-30-RECOVERY.md#observer-only-production-renewal)
 extends all six bounded jobs through **6 November 18:29 UTC**, preserving their
 existing sample/journal directories and resource limits. Per-PID resource peaks
-and kernel RSS high-water marks are now recorded. The compiled tunnel remains
-stalls.1. Initial migration negotiation now
-retries transient failures at most three times in the background. One
-`path.migration_unavailable` warning means a live carrier exhausted setup and may
-fall back to replacement on a future recovery. Debug events
-`path.migration_negotiation_retry` and `path.migration_ready` show attempts and
-successful setup without logging capability tokens. Warning logging remains the
-production default; no per-packet log is added.
+and kernel RSS high-water marks are now recorded. The compiled tunnel is now
+isolation.1, adding readiness/sequence metrics,
+progress-gated late capability retries and a per-peer pending-opening budget.
+Explicit capability refusal remains terminal; late retry does not run on a dead
+carrier without fresh delivery evidence. Generation/handoff ownership guards
+avoid canceling adopted setup work. The
+[rollout record](history/FLEET-ISOLATION1-2026-11-02.md) links exact qualification
+and retained adverse attempts. `peer_pending_openings`,
+`peer_pending_opening_limit` and `peer_opening_rejected_total` distinguish local
+quota saturation from transport failure; names carry the `super_paqet_` prefix.
+`peer.opening_capacity` warns at most once per ten seconds per peer. Warning
+logging remains the production default; no per-packet log is added.
 
 ## Recovered opening disruptions
 
@@ -81,9 +85,10 @@ classified by these new counters. Its old receipts remain valid. Use the added
 phase and queue evidence to investigate any recurrence rather than claiming the
 new metrics prove its cause.
 
-## Local recovery-readiness candidate — not deployed
+## Recovery-readiness metrics — deployed in isolation.1
 
-The 30 October exploration adds five outgoing peer/session gauges, all prefixed
+The 30 October exploration, deployed in the 2 November rollout, adds five
+outgoing peer/session gauges, all prefixed
 `super_paqet_peer_`: `migration_ready`, `migration_negotiating`,
 `migration_declined`, `migration_failed_batches` and
 `migration_retry_after_seconds`. A ready token permits attempting preservation;
@@ -94,7 +99,7 @@ is also required. No bearer capability is exported. Recovery after exhausted
 setup emits one `path.migration_restored` warning with conversation ID and failed
 batch count. Ordinary successful initial setup stays at debug level.
 
-The same candidate adds `super_paqet_session_send_buffer_front_sequence`,
+The same release adds `super_paqet_session_send_buffer_front_sequence`,
 `session_next_send_sequence` and `session_next_receive_sequence`, with the latter
 two also prefixed `super_paqet_`. These snapshot existing KCP fields; there is no
 new wire field, per-packet timestamp or automatic gap-triggered migration.
