@@ -305,7 +305,33 @@
       22.52,
       22.57
     ],
-    "allocations_per_admission": 0
+    "allocations_per_admission": 0,
+    "public_cli_validation": [
+      {
+        "pending_limit": 0,
+        "exit_code": 0,
+        "expected_valid": true,
+        "passed": true
+      },
+      {
+        "pending_limit": 4096,
+        "exit_code": 0,
+        "expected_valid": true,
+        "passed": true
+      },
+      {
+        "pending_limit": -1,
+        "exit_code": 1,
+        "expected_valid": false,
+        "passed": true
+      },
+      {
+        "pending_limit": 10001,
+        "exit_code": 1,
+        "expected_valid": false,
+        "passed": true
+      }
+    ]
   },
   "artifact_hashes": {
     "build/france-isolation-20261102/baseline/forward.txt": "5e59438acea947ba0851ab397d58d22e1934b639148d61a0a08f5461da0d903f",
@@ -315,7 +341,8 @@
     "build/france-isolation-20261102/candidate-expanded/admission-race.txt": "0c067d24b69f19c52cc9dfa12658ca9f2dfdce085da3a425691d475769977876",
     "build/france-isolation-20261102/qualification/root-race.txt": "8e0730d52409941ec28043e2f1dfd11a0f3eddbdf247cd559fbcca9b6f6619ae",
     "build/france-isolation-20261102/qualification/vet.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "build/france-isolation-20261102/qualification/admission-bench.txt": "1c198be21c153b76b12e5c7f430ac4a9f27fedebb39c4fe542dac7b1dc9dafd3"
+    "build/france-isolation-20261102/qualification/admission-bench.txt": "1c198be21c153b76b12e5c7f430ac4a9f27fedebb39c4fe542dac7b1dc9dafd3",
+    "build/france-isolation-20261102/qualification/build-validation.json": "f67cdb766715ccc51205f3b80069487fd0d15b04ebb794af4b6af88202d0c80e"
   },
   "runtime_file_hashes": {
     "internal/engine/config.go": "1ed405c795bc50fd2f2340adbf3950d07644871ad1bfbaaca02711d540d15c93",
@@ -332,5 +359,11 @@
     "The guard bounds unfinished client openings, not CPU/NIC or already established connections.",
     "No service memory cap or closed-source WARP memory-leak repair was applied.",
     "Functional app probes inject into client-local forwards over owned SSH relays; public frontend/customer access networks are not tested."
-  ]
+  ],
+  "candidate_executable": {
+    "source": "3ed96d6c8385f8fa803b04822ae806922d95b842",
+    "build_utc": "2026-11-01T21:28:40Z",
+    "sha256": "b6f479fc25b7bfc6103d3d99726cbaf0d8f7e30a5770817f881f1750d6a373c7",
+    "production_deployed": false
+  }
 }

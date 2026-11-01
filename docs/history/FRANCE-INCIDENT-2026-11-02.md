@@ -153,6 +153,12 @@ restart plan; the current healthy fleet was left running.
   allocation. This is about **7.3 ns per connection opening** on this laptop,
   not a claim about maximum churn or end-to-end throughput. Healthy established
   bulk processing is unchanged by the diff; no new WAN/bulk acceptance is claimed.
+- Final packaged local candidate source is `3ed96d6c8385f8fa803b04822ae806922d95b842`,
+  executable SHA-256
+  `b6f479fc25b7bfc6103d3d99726cbaf0d8f7e30a5770817f881f1750d6a373c7`.
+  Its public `config validate --json` command accepts automatic/explicit pending
+  budgets and rejects negative/over-global budgets; all four checks pass.
+  This executable was not uploaded or installed on any production host.
 - Toolchain: `go1.27.0-X:nodwarf5 linux/amd64`; CPU i5-13420H. Performance screens
   are unpinned and reflect ordinary laptop conditions. No namespaces, qdiscs,
   production rules or remote probe binaries were installed for these checks.
