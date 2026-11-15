@@ -1,11 +1,12 @@
 # Deployment
 
-Six hosts run enabled systemd services on the common **isolation.1** release:
-clients .109/.142 and emergency .147, plus Germany/Finland/France backends. The
-[2 November rollout](history/FLEET-ISOLATION1-2026-11-02.md) records the exact
-binary, application gates, retained adverse tests and per-host rollback paths.
-Current configs, application services, SA/SA profile and observer jobs are
-preserved. Check [status](STATUS.md) for source/executable identities and limits.
+Seven hosts use the common **isolation.1** release: clients .109/.142 and
+emergency .147, plus Germany/Finland/France/Turkey backends. The
+[Turkey addition](history/TURKEY-DEPLOYMENT-2026-11-15.md) installs 38.17.65.56
+and adds 8004/9004 forwards by live reload while preserving existing carriers.
+The [2 November binary rollout](history/FLEET-ISOLATION1-2026-11-02.md) retains
+exact package qualification and prior adverse attempts. Check
+[status](STATUS.md) for source/executable identities and limits.
 
 ## Topology
 
@@ -14,15 +15,16 @@ preserved. Check [status](STATUS.md) for source/executable identities and limits
 | 91.107.251.85 | Germany backend | Tunnel 29999; loopback application targets 443/8880. |
 | 171.22.132.226 | France backend | Tunnel 29999; application targets 443/8880. |
 | 65.109.211.233 | Finland backend | Tunnel 29999; application targets 443/8880. |
-| 94.139.180.109, 94.139.180.142 and emergency 94.139.180.147 | Multi-peer clients | TCP 9001/9002/9003 → country port 443; 8001/8002/8003 → country port 8880. |
+| 38.17.65.56 | Turkey backend | Tunnel 29999; loopback application targets 443/8880. |
+| 94.139.180.109, 94.139.180.142 and emergency 94.139.180.147 | Multi-peer clients | TCP 9001/9002/9003/9004 → country port 443; 8001/8002/8003/8004 → country port 8880. |
 
-Country order is Germany, Finland, France. Each country has four independently
+Country order is Germany, Finland, France, Turkey. Each country has four independently
 reserved automatic client source ports; there is no relay through another backend.
-Germany's application targets are 127.0.0.1:443/8880 on the backend. Finland and
-France retain their current backend IP targets. Fresh authenticated Reality and
-Shadowsocks checks pass through all three clients and all three countries; their live
-Reality handshake targets now use Wikipedia. Earlier target failures remain
-documented history, not current configuration.
+Germany and Turkey use backend loopback targets 127.0.0.1:443/8880. Finland and
+France retain their current backend IP targets. The 15 November authenticated
+Reality/Shadowsocks checks pass through Turkey from all three clients. Earlier
+records cover the original three countries; their prior handshake-target changes
+remain documented history. Turkey keeps its existing Xray settings.
 The retired .14/.118 clients remain stopped and are not deployment templates.
 Only Germany's .85 endpoint is active; its removed secondary address must not
 be restored by copying historical snapshots or rollback configurations.
@@ -55,13 +57,18 @@ Verified recovery preserves live sessions when supported, with a 10-second stall
 threshold, 15-second retry interval and five-second probe budget. Logical carriers
 are opened lazily inside the fixed four-slot pool.
 
-Backends have two vCPUs/~4 GiB; clients four vCPUs/~8 GiB. Soft Go memory budgets
+All four configured backends have two vCPUs/~4 GiB; clients four vCPUs/~8 GiB. Soft Go memory budgets
 are 1,536 and 4,096 MiB respectively. The service uses LimitNOFILE 524288,
 TasksMax 65536, automatic restart on failure, SIGHUP reload and owned firewall
 cleanup on exit. `ProtectHome=read-only` permits the requested /root layout.
 No CPU quota or affinity restriction was added.
 
 ## Validation, monitoring and rollback
+
+The [Turkey addition](history/TURKEY-DEPLOYMENT-2026-11-15.md) retains guarded
+client-config and new-service rollback scripts under `/root/super-paqet/turkey-20261115T161916Z/`
+on Turkey and each client. Those timers are disarmed. They supplement the older
+binary bundles below; choose a restore according to the change being undone.
 
 The latest rollback bundle is retained on **each** host beneath
 `/root/super-paqet/isolation1-20261101T214453Z/`:

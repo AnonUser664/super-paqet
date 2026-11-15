@@ -12,11 +12,14 @@ last live verification. Repository cleanup does not reread or modify production.
 | 91.107.251.85 | Germany | [YAML](91.107.251.85.yaml) |
 | 65.109.211.233 | Finland | [YAML](65.109.211.233.yaml) |
 | 171.22.132.226 | France | [YAML](171.22.132.226.yaml) |
+| 38.17.65.56 | Turkey | [YAML](38.17.65.56.yaml), [unit](38.17.65.56.service) |
 
 The [six-host rollout](../history/FLEET-STALLS1-EMERGENCY147-2026-10-24.md) records
 validation, rollback and acceptance. The common profile is SA/SA, null encryption, port 29999, four independent client
 source-port carriers, adaptation enabled and ten-second stall detection.
-All six hosts now run the same isolation.1 executable; the
+All seven hosts use the same isolation.1 executable. The
+[15 November Turkey addition](../history/TURKEY-DEPLOYMENT-2026-11-15.md) updates
+the three client snapshots and adds Turkey without client restarts. The
 [2 November binary rollout](../history/FLEET-ISOLATION1-2026-11-02.md) preserves
 these configurations and service units. Application
 ports are 443 and 8880. The latest live Reality handshake targets were Wikipedia.

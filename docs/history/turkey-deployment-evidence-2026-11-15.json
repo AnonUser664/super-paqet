@@ -1,0 +1,830 @@
+{
+  "recorded_utc": "2026-11-15T16:23:43.137082+00:00",
+  "operation": "add_turkey_backend_and_three_client_peers",
+  "new_backend": "38.17.65.56",
+  "binary_sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+  "runtime_source": "1ec253e6f6bad13a513ff533634afa8dc8ae48a6",
+  "version": "enterprise-2026.11.02-isolation.1",
+  "complete": true,
+  "new_host_identity": [
+    {
+      "view": "local",
+      "key_type": "ssh-ed25519",
+      "fingerprint": "SHA256:mXc4F5p8/AyKflCtyD/98VrVMOCfLQu1kTk1c4R8GIk"
+    },
+    {
+      "view": "94.139.180.147",
+      "key_type": "ssh-ed25519",
+      "fingerprint": "SHA256:mXc4F5p8/AyKflCtyD/98VrVMOCfLQu1kTk1c4R8GIk"
+    }
+  ],
+  "stage": "/root/super-paqet/turkey-20261115T161916Z",
+  "production_changes": [
+    {
+      "host": "38.17.65.56",
+      "change": "new backend binary/config/systemd service"
+    },
+    {
+      "host": "94.139.180.147",
+      "change": "live add turkey peer, 8004 and 9004 forwards",
+      "utc": "2026-11-15T16:20:36.020026+00:00"
+    },
+    {
+      "host": "94.139.180.109",
+      "change": "live add turkey peer, 8004 and 9004 forwards",
+      "utc": "2026-11-15T16:21:21.443114+00:00"
+    },
+    {
+      "host": "94.139.180.142",
+      "change": "live add turkey peer, 8004 and 9004 forwards",
+      "utc": "2026-11-15T16:22:07.923464+00:00"
+    }
+  ],
+  "existing_backends_modified": false,
+  "rollback_timers": {
+    "38.17.65.56": {
+      "unit": "spq-turkey-rollback-20261115t161916z-backend",
+      "disarmed": true
+    },
+    "94.139.180.147": {
+      "unit": "spq-turkey-rollback-20261115t161916z-94-139-180-147",
+      "disarmed": true
+    },
+    "94.139.180.109": {
+      "unit": "spq-turkey-rollback-20261115t161916z-94-139-180-109",
+      "disarmed": true
+    },
+    "94.139.180.142": {
+      "unit": "spq-turkey-rollback-20261115t161916z-94-139-180-142",
+      "disarmed": true
+    }
+  },
+  "application_checks": [
+    {
+      "client": "38.17.65.56",
+      "country": "turkey",
+      "protocol": "shadowsocks",
+      "phase": "backend-loopback-before",
+      "result": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.086866",
+            "0.139098"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "client": "38.17.65.56",
+      "country": "turkey",
+      "protocol": "vless",
+      "phase": "backend-loopback-before",
+      "result": [
+        {
+          "exit_code": 0,
+          "status": "200",
+          "bytes": "1048576",
+          "timing": [
+            "0.478647",
+            "0.530617"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "turkey",
+      "protocol": "shadowsocks",
+      "phase": "after-add",
+      "utc": "2026-11-15T16:21:09.324678+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.673704",
+          "1.650616"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "turkey",
+      "protocol": "vless",
+      "phase": "after-add",
+      "utc": "2026-11-15T16:21:11.234509+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.824924",
+          "1.932781"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "turkey",
+      "protocol": "shadowsocks",
+      "phase": "after-add",
+      "utc": "2026-11-15T16:21:54.483559+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.026303",
+          "2.295742"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "turkey",
+      "protocol": "vless",
+      "phase": "after-add",
+      "utc": "2026-11-15T16:21:57.004513+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.756606",
+          "1.840858"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "turkey",
+      "protocol": "shadowsocks",
+      "phase": "after-add",
+      "utc": "2026-11-15T16:22:40.983734+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.474959",
+          "1.534884"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "turkey",
+      "protocol": "vless",
+      "phase": "after-add",
+      "utc": "2026-11-15T16:22:42.704592+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.957233",
+          "2.097137"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "turkey",
+      "protocol": "shadowsocks",
+      "phase": "final",
+      "utc": "2026-11-15T16:22:46.100836+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "1.181846",
+          "2.170666"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.147",
+      "country": "turkey",
+      "protocol": "vless",
+      "phase": "final",
+      "utc": "2026-11-15T16:22:48.414912+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.739664",
+          "1.734090"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "turkey",
+      "protocol": "shadowsocks",
+      "phase": "final",
+      "utc": "2026-11-15T16:22:50.959621+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.765718",
+          "1.857401"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "country": "turkey",
+      "protocol": "vless",
+      "phase": "final",
+      "utc": "2026-11-15T16:22:53.072884+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.909676",
+          "1.871043"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "turkey",
+      "protocol": "shadowsocks",
+      "phase": "final",
+      "utc": "2026-11-15T16:22:55.988100+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.901429",
+          "1.757410"
+        ],
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "country": "turkey",
+      "protocol": "vless",
+      "phase": "final",
+      "utc": "2026-11-15T16:22:57.905265+00:00",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "1048576",
+        "timing": [
+          "0.987800",
+          "2.035719"
+        ],
+        "passed": true
+      }
+    }
+  ],
+  "continuity": [
+    {
+      "client": "94.139.180.147",
+      "existing_peer": "france",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "2097152",
+        "seconds": [
+          "32.748351"
+        ],
+        "bytes_before_reload": 32768,
+        "reload_utc": "2026-11-15T16:20:35.711196+00:00",
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.109",
+      "existing_peer": "france",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "2097152",
+        "seconds": [
+          "32.647814"
+        ],
+        "bytes_before_reload": 65536,
+        "reload_utc": "2026-11-15T16:21:20.826944+00:00",
+        "passed": true
+      }
+    },
+    {
+      "client": "94.139.180.142",
+      "existing_peer": "france",
+      "result": {
+        "exit_code": 0,
+        "status": "200",
+        "bytes": "2097152",
+        "seconds": [
+          "32.750227"
+        ],
+        "bytes_before_reload": 65536,
+        "reload_utc": "2026-11-15T16:22:07.376702+00:00",
+        "passed": true
+      }
+    }
+  ],
+  "hosts": {
+    "94.139.180.147": {
+      "final_pid": "982403",
+      "unit": {
+        "MainPID": "982403",
+        "NRestarts": "0",
+        "ExecMainStatus": "0",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled"
+      },
+      "health": "ok",
+      "running_sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+      "config_sha256": "15082042411b9931b27746a9c61e44fcfbf79a664887f835dbb2d28aed1b49b3",
+      "application_processes_unchanged": true,
+      "metrics": {
+        "super_paqet_log_dropped_total": 0.0,
+        "super_paqet_active_connections": 0.0,
+        "super_paqet_errors_total": 15.0,
+        "super_paqet_config_revision": 2.0,
+        "super_paqet_config_reload_applied_total": 1.0,
+        "super_paqet_config_reload_rejected_total": 0.0,
+        "super_paqet_config_degraded": 0.0,
+        "super_paqet_peer_pending_openings{peer=\"turkey\"}": 0.0,
+        "super_paqet_peer_pending_opening_limit{peer=\"turkey\"}": 4096.0,
+        "super_paqet_peer_opening_rejected_total{peer=\"turkey\"}": 0.0,
+        "super_paqet_peer_carrier_suspect{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_carrier_recovery_pending{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_carrier_transport_failures_total{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_carrier_opening_blocked{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"turkey\",session=\"0\"}": 1.0,
+        "super_paqet_peer_migration_negotiating{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_declined{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_failed_batches{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_retry_after_seconds{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_conversation_id{peer=\"turkey\",session=\"0\"}": 1433967334.0,
+        "super_paqet_peer_source_port{peer=\"turkey\",session=\"0\"}": 48193.0,
+        "super_paqet_peer_rto_ms{peer=\"turkey\",session=\"0\"}": 182.0,
+        "super_paqet_peer_send_window{peer=\"turkey\",session=\"0\"}": 6.0,
+        "super_paqet_peer_pending{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_tx_queue_retries_total{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_tx_queue_drops{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_capture_packets{peer=\"turkey\",session=\"0\"}": 933.0,
+        "super_paqet_peer_capture_drops{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_streams{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_rtt_ms{peer=\"turkey\",session=\"0\"}": 57.0,
+        "super_paqet_peer_carrier_suspect{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_carrier_recovery_pending{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_carrier_transport_failures_total{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_carrier_opening_blocked{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"turkey\",session=\"1\"}": 1.0,
+        "super_paqet_peer_migration_negotiating{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_declined{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_failed_batches{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_retry_after_seconds{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_conversation_id{peer=\"turkey\",session=\"1\"}": 3323053132.0,
+        "super_paqet_peer_source_port{peer=\"turkey\",session=\"1\"}": 41632.0,
+        "super_paqet_peer_rto_ms{peer=\"turkey\",session=\"1\"}": 166.0,
+        "super_paqet_peer_send_window{peer=\"turkey\",session=\"1\"}": 6.0,
+        "super_paqet_peer_pending{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_tx_queue_retries_total{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_tx_queue_drops{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_capture_packets{peer=\"turkey\",session=\"1\"}": 972.0,
+        "super_paqet_peer_capture_drops{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_streams{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_rtt_ms{peer=\"turkey\",session=\"1\"}": 60.0,
+        "super_paqet_peer_carrier_suspect{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_carrier_recovery_pending{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_carrier_transport_failures_total{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_carrier_opening_blocked{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"turkey\",session=\"2\"}": 1.0,
+        "super_paqet_peer_migration_negotiating{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_declined{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_failed_batches{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_retry_after_seconds{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_conversation_id{peer=\"turkey\",session=\"2\"}": 3793727190.0,
+        "super_paqet_peer_source_port{peer=\"turkey\",session=\"2\"}": 45287.0,
+        "super_paqet_peer_rto_ms{peer=\"turkey\",session=\"2\"}": 154.0,
+        "super_paqet_peer_send_window{peer=\"turkey\",session=\"2\"}": 5.0,
+        "super_paqet_peer_pending{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_tx_queue_retries_total{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_tx_queue_drops{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_capture_packets{peer=\"turkey\",session=\"2\"}": 833.0,
+        "super_paqet_peer_capture_drops{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_streams{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_rtt_ms{peer=\"turkey\",session=\"2\"}": 47.0,
+        "super_paqet_peer_carrier_suspect{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_carrier_recovery_pending{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_carrier_transport_failures_total{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_carrier_opening_blocked{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"turkey\",session=\"3\"}": 1.0,
+        "super_paqet_peer_migration_negotiating{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_migration_declined{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_migration_failed_batches{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_migration_retry_after_seconds{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_conversation_id{peer=\"turkey\",session=\"3\"}": 4138134851.0,
+        "super_paqet_peer_source_port{peer=\"turkey\",session=\"3\"}": 57490.0,
+        "super_paqet_peer_rto_ms{peer=\"turkey\",session=\"3\"}": 150.0,
+        "super_paqet_peer_send_window{peer=\"turkey\",session=\"3\"}": 6.0,
+        "super_paqet_peer_pending{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_tx_queue_retries_total{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_tx_queue_drops{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_capture_packets{peer=\"turkey\",session=\"3\"}": 882.0,
+        "super_paqet_peer_capture_drops{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_streams{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_rtt_ms{peer=\"turkey\",session=\"3\"}": 49.0
+      },
+      "original_pid": "982403",
+      "pid_unchanged": true,
+      "old_carriers_preserved_at_reload": true,
+      "original_carriers": {
+        "super_paqet_peer_conversation_id{peer=\"germany\",session=\"0\"}": 3373848621.0,
+        "super_paqet_peer_source_port{peer=\"germany\",session=\"0\"}": 46752.0,
+        "super_paqet_peer_conversation_id{peer=\"germany\",session=\"1\"}": 43957176.0,
+        "super_paqet_peer_source_port{peer=\"germany\",session=\"1\"}": 46252.0,
+        "super_paqet_peer_conversation_id{peer=\"germany\",session=\"2\"}": 2165567298.0,
+        "super_paqet_peer_source_port{peer=\"germany\",session=\"2\"}": 48148.0,
+        "super_paqet_peer_conversation_id{peer=\"germany\",session=\"3\"}": 3941135767.0,
+        "super_paqet_peer_source_port{peer=\"germany\",session=\"3\"}": 59183.0,
+        "super_paqet_peer_conversation_id{peer=\"finland\",session=\"0\"}": 1328385637.0,
+        "super_paqet_peer_source_port{peer=\"finland\",session=\"0\"}": 46384.0,
+        "super_paqet_peer_conversation_id{peer=\"finland\",session=\"1\"}": 3034690055.0,
+        "super_paqet_peer_source_port{peer=\"finland\",session=\"1\"}": 35009.0,
+        "super_paqet_peer_conversation_id{peer=\"finland\",session=\"2\"}": 1865098303.0,
+        "super_paqet_peer_source_port{peer=\"finland\",session=\"2\"}": 64198.0,
+        "super_paqet_peer_conversation_id{peer=\"finland\",session=\"3\"}": 4073276092.0,
+        "super_paqet_peer_source_port{peer=\"finland\",session=\"3\"}": 59088.0,
+        "super_paqet_peer_conversation_id{peer=\"france\",session=\"0\"}": 2849196474.0,
+        "super_paqet_peer_source_port{peer=\"france\",session=\"0\"}": 44218.0,
+        "super_paqet_peer_conversation_id{peer=\"france\",session=\"1\"}": 922830857.0,
+        "super_paqet_peer_source_port{peer=\"france\",session=\"1\"}": 60765.0,
+        "super_paqet_peer_conversation_id{peer=\"france\",session=\"2\"}": 2772459171.0,
+        "super_paqet_peer_source_port{peer=\"france\",session=\"2\"}": 64596.0,
+        "super_paqet_peer_conversation_id{peer=\"france\",session=\"3\"}": 2222543971.0,
+        "super_paqet_peer_source_port{peer=\"france\",session=\"3\"}": 44716.0
+      },
+      "validation": {
+        "forwards": 8,
+        "listeners": 0,
+        "path": "/root/super-paqet/turkey-20261115T161916Z/candidate.yaml",
+        "peers": 4,
+        "valid": true
+      },
+      "ping": {
+        "exit_code": 0,
+        "out": "pong 228.764507ms\n",
+        "err": ""
+      }
+    },
+    "94.139.180.109": {
+      "final_pid": "1372976",
+      "unit": {
+        "MainPID": "1372976",
+        "NRestarts": "0",
+        "ExecMainStatus": "0",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled"
+      },
+      "health": "ok",
+      "running_sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+      "config_sha256": "939d4776c61fb23064dc3bf0e3848ea3826b84e1f52e966e58499608576400d6",
+      "application_processes_unchanged": true,
+      "metrics": {
+        "super_paqet_log_dropped_total": 0.0,
+        "super_paqet_active_connections": 2113.0,
+        "super_paqet_errors_total": 29307.0,
+        "super_paqet_config_revision": 2.0,
+        "super_paqet_config_reload_applied_total": 1.0,
+        "super_paqet_config_reload_rejected_total": 0.0,
+        "super_paqet_config_degraded": 0.0,
+        "super_paqet_peer_pending_openings{peer=\"turkey\"}": 0.0,
+        "super_paqet_peer_pending_opening_limit{peer=\"turkey\"}": 4096.0,
+        "super_paqet_peer_opening_rejected_total{peer=\"turkey\"}": 0.0,
+        "super_paqet_peer_carrier_suspect{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_carrier_recovery_pending{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_carrier_transport_failures_total{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_carrier_opening_blocked{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"turkey\",session=\"0\"}": 1.0,
+        "super_paqet_peer_migration_negotiating{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_declined{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_failed_batches{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_retry_after_seconds{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_conversation_id{peer=\"turkey\",session=\"0\"}": 238836889.0,
+        "super_paqet_peer_source_port{peer=\"turkey\",session=\"0\"}": 55851.0,
+        "super_paqet_peer_rto_ms{peer=\"turkey\",session=\"0\"}": 152.0,
+        "super_paqet_peer_send_window{peer=\"turkey\",session=\"0\"}": 6.0,
+        "super_paqet_peer_pending{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_tx_queue_retries_total{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_tx_queue_drops{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_capture_packets{peer=\"turkey\",session=\"0\"}": 902.0,
+        "super_paqet_peer_capture_drops{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_streams{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_rtt_ms{peer=\"turkey\",session=\"0\"}": 55.0,
+        "super_paqet_peer_carrier_suspect{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_carrier_recovery_pending{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_carrier_transport_failures_total{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_carrier_opening_blocked{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"turkey\",session=\"1\"}": 1.0,
+        "super_paqet_peer_migration_negotiating{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_declined{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_failed_batches{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_retry_after_seconds{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_conversation_id{peer=\"turkey\",session=\"1\"}": 3448701221.0,
+        "super_paqet_peer_source_port{peer=\"turkey\",session=\"1\"}": 64049.0,
+        "super_paqet_peer_rto_ms{peer=\"turkey\",session=\"1\"}": 148.0,
+        "super_paqet_peer_send_window{peer=\"turkey\",session=\"1\"}": 6.0,
+        "super_paqet_peer_pending{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_tx_queue_retries_total{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_tx_queue_drops{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_capture_packets{peer=\"turkey\",session=\"1\"}": 897.0,
+        "super_paqet_peer_capture_drops{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_streams{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_rtt_ms{peer=\"turkey\",session=\"1\"}": 58.0,
+        "super_paqet_peer_carrier_suspect{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_carrier_recovery_pending{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_carrier_transport_failures_total{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_carrier_opening_blocked{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"turkey\",session=\"2\"}": 1.0,
+        "super_paqet_peer_migration_negotiating{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_declined{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_failed_batches{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_retry_after_seconds{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_conversation_id{peer=\"turkey\",session=\"2\"}": 2760152990.0,
+        "super_paqet_peer_source_port{peer=\"turkey\",session=\"2\"}": 40828.0,
+        "super_paqet_peer_rto_ms{peer=\"turkey\",session=\"2\"}": 130.0,
+        "super_paqet_peer_send_window{peer=\"turkey\",session=\"2\"}": 6.0,
+        "super_paqet_peer_pending{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_tx_queue_retries_total{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_tx_queue_drops{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_capture_packets{peer=\"turkey\",session=\"2\"}": 838.0,
+        "super_paqet_peer_capture_drops{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_streams{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_rtt_ms{peer=\"turkey\",session=\"2\"}": 45.0,
+        "super_paqet_peer_carrier_suspect{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_carrier_recovery_pending{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_carrier_transport_failures_total{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_carrier_opening_blocked{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"turkey\",session=\"3\"}": 1.0,
+        "super_paqet_peer_migration_negotiating{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_migration_declined{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_migration_failed_batches{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_migration_retry_after_seconds{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_conversation_id{peer=\"turkey\",session=\"3\"}": 1638669749.0,
+        "super_paqet_peer_source_port{peer=\"turkey\",session=\"3\"}": 50114.0,
+        "super_paqet_peer_rto_ms{peer=\"turkey\",session=\"3\"}": 126.0,
+        "super_paqet_peer_send_window{peer=\"turkey\",session=\"3\"}": 6.0,
+        "super_paqet_peer_pending{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_tx_queue_retries_total{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_tx_queue_drops{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_capture_packets{peer=\"turkey\",session=\"3\"}": 881.0,
+        "super_paqet_peer_capture_drops{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_streams{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_rtt_ms{peer=\"turkey\",session=\"3\"}": 47.0
+      },
+      "original_pid": "1372976",
+      "pid_unchanged": true,
+      "old_carriers_preserved_at_reload": true,
+      "original_carriers": {
+        "super_paqet_peer_conversation_id{peer=\"finland\",session=\"0\"}": 1874842121.0,
+        "super_paqet_peer_source_port{peer=\"finland\",session=\"0\"}": 60550.0,
+        "super_paqet_peer_conversation_id{peer=\"finland\",session=\"1\"}": 22237235.0,
+        "super_paqet_peer_source_port{peer=\"finland\",session=\"1\"}": 40582.0,
+        "super_paqet_peer_conversation_id{peer=\"finland\",session=\"2\"}": 1842289257.0,
+        "super_paqet_peer_source_port{peer=\"finland\",session=\"2\"}": 40926.0,
+        "super_paqet_peer_conversation_id{peer=\"finland\",session=\"3\"}": 2923003615.0,
+        "super_paqet_peer_source_port{peer=\"finland\",session=\"3\"}": 35378.0,
+        "super_paqet_peer_conversation_id{peer=\"france\",session=\"0\"}": 3725157049.0,
+        "super_paqet_peer_source_port{peer=\"france\",session=\"0\"}": 62497.0,
+        "super_paqet_peer_conversation_id{peer=\"france\",session=\"1\"}": 1531977316.0,
+        "super_paqet_peer_source_port{peer=\"france\",session=\"1\"}": 62854.0,
+        "super_paqet_peer_conversation_id{peer=\"france\",session=\"2\"}": 2827993585.0,
+        "super_paqet_peer_source_port{peer=\"france\",session=\"2\"}": 34817.0,
+        "super_paqet_peer_conversation_id{peer=\"france\",session=\"3\"}": 501581233.0,
+        "super_paqet_peer_source_port{peer=\"france\",session=\"3\"}": 55874.0,
+        "super_paqet_peer_conversation_id{peer=\"germany\",session=\"0\"}": 2105800832.0,
+        "super_paqet_peer_source_port{peer=\"germany\",session=\"0\"}": 44141.0,
+        "super_paqet_peer_conversation_id{peer=\"germany\",session=\"1\"}": 3047059831.0,
+        "super_paqet_peer_source_port{peer=\"germany\",session=\"1\"}": 50770.0,
+        "super_paqet_peer_conversation_id{peer=\"germany\",session=\"2\"}": 2133147735.0,
+        "super_paqet_peer_source_port{peer=\"germany\",session=\"2\"}": 54371.0,
+        "super_paqet_peer_conversation_id{peer=\"germany\",session=\"3\"}": 1655579007.0,
+        "super_paqet_peer_source_port{peer=\"germany\",session=\"3\"}": 37668.0
+      },
+      "validation": {
+        "forwards": 8,
+        "listeners": 0,
+        "path": "/root/super-paqet/turkey-20261115T161916Z/candidate.yaml",
+        "peers": 4,
+        "valid": true
+      },
+      "ping": {
+        "exit_code": 0,
+        "out": "pong 270.961149ms\n",
+        "err": ""
+      }
+    },
+    "94.139.180.142": {
+      "final_pid": "1244416",
+      "unit": {
+        "MainPID": "1244416",
+        "NRestarts": "0",
+        "ExecMainStatus": "0",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled"
+      },
+      "health": "ok",
+      "running_sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+      "config_sha256": "6eb7f1af60849cc63fcb19452cc20a717536f284b55fc17631e191da368901e4",
+      "application_processes_unchanged": true,
+      "metrics": {
+        "super_paqet_log_dropped_total": 0.0,
+        "super_paqet_active_connections": 2219.0,
+        "super_paqet_errors_total": 25427.0,
+        "super_paqet_config_revision": 2.0,
+        "super_paqet_config_reload_applied_total": 1.0,
+        "super_paqet_config_reload_rejected_total": 0.0,
+        "super_paqet_config_degraded": 0.0,
+        "super_paqet_peer_pending_openings{peer=\"turkey\"}": 0.0,
+        "super_paqet_peer_pending_opening_limit{peer=\"turkey\"}": 4096.0,
+        "super_paqet_peer_opening_rejected_total{peer=\"turkey\"}": 0.0,
+        "super_paqet_peer_carrier_suspect{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_carrier_recovery_pending{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_carrier_transport_failures_total{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_carrier_opening_blocked{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"turkey\",session=\"0\"}": 1.0,
+        "super_paqet_peer_migration_negotiating{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_declined{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_failed_batches{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_migration_retry_after_seconds{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_conversation_id{peer=\"turkey\",session=\"0\"}": 4202532785.0,
+        "super_paqet_peer_source_port{peer=\"turkey\",session=\"0\"}": 56397.0,
+        "super_paqet_peer_rto_ms{peer=\"turkey\",session=\"0\"}": 158.0,
+        "super_paqet_peer_send_window{peer=\"turkey\",session=\"0\"}": 6.0,
+        "super_paqet_peer_pending{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_tx_queue_retries_total{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_tx_queue_drops{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_capture_packets{peer=\"turkey\",session=\"0\"}": 866.0,
+        "super_paqet_peer_capture_drops{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_streams{peer=\"turkey\",session=\"0\"}": 0.0,
+        "super_paqet_peer_rtt_ms{peer=\"turkey\",session=\"0\"}": 54.0,
+        "super_paqet_peer_carrier_suspect{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_carrier_recovery_pending{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_carrier_transport_failures_total{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_carrier_opening_blocked{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"turkey\",session=\"1\"}": 1.0,
+        "super_paqet_peer_migration_negotiating{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_declined{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_failed_batches{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_migration_retry_after_seconds{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_conversation_id{peer=\"turkey\",session=\"1\"}": 1119780169.0,
+        "super_paqet_peer_source_port{peer=\"turkey\",session=\"1\"}": 64029.0,
+        "super_paqet_peer_rto_ms{peer=\"turkey\",session=\"1\"}": 162.0,
+        "super_paqet_peer_send_window{peer=\"turkey\",session=\"1\"}": 5.0,
+        "super_paqet_peer_pending{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_tx_queue_retries_total{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_tx_queue_drops{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_capture_packets{peer=\"turkey\",session=\"1\"}": 894.0,
+        "super_paqet_peer_capture_drops{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_streams{peer=\"turkey\",session=\"1\"}": 0.0,
+        "super_paqet_peer_rtt_ms{peer=\"turkey\",session=\"1\"}": 51.0,
+        "super_paqet_peer_carrier_suspect{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_carrier_recovery_pending{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_carrier_transport_failures_total{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_carrier_opening_blocked{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"turkey\",session=\"2\"}": 1.0,
+        "super_paqet_peer_migration_negotiating{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_declined{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_failed_batches{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_migration_retry_after_seconds{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_conversation_id{peer=\"turkey\",session=\"2\"}": 256646350.0,
+        "super_paqet_peer_source_port{peer=\"turkey\",session=\"2\"}": 34900.0,
+        "super_paqet_peer_rto_ms{peer=\"turkey\",session=\"2\"}": 162.0,
+        "super_paqet_peer_send_window{peer=\"turkey\",session=\"2\"}": 7.0,
+        "super_paqet_peer_pending{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_tx_queue_retries_total{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_tx_queue_drops{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_capture_packets{peer=\"turkey\",session=\"2\"}": 837.0,
+        "super_paqet_peer_capture_drops{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_streams{peer=\"turkey\",session=\"2\"}": 0.0,
+        "super_paqet_peer_rtt_ms{peer=\"turkey\",session=\"2\"}": 53.0,
+        "super_paqet_peer_carrier_suspect{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_carrier_recovery_pending{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_carrier_transport_failures_total{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_carrier_opening_blocked{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_migration_ready{peer=\"turkey\",session=\"3\"}": 1.0,
+        "super_paqet_peer_migration_negotiating{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_migration_declined{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_migration_failed_batches{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_migration_retry_after_seconds{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_conversation_id{peer=\"turkey\",session=\"3\"}": 4152866825.0,
+        "super_paqet_peer_source_port{peer=\"turkey\",session=\"3\"}": 64814.0,
+        "super_paqet_peer_rto_ms{peer=\"turkey\",session=\"3\"}": 172.0,
+        "super_paqet_peer_send_window{peer=\"turkey\",session=\"3\"}": 5.0,
+        "super_paqet_peer_pending{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_tx_queue_retries_total{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_tx_queue_drops{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_capture_packets{peer=\"turkey\",session=\"3\"}": 900.0,
+        "super_paqet_peer_capture_drops{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_streams{peer=\"turkey\",session=\"3\"}": 0.0,
+        "super_paqet_peer_rtt_ms{peer=\"turkey\",session=\"3\"}": 54.0
+      },
+      "original_pid": "1244416",
+      "pid_unchanged": true,
+      "old_carriers_preserved_at_reload": true,
+      "original_carriers": {
+        "super_paqet_peer_conversation_id{peer=\"germany\",session=\"0\"}": 3056769311.0,
+        "super_paqet_peer_source_port{peer=\"germany\",session=\"0\"}": 55635.0,
+        "super_paqet_peer_conversation_id{peer=\"germany\",session=\"1\"}": 2181570296.0,
+        "super_paqet_peer_source_port{peer=\"germany\",session=\"1\"}": 47550.0,
+        "super_paqet_peer_conversation_id{peer=\"germany\",session=\"2\"}": 1190353539.0,
+        "super_paqet_peer_source_port{peer=\"germany\",session=\"2\"}": 57169.0,
+        "super_paqet_peer_conversation_id{peer=\"germany\",session=\"3\"}": 4272596738.0,
+        "super_paqet_peer_source_port{peer=\"germany\",session=\"3\"}": 38269.0,
+        "super_paqet_peer_conversation_id{peer=\"finland\",session=\"0\"}": 2428837842.0,
+        "super_paqet_peer_source_port{peer=\"finland\",session=\"0\"}": 34973.0,
+        "super_paqet_peer_conversation_id{peer=\"finland\",session=\"1\"}": 1506270581.0,
+        "super_paqet_peer_source_port{peer=\"finland\",session=\"1\"}": 45790.0,
+        "super_paqet_peer_conversation_id{peer=\"finland\",session=\"2\"}": 481402580.0,
+        "super_paqet_peer_source_port{peer=\"finland\",session=\"2\"}": 59199.0,
+        "super_paqet_peer_conversation_id{peer=\"finland\",session=\"3\"}": 1288154515.0,
+        "super_paqet_peer_source_port{peer=\"finland\",session=\"3\"}": 39037.0,
+        "super_paqet_peer_conversation_id{peer=\"france\",session=\"0\"}": 639409176.0,
+        "super_paqet_peer_source_port{peer=\"france\",session=\"0\"}": 58147.0,
+        "super_paqet_peer_conversation_id{peer=\"france\",session=\"1\"}": 967462818.0,
+        "super_paqet_peer_source_port{peer=\"france\",session=\"1\"}": 61033.0,
+        "super_paqet_peer_conversation_id{peer=\"france\",session=\"2\"}": 3811471165.0,
+        "super_paqet_peer_source_port{peer=\"france\",session=\"2\"}": 56132.0,
+        "super_paqet_peer_conversation_id{peer=\"france\",session=\"3\"}": 4143462977.0,
+        "super_paqet_peer_source_port{peer=\"france\",session=\"3\"}": 39107.0
+      },
+      "validation": {
+        "forwards": 8,
+        "listeners": 0,
+        "path": "/root/super-paqet/turkey-20261115T161916Z/candidate.yaml",
+        "peers": 4,
+        "valid": true
+      },
+      "ping": {
+        "exit_code": 0,
+        "out": "pong 219.295005ms\n",
+        "err": ""
+      }
+    },
+    "38.17.65.56": {
+      "final_pid": "10306",
+      "unit": {
+        "MainPID": "10306",
+        "NRestarts": "0",
+        "ExecMainStatus": "0",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled"
+      },
+      "health": "ok",
+      "running_sha256": "f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf",
+      "config_sha256": "aac7fc8478f943c398156407bba950c6096cb407a2ea8a13ba43e1d30f2536ee",
+      "application_processes_unchanged": true,
+      "metrics": {
+        "super_paqet_log_dropped_total": 0.0,
+        "super_paqet_active_connections": 0.0,
+        "super_paqet_errors_total": 0.0,
+        "super_paqet_config_revision": 1.0,
+        "super_paqet_config_reload_applied_total": 0.0,
+        "super_paqet_config_reload_rejected_total": 0.0,
+        "super_paqet_config_degraded": 0.0
+      },
+      "validation": "{\"version\": \"Version:    enterprise-2026.11.02-isolation.1\\nGit Tag:    production-isolation.1\\nGit Commit: 1ec253e6f6bad13a513ff533634afa8dc8ae48a6\\nBuild Time: 2026-11-01T21:41:44Z\\nGo Version: go1.27.0-X:nodwarf5\\nPlatform:   linux/amd64\\n\", \"config\": \"{\\\"forwards\\\":0,\\\"listeners\\\":1,\\\"path\\\":\\\"/root/super-paqet/conf.yaml\\\",\\\"peers\\\":0,\\\"valid\\\":true}\\n\"}\n"
+    }
+  },
+  "configuration_changes": "add turkey peer and TCP forwards 8004/9004 only on three clients; install new Turkey backend",
+  "limits": "Finite functional acceptance; no new target-hardware bulk-throughput or large-customer load qualification. Existing observers expired 6 November; warning journals and loopback metrics continue.",
+  "artifact_hashes": {
+    "build/rollouts/turkey-20261115T1614Z/auth-20261115T161916Z/receipt.json": "7c7cdecfad5ddd1f4f0a9d744b749cfc5c2678c44341b3e0fb24f3c03110dde1",
+    "build/rollouts/turkey-20261115T1614Z/deploy.py": "274738173d129fad16f97295218312f48e196d2ec2d82ff62be899f39c0e910f",
+    "build/rollouts/turkey-20261115T1614Z/preflight.py": "537c8b2ba4bef9df149d5d5d132325dcfc4911cf450ed3b138936881f64f9049",
+    "build/rollouts/turkey-20261115T1614Z/turkey-known-hosts": "80e2f04b83c263a8dd1fbbb333a671ba2e09d7d4b7c174d8a49ea46bc6a650b1"
+  }
+}

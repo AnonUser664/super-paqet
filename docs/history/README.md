@@ -9,6 +9,8 @@ results remain historical. Original raw build paths can be looked up using the
 
 ## Investigations and decisions
 
+- [Turkey backend and three-client live addition — 15 November](TURKEY-DEPLOYMENT-2026-11-15.md).
+
 - [Six-host isolation.1 rollout and finite acceptance — 2 November](FLEET-ISOLATION1-2026-11-02.md).
 
 - [France WARP OOM, recovered application controls and local admission-isolation guard — 2 November](FRANCE-INCIDENT-2026-11-02.md).
