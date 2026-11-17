@@ -5,7 +5,6 @@
 package engine
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"fmt"
@@ -67,12 +66,21 @@ func readConfigBytes(path string) ([]byte, error) {
 	if !stat.Mode().IsRegular() {
 		return nil, fmt.Errorf("configuration must be a regular file")
 	}
-	b, err := io.ReadAll(io.LimitReader(f, maxConfigBytes+1))
-	if err != nil {
+	// Regular files report their size. Reject oversized files before allocating
+	// and read directly into a single snapshot, including for large route tables.
+	size := stat.Size()
+	if size < 0 || size > maxConfigBytes {
+		return nil, fmt.Errorf("configuration exceeds 16 MiB")
+	}
+	b := make([]byte, int(size))
+	if _, err := io.ReadFull(f, b); err != nil {
 		return nil, err
 	}
-	if len(b) > maxConfigBytes {
-		return nil, fmt.Errorf("configuration exceeds 16 MiB")
+	var extra [1]byte
+	if n, err := f.Read(extra[:]); n != 0 || err == nil {
+		return nil, fmt.Errorf("configuration changed while reading; retrying")
+	} else if err != io.EOF {
+		return nil, err
 	}
 	after, err := f.Stat()
 	if err != nil {
@@ -110,7 +118,7 @@ func (e *Engine) watchConfig(path string, initial []byte, hup <-chan os.Signal) 
 	ticker := time.NewTicker(e.current().Reload.interval)
 	defer ticker.Stop()
 	applied := sha256.Sum256(initial)
-	var pending []byte
+	var pending [sha256.Size]byte
 	var changed time.Time
 	var attempted [32]byte
 	var attemptedSet bool
@@ -136,20 +144,19 @@ func (e *Engine) watchConfig(path string, initial []byte, hup <-chan os.Signal) 
 				e.reloadRejected.Add(1)
 				e.log().Warn("config.read_failed", "path", path, "error", err, "revision", e.revision.Load())
 			}
-			pending = nil
 			changed = time.Time{}
 			continue
 		}
 		readError = ""
 		hash := sha256.Sum256(b)
 		if hash == applied && !force {
-			pending = nil
+			changed = time.Time{}
 			attemptedSet = false
 			continue
 		}
 		now := time.Now()
-		if !bytes.Equal(pending, b) {
-			pending = append(pending[:0], b...)
+		if changed.IsZero() || pending != hash {
+			pending = hash
 			changed = now
 			attemptedSet = false
 			retryAt = time.Time{}
@@ -178,7 +185,7 @@ func (e *Engine) watchConfig(path string, initial []byte, hup <-chan os.Signal) 
 			continue
 		}
 		applied = hash
-		pending = nil
+		changed = time.Time{}
 		attemptedSet = false
 		retryAt = time.Time{}
 	}

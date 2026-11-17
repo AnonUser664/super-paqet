@@ -71,3 +71,34 @@ func TestMetricsAcceptedCarrierDelivery(t *testing.T) {
 		}
 	}
 }
+
+// peerLockWriter checks lock availability at the point where a real monitoring
+// client could stop reading. There are no other readers in this fixture.
+type peerLockWriter struct {
+	*httptest.ResponseRecorder
+	peer            *peer
+	checked, locked bool
+}
+
+func (w *peerLockWriter) Write(data []byte) (int, error) {
+	if bytes.Contains(data, []byte("super_paqet_peer_carrier_suspect{")) {
+		w.checked = true
+		if w.peer.mu.TryLock() {
+			w.peer.mu.Unlock()
+		} else {
+			w.locked = true
+		}
+	}
+	return w.ResponseRecorder.Write(data)
+}
+
+func TestMetricsWritesOutsidePeerLock(t *testing.T) {
+	e := reloadFixture(t)
+	p := &peer{slots: []*slot{{}}}
+	e.view.Store(&runtimeView{cfg: e.cfg, peers: map[string]*peer{"local": p}})
+	w := &peerLockWriter{ResponseRecorder: httptest.NewRecorder(), peer: p}
+	e.metrics(w, httptest.NewRequest("GET", "/metrics", nil))
+	if !w.checked || w.locked {
+		t.Fatalf("peer metrics written=%t, peer locked during write=%t", w.checked, w.locked)
+	}
+}

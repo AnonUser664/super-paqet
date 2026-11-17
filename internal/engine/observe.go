@@ -83,6 +83,13 @@ func (e *Engine) observe() {
 			e.log().Info("engine.stopping", "active", e.stats.Active.Load(), "errors", e.stats.Errors.Load(), "aborted", e.stats.Aborted.Load(), "log_dropped", e.diagnostics.dropped.Load())
 			return
 		case <-e.observeChanged:
+			// The maps own references to sampled sessions and sockets. A live
+			// switch out of debug mode stops the normal stale-entry sweep.
+			if !e.log().Enabled(e.ctx, slog.LevelDebug) {
+				clear(previous)
+				clear(previousDrops)
+				clear(previousRetries)
+			}
 			ticker.Reset(e.current().Log.duration)
 		case now := <-ticker.C:
 			if burst, ok := retryWarnings.sample(now, &e.stats); ok {
@@ -94,7 +101,9 @@ func (e *Engine) observe() {
 					"syn_timeouts", burst.syn, "receipt_timeouts", burst.receipt,
 					"result_timeouts", burst.result, "closed_attempts", burst.closed)
 			}
-			e.log().Info("engine.summary", "active", e.stats.Active.Load(), "accepted", e.stats.Accepted.Load(), "rejected", e.stats.Rejected.Load(), "errors", e.stats.Errors.Load(), "aborted", e.stats.Aborted.Load(), "sent_bytes", e.stats.Sent.Load(), "received_bytes", e.stats.Received.Load(), "goroutines", runtime.NumGoroutine(), "log_dropped", e.diagnostics.dropped.Load())
+			if logger := e.log(); logger.Enabled(e.ctx, slog.LevelInfo) {
+				logger.Info("engine.summary", "active", e.stats.Active.Load(), "accepted", e.stats.Accepted.Load(), "rejected", e.stats.Rejected.Load(), "errors", e.stats.Errors.Load(), "aborted", e.stats.Aborted.Load(), "sent_bytes", e.stats.Sent.Load(), "received_bytes", e.stats.Received.Load(), "goroutines", runtime.NumGoroutine(), "log_dropped", e.diagnostics.dropped.Load())
+			}
 			if !e.log().Enabled(e.ctx, slog.LevelDebug) {
 				continue
 			}

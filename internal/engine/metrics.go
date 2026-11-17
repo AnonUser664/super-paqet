@@ -127,8 +127,11 @@ func (e *Engine) metrics(w http.ResponseWriter, r *http.Request) {
 	}
 	for name, p := range view.peers {
 		fmt.Fprintf(w, "super_paqet_peer_pending_openings{peer=%s} %d\nsuper_paqet_peer_pending_opening_limit{peer=%s} %d\nsuper_paqet_peer_opening_rejected_total{peer=%s} %d\n", strconv.Quote(name), p.pendingOpenings.Load(), strconv.Quote(name), peerOpeningLimit(view.cfg), strconv.Quote(name), p.openingRejected.Load())
+		// Snapshot slot membership before writing to a potentially slow HTTP client.
 		p.mu.RLock()
-		for i, s := range p.slots {
+		slots := append([]*slot(nil), p.slots...)
+		p.mu.RUnlock()
+		for i, s := range slots {
 			labels := fmt.Sprintf("peer=%s,session=%s", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)))
 			suspect, probing := 0, 0
 			if s.suspect.Load() {
@@ -162,7 +165,6 @@ func (e *Engine) metrics(w http.ResponseWriter, r *http.Request) {
 				fmt.Fprintf(w, "super_paqet_peer_streams{peer=%s,session=%s} %d\nsuper_paqet_peer_rtt_ms{peer=%s,session=%s} %d\n", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), c.Session.NumStreams(), strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), c.UDPSession.GetSRTT())
 			}
 		}
-		p.mu.RUnlock()
 	}
 	e.tuneMu.Lock()
 	packets := append([]observedPacket(nil), e.packetObservers...)
