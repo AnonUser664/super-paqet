@@ -1,5 +1,6 @@
 """Check durable summaries across counter resets, replay and raw-log rotation."""
 import json
+import logging
 import datetime
 import os
 import pathlib
@@ -17,6 +18,19 @@ def row(utc, pid, errors, active=1, rss=1):
 
 class SummaryTests(unittest.TestCase):
     """Keep full-window evidence accurate when raw history is bounded."""
+
+    def test_zero_backups_bounds_the_current_sample_log(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "samples.jsonl"
+            handler = watch.SampleLogHandler(path, maxBytes=40, backupCount=0)
+            try:
+                for index in range(20):
+                    handler.handle(logging.makeLogRecord({"msg": f"sample {index:02}"}))
+            finally:
+                handler.close()
+            self.assertLessEqual(path.stat().st_size, 40)
+            self.assertEqual(path.read_text().splitlines()[-1], "sample 19")
+            self.assertEqual(list(path.parent.iterdir()), [path])
 
     def test_host_queue_failure_keeps_other_evidence(self):
         """A missing tc must not erase metrics or kernel scheduling/drop receipts."""

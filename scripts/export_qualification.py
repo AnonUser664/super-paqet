@@ -20,7 +20,8 @@ def load(path):
 def workloads(results):
     summary=[]
     for result in results:
-        if result.get('errors',0):raise ValueError('unexpected workload errors')
+        if result.get('errors', 0) or result.get('warmup_errors', 0):
+            raise ValueError('unexpected workload or warmup errors')
         if 'iperf' in result:
             end=result['end']
             row={'iperf':result['iperf'],'received_mbit':end['sum_received']['bits_per_second']/1e6,'cpu_cores':result.get('tunnel_cpu_cores')}

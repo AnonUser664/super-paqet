@@ -14,6 +14,7 @@ import (
 	"paqet/internal/conf"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -119,5 +120,34 @@ func TestCleanupAbsentChainDoesNotReferenceMissingTarget(t *testing.T) {
 	permanent := errors.New("permission failure")
 	if err := cleanFirewallChain(chain, func(string, string, ...string) error { return permanent }); !errors.Is(err, permanent) {
 		t.Fatal("unexpected firewall failure ignored")
+	}
+}
+
+func TestInvalidJournalFiles(t *testing.T) {
+	for _, kind := range []string{"pipe", "oversized"} {
+		t.Run(kind, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "dead.json")
+			if kind == "pipe" {
+				if err := syscall.Mkfifo(path, 0600); err != nil {
+					t.Fatal(err)
+				}
+			} else {
+				if err := os.WriteFile(path, nil, 0600); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Truncate(path, maxJournalBytes+1); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := recoverFirewall(filepath.Dir(path), func(string, string, ...string) error {
+				t.Fatal("cleanup ran for an invalid journal")
+				return nil
+			}); err == nil {
+				t.Fatal("invalid journal accepted")
+			}
+			if _, err := os.Stat(path); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }

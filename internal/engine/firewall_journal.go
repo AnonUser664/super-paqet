@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -162,6 +163,9 @@ func (f *firewall) persist() error {
 	if err != nil {
 		return err
 	}
+	if len(b) > maxJournalBytes {
+		return fmt.Errorf("oversized firewall journal %s", f.path)
+	}
 	tmp, err := os.CreateTemp(f.directory, ".journal-")
 	if err != nil {
 		return err
@@ -178,6 +182,33 @@ func (f *firewall) persist() error {
 		return closeErr
 	}
 	return os.Rename(tmp.Name(), f.path)
+}
+
+// Each endpoint writes only its short list of owned chains. Cap the read as
+// well as the reported size so a damaged or growing journal cannot exhaust RAM.
+const maxJournalBytes = 1 << 20
+
+func readFirewallJournal(path string) ([]byte, error) {
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	info, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 || info.Sys().(*syscall.Stat_t).Uid != uint32(os.Geteuid()) {
+		return nil, fmt.Errorf("untrusted firewall journal %s", path)
+	}
+	if info.Size() > maxJournalBytes {
+		return nil, fmt.Errorf("oversized firewall journal %s", path)
+	}
+	data, err := io.ReadAll(io.LimitReader(f, maxJournalBytes+1))
+	if len(data) > maxJournalBytes {
+		return nil, fmt.Errorf("oversized firewall journal %s", path)
+	}
+	return data, err
 }
 
 // RecoverFirewall removes journals belonging to dead processes in THIS network
@@ -210,14 +241,7 @@ func recoverFirewall(directory string, run func(string, string, ...string) error
 			continue
 		}
 		path := filepath.Join(directory, entry.Name())
-		info, err := entry.Info()
-		if err != nil {
-			return err
-		}
-		if info.Mode().Perm()&0077 != 0 || info.Sys().(*syscall.Stat_t).Uid != uint32(os.Geteuid()) {
-			return fmt.Errorf("untrusted firewall journal %s", path)
-		}
-		b, err := os.ReadFile(path)
+		b, err := readFirewallJournal(path)
 		if err != nil {
 			return err
 		}

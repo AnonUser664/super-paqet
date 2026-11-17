@@ -12,6 +12,7 @@ import datetime
 import json
 import logging
 import logging.handlers
+import math
 import os
 import pathlib
 import subprocess
@@ -40,7 +41,8 @@ def command(args):
 def read(path):
     """Read resource metadata without failing the observer on process exit."""
     try:
-        return pathlib.Path(path).read_text()[:131072]
+        with pathlib.Path(path).open() as source:
+            return source.read(131072)
     except OSError:
         return ""
 
@@ -104,13 +106,13 @@ def incident(row, previous):
         # A session's precise losses remain visible with warning logs. Trigger
         # once per sample; never sum them with shared-worker totals, which can
         # describe the same failed attempts. New labels/reset counters are quiet.
-        current_drops = {k: v for k, v in counters_with_labels(row).items()
+        current = counters_with_labels(row)
+        current_drops = {k: v for k, v in current.items()
                          if "tx_queue_drops" in k or "capture_drops" in k
                          or "session_local_output_drops_total{" in k}
         old_drops = counters_with_labels(previous)
         if any(v - old_drops.get(k, v) >= 10 for k, v in current_drops.items()):
             reasons.append("packet_drops_increased")
-        current = counters_with_labels(row)
         for metric, reason in [("peer_source_port{", "source_port_changed"),
                                ("peer_carrier_suspect{", "carrier_became_suspect"),
                                ("peer_carrier_recovery_pending{", "carrier_recovery_started")]:
@@ -263,6 +265,20 @@ def remaining_seconds(duration, until, now=None):
     return max(0, min(duration, (deadline - now).total_seconds()))
 
 
+class SampleLogHandler(logging.handlers.RotatingFileHandler):
+    """Retain just the current sample file when zero backups are requested."""
+
+    def doRollover(self):
+        if self.backupCount:
+            super().doRollover()
+        else:
+            # The standard handler reopens in append mode with zero backups.
+            # Flush buffered bytes before truncating the current file in place.
+            self.stream.flush()
+            self.stream.seek(0)
+            self.stream.truncate()
+
+
 class DurableJournalHandler(logging.handlers.RotatingFileHandler):
     """Propagate disk failures so a failed record never advances the cursor."""
 
@@ -388,7 +404,7 @@ def main():
     parser.add_argument("--sample-backups", type=int, default=3)
     parser.add_argument("--journal-since", help="also persist the warning-level service journal from this time")
     args = parser.parse_args()
-    if args.duration <= 0 or args.interval < 5:
+    if not math.isfinite(args.duration) or not math.isfinite(args.interval) or args.duration <= 0 or args.interval < 5:
         parser.error("duration must be positive and interval at least five seconds")
     if not 1 <= args.sample_file_mib <= 64 or not 0 <= args.sample_backups <= 31:
         parser.error("sample-file-mib must be 1..64 and sample-backups 0..31")
@@ -401,7 +417,7 @@ def main():
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     logger = logging.getLogger("production-watch")
     logger.setLevel(logging.INFO)
-    handler = logging.handlers.RotatingFileHandler(directory / "samples.jsonl", maxBytes=args.sample_file_mib * 1024 * 1024, backupCount=args.sample_backups)
+    handler = SampleLogHandler(directory / "samples.jsonl", maxBytes=args.sample_file_mib * 1024 * 1024, backupCount=args.sample_backups)
     handler.setFormatter(logging.Formatter("%(message)s"))
     logger.addHandler(handler)
     summary = load_summary(directory, args.sample_backups)
