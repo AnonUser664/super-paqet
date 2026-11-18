@@ -1,0 +1,580 @@
+{
+  "baseline": "f86a5841a15f99305f716d91f711c381289abd5b",
+  "candidate": "253e32afc8bb19f21d61098ff66e5c88d135b197",
+  "placement": "Linux amd64, Intel i5-13420H CPUs 0,2,4,6, GOMAXPROCS=4",
+  "toolchain": "go1.27.4-X:nodwarf5",
+  "binary_sha256": {
+    "base.test": "c5b847651e59d162c7680a645b2cefec474f85a242c56a53643a87e678e60fba",
+    "candidate.test": "38c702933101735c37973d4699c4a5051efb4592da1bf59c2c4f4a7a2e4c907a",
+    "base-mixed": "30a860a9983c9542ce9bd9e8d608c4aab5901900d46f68fe51dbcaf33960eef8",
+    "candidate-mixed": "f937e2c4db7ca718fd1c18d861de8f98abb02abdcbc799bb7414d7d8d9ab4a9e",
+    "base-mixed-kcp": "8096acfffde9f449279376263a91d6651a8897f50f280bdf9c6402d572d771c7",
+    "candidate-mixed-kcp": "0836204475ba22054cd17988a6076ce26849f03a2636d1bf4556f6882c7eb33f",
+    "base-long-kcp": "7650e04b53d3265e3ed567b84075e004011c7018972f1265ade950a5287a7fb0",
+    "candidate-long-kcp": "0af84f416dd4dd2b5f11ea6bc8ce74fc5359d264fee824a59de08ecf49a681fc"
+  },
+  "benchmarks": {
+    "BenchmarkConnSmux": {
+      "base": {
+        "ns/op": [
+          29587.0,
+          30283.0,
+          30170.0,
+          30011.0
+        ],
+        "MB/s": [
+          4430.01,
+          4328.22,
+          4344.48,
+          4367.53
+        ],
+        "B/op": [
+          913.0,
+          996.0,
+          993.0,
+          837.0
+        ],
+        "allocs/op": [
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ]
+      },
+      "candidate": {
+        "ns/op": [
+          29192.0,
+          29385.0,
+          28999.0,
+          38186.0
+        ],
+        "MB/s": [
+          4490.05,
+          4460.58,
+          4519.91,
+          3432.43
+        ],
+        "B/op": [
+          1.0,
+          2.0,
+          1.0,
+          2.0
+        ],
+        "allocs/op": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "BenchmarkShaperTurnover/streams_1": {
+      "base": {
+        "ns/op": [
+          252.3,
+          250.1,
+          257.8,
+          250.2
+        ],
+        "B/op": [
+          372.0,
+          372.0,
+          372.0,
+          372.0
+        ],
+        "allocs/op": [
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ]
+      },
+      "candidate": {
+        "ns/op": [
+          114.8,
+          117.1,
+          115.3,
+          132.8
+        ],
+        "B/op": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "allocs/op": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "BenchmarkShaperTurnover/streams_32": {
+      "base": {
+        "ns/op": [
+          9206.0,
+          8952.0,
+          9131.0,
+          9172.0
+        ],
+        "B/op": [
+          11923.0,
+          11924.0,
+          11925.0,
+          11925.0
+        ],
+        "allocs/op": [
+          192.0,
+          192.0,
+          192.0,
+          192.0
+        ]
+      },
+      "candidate": {
+        "ns/op": [
+          4201.0,
+          4205.0,
+          4237.0,
+          4419.0
+        ],
+        "B/op": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "allocs/op": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "BenchmarkShaperTurnover/streams_256": {
+      "base": {
+        "ns/op": [
+          77798.0,
+          75985.0,
+          77160.0,
+          85876.0
+        ],
+        "B/op": [
+          95982.0,
+          96001.0,
+          96007.0,
+          95996.0
+        ],
+        "allocs/op": [
+          1537.0,
+          1537.0,
+          1537.0,
+          1537.0
+        ]
+      },
+      "candidate": {
+        "ns/op": [
+          35201.0,
+          34673.0,
+          35151.0,
+          35647.0
+        ],
+        "B/op": [
+          19.0,
+          18.0,
+          19.0,
+          19.0
+        ],
+        "allocs/op": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "BenchmarkStreamEcho32": {
+      "base": {
+        "ns/op": [
+          201822.0,
+          200028.0,
+          199291.0,
+          265569.0
+        ],
+        "MB/s": [
+          40.59,
+          40.95,
+          41.11,
+          30.85
+        ],
+        "B/op": [
+          22787.0,
+          22771.0,
+          22778.0,
+          22776.0
+        ],
+        "allocs/op": [
+          304.0,
+          304.0,
+          304.0,
+          304.0
+        ]
+      },
+      "candidate": {
+        "ns/op": [
+          196450.0,
+          194553.0,
+          192706.0,
+          236900.0
+        ],
+        "MB/s": [
+          41.7,
+          42.11,
+          42.51,
+          34.58
+        ],
+        "B/op": [
+          9224.0,
+          9215.0,
+          9231.0,
+          9237.0
+        ],
+        "allocs/op": [
+          110.0,
+          110.0,
+          110.0,
+          110.0
+        ]
+      }
+    }
+  },
+  "mixed_load": {
+    "tcp": {
+      "base": [
+        {
+          "bulk_bytes": 7640252416,
+          "bulk_gbps": 38.24724727129392,
+          "duration_seconds": 1.598076298,
+          "echo_p50_us": 145.925,
+          "echo_p99_us": 406.838,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 7714897920,
+          "bulk_gbps": 38.618620545896064,
+          "duration_seconds": 1.59817162,
+          "echo_p50_us": 144.241,
+          "echo_p99_us": 399.272,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 7709130752,
+          "bulk_gbps": 38.58602392932703,
+          "duration_seconds": 1.598326019,
+          "echo_p50_us": 145.453,
+          "echo_p99_us": 374.75,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 5121933312,
+          "bulk_gbps": 25.6386981071486,
+          "duration_seconds": 1.598188267,
+          "echo_p50_us": 210.132,
+          "echo_p99_us": 522.709,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 7712473088,
+          "bulk_gbps": 38.606294939788626,
+          "duration_seconds": 1.598179385,
+          "echo_p50_us": 144.737,
+          "echo_p99_us": 348.015,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 7614726144,
+          "bulk_gbps": 38.118131876001634,
+          "duration_seconds": 1.598132074,
+          "echo_p50_us": 147.471,
+          "echo_p99_us": 415.316,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 7527530496,
+          "bulk_gbps": 37.680215698400886,
+          "duration_seconds": 1.598192655,
+          "echo_p50_us": 143.776,
+          "echo_p99_us": 749.897,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 7614332928,
+          "bulk_gbps": 38.116284467859835,
+          "duration_seconds": 1.598127002,
+          "echo_p50_us": 144.217,
+          "echo_p99_us": 398.35,
+          "echo_samples": 800
+        }
+      ],
+      "candidate": [
+        {
+          "bulk_bytes": 7767719936,
+          "bulk_gbps": 38.88200091157628,
+          "duration_seconds": 1.598214033,
+          "echo_p50_us": 139.712,
+          "echo_p99_us": 479.035,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 7843840000,
+          "bulk_gbps": 39.26461229718494,
+          "duration_seconds": 1.5981494870000001,
+          "echo_p50_us": 141.618,
+          "echo_p99_us": 391.501,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 7887093760,
+          "bulk_gbps": 39.4795889432013,
+          "duration_seconds": 1.598211931,
+          "echo_p50_us": 142.328,
+          "echo_p99_us": 337.719,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 5285347328,
+          "bulk_gbps": 26.45616338408436,
+          "duration_seconds": 1.598220347,
+          "echo_p50_us": 219.786,
+          "echo_p99_us": 599.16,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 7922319360,
+          "bulk_gbps": 39.65778753881066,
+          "duration_seconds": 1.598136427,
+          "echo_p50_us": 142.878,
+          "echo_p99_us": 347.693,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 7781187584,
+          "bulk_gbps": 38.951794845587095,
+          "duration_seconds": 1.5981163619999998,
+          "echo_p50_us": 142.348,
+          "echo_p99_us": 405.108,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 7819165696,
+          "bulk_gbps": 39.13885227921824,
+          "duration_seconds": 1.5982411829999998,
+          "echo_p50_us": 139.701,
+          "echo_p99_us": 356.627,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 6825246720,
+          "bulk_gbps": 34.16546311075986,
+          "duration_seconds": 1.5981628460000001,
+          "echo_p50_us": 161.806,
+          "echo_p99_us": 545.985,
+          "echo_samples": 800
+        }
+      ]
+    },
+    "kcp-over-udp": {
+      "base": [
+        {
+          "bulk_bytes": 1289748480,
+          "bulk_gbps": 6.453497764697256,
+          "duration_seconds": 1.5988210139999999,
+          "echo_p50_us": 986.981,
+          "echo_p99_us": 30329.01,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 1150058496,
+          "bulk_gbps": 5.649149156674265,
+          "duration_seconds": 1.628646671,
+          "echo_p50_us": 961.508,
+          "echo_p99_us": 30878.362,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 1229258752,
+          "bulk_gbps": 6.1290775030704445,
+          "duration_seconds": 1.604494316,
+          "echo_p50_us": 1005.224,
+          "echo_p99_us": 30103.034,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 1233682432,
+          "bulk_gbps": 6.125590435221311,
+          "duration_seconds": 1.6111850049999998,
+          "echo_p50_us": 953.566,
+          "echo_p99_us": 30612.918,
+          "echo_samples": 800
+        }
+      ],
+      "candidate": [
+        {
+          "bulk_bytes": 1191870464,
+          "bulk_gbps": 5.963046389969547,
+          "duration_seconds": 1.59900881,
+          "echo_p50_us": 992.153,
+          "echo_p99_us": 30977.63,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 1046937600,
+          "bulk_gbps": 5.23914194519294,
+          "duration_seconds": 1.598639794,
+          "echo_p50_us": 923.573,
+          "echo_p99_us": 31071.27,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 1184202752,
+          "bulk_gbps": 5.925208322365803,
+          "duration_seconds": 1.5988673310000001,
+          "echo_p50_us": 948.09,
+          "echo_p99_us": 30475.416,
+          "echo_samples": 800
+        },
+        {
+          "bulk_bytes": 1211596800,
+          "bulk_gbps": 6.060554326544045,
+          "duration_seconds": 1.599321428,
+          "echo_p50_us": 980.054,
+          "echo_p99_us": 30883.154,
+          "echo_samples": 800
+        }
+      ]
+    },
+    "kcp-over-udp-long": {
+      "base": [
+        {
+          "bulk_bytes": 8245510144,
+          "bulk_gbps": 8.179795529663119,
+          "duration_seconds": 8.064270178,
+          "echo_p50_us": 724.024,
+          "echo_p99_us": 30816.629,
+          "echo_samples": 4000,
+          "cpu_user_seconds": 8.940804,
+          "cpu_system_seconds": 9.907252,
+          "wall_seconds": 8.218685879999612,
+          "peak_rss_kib": 22340,
+          "cpu_seconds_per_gib": 2.4544201237834464
+        },
+        {
+          "bulk_bytes": 6441009152,
+          "bulk_gbps": 6.441414994156884,
+          "duration_seconds": 7.999495959,
+          "echo_p50_us": 998.008,
+          "echo_p99_us": 29868.799,
+          "echo_samples": 4000,
+          "cpu_user_seconds": 9.831913,
+          "cpu_system_seconds": 10.644072,
+          "wall_seconds": 8.151940012001432,
+          "peak_rss_kib": 22356,
+          "cpu_seconds_per_gib": 3.413428076758715
+        },
+        {
+          "bulk_bytes": 6119456768,
+          "bulk_gbps": 6.120248451973474,
+          "duration_seconds": 7.998965161,
+          "echo_p50_us": 971.41,
+          "echo_p99_us": 30559.244,
+          "echo_samples": 4000,
+          "cpu_user_seconds": 8.973756999999999,
+          "cpu_system_seconds": 9.844082,
+          "wall_seconds": 8.149885445998734,
+          "peak_rss_kib": 20388,
+          "cpu_seconds_per_gib": 3.3018454966881032
+        },
+        {
+          "bulk_bytes": 6189842432,
+          "bulk_gbps": 6.1909194391695594,
+          "duration_seconds": 7.9986082750000005,
+          "echo_p50_us": 961.855,
+          "echo_p99_us": 30804.323,
+          "echo_samples": 4000,
+          "cpu_user_seconds": 9.106479,
+          "cpu_system_seconds": 9.917229,
+          "wall_seconds": 8.136949661000472,
+          "peak_rss_kib": 22568,
+          "cpu_seconds_per_gib": 3.3000114545021413
+        }
+      ],
+      "candidate": [
+        {
+          "bulk_bytes": 6821314560,
+          "bulk_gbps": 6.82181114692063,
+          "duration_seconds": 7.999417648,
+          "echo_p50_us": 865.039,
+          "echo_p99_us": 30436.298,
+          "echo_samples": 4000,
+          "cpu_user_seconds": 8.859914,
+          "cpu_system_seconds": 9.770763,
+          "wall_seconds": 8.208774521999658,
+          "peak_rss_kib": 21972,
+          "cpu_seconds_per_gib": 2.9326513135226016
+        },
+        {
+          "bulk_bytes": 6204358656,
+          "bulk_gbps": 6.205098409992781,
+          "duration_seconds": 7.999046263,
+          "echo_p50_us": 979.448,
+          "echo_p99_us": 30624.919,
+          "echo_samples": 4000,
+          "cpu_user_seconds": 9.279158,
+          "cpu_system_seconds": 10.121606,
+          "wall_seconds": 8.126082225999198,
+          "peak_rss_kib": 22484,
+          "cpu_seconds_per_gib": 3.357544732558017
+        },
+        {
+          "bulk_bytes": 6303678464,
+          "bulk_gbps": 6.304357271484403,
+          "duration_seconds": 7.999138618,
+          "echo_p50_us": 963.558,
+          "echo_p99_us": 30367.013,
+          "echo_samples": 4000,
+          "cpu_user_seconds": 9.317752,
+          "cpu_system_seconds": 10.020853,
+          "wall_seconds": 8.202429819000827,
+          "peak_rss_kib": 22156,
+          "cpu_seconds_per_gib": 3.2940558635567365
+        },
+        {
+          "bulk_bytes": 6225100800,
+          "bulk_gbps": 6.215735395309535,
+          "duration_seconds": 8.012053801,
+          "echo_p50_us": 950.838,
+          "echo_p99_us": 30604.784,
+          "echo_samples": 4000,
+          "cpu_user_seconds": 9.09632,
+          "cpu_system_seconds": 9.911976,
+          "wall_seconds": 8.194145892999586,
+          "peak_rss_kib": 20324,
+          "cpu_seconds_per_gib": 3.2786621572733257
+        }
+      ]
+    }
+  },
+  "verification": {
+    "app_race": "passed, uncached",
+    "smux_race": "passed, uncached, 482.355 seconds",
+    "vet": "passed in all three modules"
+  },
+  "experiment_notes": [
+    "The measured scheduler is identical in the benchmark build and the candidate commit. The final test edits tightened assertions and clarified a comment.",
+    "An initial app race command saw fixture sources in the root module. The receipt directory was isolated as its own module and the rerun passed.",
+    "The first prolonged run stopped before traffic because /usr/bin/time was unavailable. The retry reused the same binaries and collected resource usage with Python getrusage.",
+    "Fixtures use ephemeral loopback sockets and close both endpoints and join workers before exit.",
+    "Benchmarks compare local source candidates. WAN traffic and production are outside these measurements."
+  ]
+}

@@ -110,3 +110,55 @@ The local experiment directory is `build/audit-resume-8UTgsVqL/` in the
 review worktree. It retains fixture sources, commands, compiler reports, raw
 profiles, the file inventory and the per-function coverage index.
 [Benchmark samples and executable hashes](performance-audit-evidence.json)
+
+## Write scheduler follow-up
+
+The follow-up at `253e32a` replaces boxed heap operations with typed
+operations and incorporates the round-robin link into each pooled stream entry.
+Each pending stream still gets one write per turn. New streams join at the
+insertion end, including when the current round has passed the first stream.
+The existing class ordering, sequence wrap and 16-control burst limit still
+apply. Dequeue removes payload and owner references before a heap slot or stream
+entry can be reused.
+
+Compared with `f86a584` on the same four physical cores, four runs per binary
+gave the following medians. The queue fixture enqueues two writes per stream
+and drains all of them per round.
+
+| Measurement | Prior audit candidate | With scheduler change |
+|---|---:|---:|
+| Queue turnover, 32 streams | 9.15 µs, 192 allocs/round | 4.22 µs, 0 allocs/round |
+| Queue turnover, 256 streams | 77.48 µs, 1,537 allocs/round | 35.18 µs, 0 allocs/round |
+| Single-stream smux bulk over TCP | 4,356 MB/s, 12 allocs per 128 KiB | 4,475 MB/s, 0 allocs per 128 KiB |
+| 32-stream smux echo round | 200.93 µs, 304 allocs/round | 195.50 µs, 110 allocs/round |
+
+The scheduler accounted for about 85% of sampled allocations in the baseline
+bulk profile and fell below the sampling threshold in the follow-up. The
+candidate still averaged around 1–2 allocated bytes per bulk iteration, so
+the benchmark's rounded zero allocations per iteration is a rate.
+
+Mixed load ran 16 continuously writing streams split evenly between directions
+and one verified 128-byte echo stream with probes scheduled every 2 ms. The
+TCP loopback median across eight runs per binary moved from 38.18 to 39.05 Gbit/s
+combined bulk and from 403 to 398 µs p99. The short KCP-over-UDP loopback runs
+used 256-packet windows and 10 ms updates. Across four runs per binary,
+combined bulk moved from 6.13 to 5.94 Gbit/s and echo p99 from 30.47 to
+30.93 ms. Throughput and tail latency varied across runs.
+
+The follow-up extended each KCP run to about eight seconds with 4,000 verified
+echoes and four runs per binary. Baseline median bulk was 6.32 Gbit/s and the
+candidate was 6.26 Gbit/s. Median echo p99 moved from 30.68 to 30.52 ms, and
+CPU time per GiB from 3.30 to 3.29 seconds. Median peak RSS was 22,348 KiB
+and 22,064 KiB respectively. The individual baseline bulk rates ranged from
+6.12 to 8.18 Gbit/s. These runs support the scheduler allocation reduction,
+with KCP throughput and latency differences small relative to run-to-run
+variation.
+
+The application and full smux suites passed uncached with the race detector.
+Vet passed across the application, smux and KCP modules. The tests used
+ephemeral loopback sockets. The local receipts in `build/audit-shaper-O9lTqTso/`
+retain the fixtures, commands, profiles, failed harness attempts and reruns.
+The binaries in the evidence record identify the scheduler implementation
+under measurement. The final commit tightened test assertions and clarified
+a comment after the initial benchmark build.
+[Scheduler samples and executable hashes](write-scheduler-evidence.json)
