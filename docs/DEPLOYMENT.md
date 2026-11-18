@@ -1,6 +1,6 @@
 # Deployment
 
-Seven hosts use the common **isolation.1** release: clients .109/.142 and
+Seven hosts use the common **enterprise-2026.11.18-mixed-load.1** release: clients .109/.142 and
 emergency .147, plus Germany/Finland/France/Turkey backends. The
 [Turkey addition](history/TURKEY-DEPLOYMENT-2026-11-15.md) installs 38.17.65.56
 and adds 8004/9004 forwards by live reload while preserving existing carriers.
@@ -70,7 +70,11 @@ client-config and new-service rollback scripts under `/root/super-paqet/turkey-2
 on Turkey and each client. Those timers are disarmed. They supplement the older
 binary bundles below; choose a restore according to the change being undone.
 
-The latest rollback bundle is retained on **each** host beneath
+The latest binary rollback is retained on all seven hosts under
+`/root/super-paqet/mixed-load-20261118T040040Z/`. Its `previous` binary and
+`rollback.py` are protected by an installed-hash check. All seven timers are disarmed.
+
+The prior rollback bundle is retained on the six original hosts beneath
 `/root/super-paqet/isolation1-20261101T214453Z/`:
 `previous`, `conf.before.yaml` and the hash-guarded `rollback.py` script.
 All six independent rollout timers are disarmed after acceptance. Restoring the

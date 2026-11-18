@@ -107,7 +107,7 @@ result. These runs leave mixed WAN workloads and long-duration behavior under
 customer traffic unqualified.
 
 The local experiment directory is `build/audit-resume-8UTgsVqL/` in the
-review worktree. It retains fixture sources, commands, compiler reports, raw
+main checkout. It retains fixture sources, commands, compiler reports, raw
 profiles, the file inventory and the per-function coverage index.
 [Benchmark samples and executable hashes](performance-audit-evidence.json)
 

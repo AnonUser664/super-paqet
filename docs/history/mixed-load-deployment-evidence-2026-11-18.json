@@ -1,0 +1,1233 @@
+{
+  "binary_source": "12908d33575bf1ea1c623fcb14252943e7cc66f7",
+  "release": "enterprise-2026.11.18-mixed-load.1",
+  "sha256": "a03e267a4068de7073f586a3b8f9f863fa41291a0f378f17a373defd5418b77f",
+  "rollback_directory": "/root/super-paqet/mixed-load-20261118T040040Z",
+  "observation_started_utc": "2026-11-18T04:04:31.180583+00:00",
+  "observation_elapsed_seconds": 600.8405015099997,
+  "monitoring_samples": 21,
+  "completed_utc": "2026-11-18T04:15:22.478270+00:00",
+  "rollout_order": [
+    "94.139.180.147",
+    "91.107.251.85",
+    "65.109.211.233",
+    "171.22.132.226",
+    "38.17.65.56",
+    "94.139.180.109",
+    "94.139.180.142"
+  ],
+  "hosts": {
+    "94.139.180.147": {
+      "old_pid": "982403",
+      "new_pid": "1576519",
+      "restarts_during_observation": 0,
+      "config_sha256": "15082042411b9931b27746a9c61e44fcfbf79a664887f835dbb2d28aed1b49b3",
+      "unit_sha256": "969adf9fecdab2bed775ff9d061a3a57722f04073ce01feea1ab517b2637768f",
+      "active_connections_final_sample": 0.0,
+      "rollback_timer_disarmed": true
+    },
+    "91.107.251.85": {
+      "old_pid": "2432943",
+      "new_pid": "3344507",
+      "restarts_during_observation": 0,
+      "config_sha256": "70f95f0c702bd940835f27c11f1ab343c64ba15bbc807eac807754ce6d9cd181",
+      "unit_sha256": "48e6e2ef9bb07ade221816f5f0a8869e49c4cac1d1d1aa2803cdb898080d9607",
+      "active_connections_final_sample": 1239.0,
+      "rollback_timer_disarmed": true
+    },
+    "65.109.211.233": {
+      "old_pid": "1836071",
+      "new_pid": "2844254",
+      "restarts_during_observation": 0,
+      "config_sha256": "dbe230b664b68f1db07016abc80187617a8c7ba436fd02ae6ef9c2601418e9c3",
+      "unit_sha256": "48e6e2ef9bb07ade221816f5f0a8869e49c4cac1d1d1aa2803cdb898080d9607",
+      "active_connections_final_sample": 595.0,
+      "rollback_timer_disarmed": true
+    },
+    "171.22.132.226": {
+      "old_pid": "1289104",
+      "new_pid": "1804490",
+      "restarts_during_observation": 0,
+      "config_sha256": "8a38687af7b3453bf4a4337a1d6d50711a7b3232d5cc631866e18e99e618b800",
+      "unit_sha256": "48e6e2ef9bb07ade221816f5f0a8869e49c4cac1d1d1aa2803cdb898080d9607",
+      "active_connections_final_sample": 620.0,
+      "rollback_timer_disarmed": true
+    },
+    "38.17.65.56": {
+      "old_pid": "89635",
+      "new_pid": "276804",
+      "restarts_during_observation": 0,
+      "config_sha256": "aac7fc8478f943c398156407bba950c6096cb407a2ea8a13ba43e1d30f2536ee",
+      "unit_sha256": "8d9206f71b61613670ae87d6a045d066c37f256fd9c32111a9f388d846f435fc",
+      "active_connections_final_sample": 584.0,
+      "rollback_timer_disarmed": true
+    },
+    "94.139.180.109": {
+      "old_pid": "1372976",
+      "new_pid": "1979496",
+      "restarts_during_observation": 0,
+      "config_sha256": "939d4776c61fb23064dc3bf0e3848ea3826b84e1f52e966e58499608576400d6",
+      "unit_sha256": "969adf9fecdab2bed775ff9d061a3a57722f04073ce01feea1ab517b2637768f",
+      "active_connections_final_sample": 1515.0,
+      "rollback_timer_disarmed": true
+    },
+    "94.139.180.142": {
+      "old_pid": "1244416",
+      "new_pid": "1838749",
+      "restarts_during_observation": 0,
+      "config_sha256": "6eb7f1af60849cc63fcb19452cc20a717536f284b55fc17631e191da368901e4",
+      "unit_sha256": "969adf9fecdab2bed775ff9d061a3a57722f04073ce01feea1ab517b2637768f",
+      "active_connections_final_sample": 1526.0,
+      "rollback_timer_disarmed": true
+    }
+  },
+  "route_results": {
+    "baseline": {
+      "94.139.180.147/germany/shadowsocks": true,
+      "94.139.180.147/germany/vless": true,
+      "94.139.180.147/finland/shadowsocks": true,
+      "94.139.180.147/finland/vless": true,
+      "94.139.180.147/france/shadowsocks": true,
+      "94.139.180.147/france/vless": true,
+      "94.139.180.147/turkey/shadowsocks": true,
+      "94.139.180.147/turkey/vless": true,
+      "94.139.180.109/germany/shadowsocks": true,
+      "94.139.180.109/germany/vless": true,
+      "94.139.180.109/finland/shadowsocks": true,
+      "94.139.180.109/finland/vless": true,
+      "94.139.180.109/france/shadowsocks": true,
+      "94.139.180.109/france/vless": true,
+      "94.139.180.109/turkey/shadowsocks": true,
+      "94.139.180.109/turkey/vless": true,
+      "94.139.180.142/germany/shadowsocks": true,
+      "94.139.180.142/germany/vless": true,
+      "94.139.180.142/finland/shadowsocks": true,
+      "94.139.180.142/finland/vless": true,
+      "94.139.180.142/france/shadowsocks": true,
+      "94.139.180.142/france/vless": true,
+      "94.139.180.142/turkey/shadowsocks": true,
+      "94.139.180.142/turkey/vless": true
+    },
+    "after-ten-minutes": {
+      "94.139.180.147/germany/shadowsocks": true,
+      "94.139.180.147/germany/vless": true,
+      "94.139.180.147/finland/shadowsocks": true,
+      "94.139.180.147/finland/vless": true,
+      "94.139.180.147/france/shadowsocks": true,
+      "94.139.180.147/france/vless": true,
+      "94.139.180.147/turkey/shadowsocks": true,
+      "94.139.180.147/turkey/vless": true,
+      "94.139.180.109/germany/shadowsocks": true,
+      "94.139.180.109/germany/vless": true,
+      "94.139.180.109/finland/shadowsocks": true,
+      "94.139.180.109/finland/vless": true,
+      "94.139.180.109/france/shadowsocks": true,
+      "94.139.180.109/france/vless": true,
+      "94.139.180.109/turkey/shadowsocks": true,
+      "94.139.180.109/turkey/vless": true,
+      "94.139.180.142/germany/shadowsocks": true,
+      "94.139.180.142/germany/vless": true,
+      "94.139.180.142/finland/shadowsocks": true,
+      "94.139.180.142/finland/vless": true,
+      "94.139.180.142/france/shadowsocks": true,
+      "94.139.180.142/france/vless": true,
+      "94.139.180.142/turkey/shadowsocks": true,
+      "94.139.180.142/turkey/vless": true
+    }
+  },
+  "application_check_receipts": [
+    {
+      "key": "94.139.180.147/germany/shadowsocks",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.863563",
+        "1.474678"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/germany/vless",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.197744",
+        "1.766159"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/finland/shadowsocks",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.524043",
+        "0.867845"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/finland/vless",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.736116",
+        "0.998611"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/france/shadowsocks",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.789908",
+        "1.395050"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/france/vless",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.040012",
+        "1.635451"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/turkey/shadowsocks",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.467768",
+        "0.863738"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/turkey/vless",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.122393",
+        "1.611122"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/germany/shadowsocks",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.548295",
+        "0.634924"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/germany/vless",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.897962",
+        "1.076916"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/finland/shadowsocks",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.880312",
+        "1.013494"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/finland/vless",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.720931",
+        "0.880647"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/france/shadowsocks",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.504094",
+        "0.853935"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/france/vless",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.826402",
+        "0.892575"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/turkey/shadowsocks",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.519181",
+        "0.772851"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/turkey/vless",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.726547",
+        "0.805058"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/germany/shadowsocks",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.529581",
+        "0.612211"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/germany/vless",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.908887",
+        "1.036540"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/finland/shadowsocks",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.641643",
+        "0.804733"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/finland/vless",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.947746",
+        "1.357244"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/france/shadowsocks",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.616893",
+        "0.677959"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/france/vless",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.029171",
+        "1.081809"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/turkey/shadowsocks",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.501012",
+        "0.700918"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/turkey/vless",
+      "phase": "baseline",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "8.639171",
+        "8.696286"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/germany/shadowsocks",
+      "phase": "canary-on-old-backends",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.933557",
+        "1.615748"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/germany/vless",
+      "phase": "canary-on-old-backends",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.191231",
+        "1.956391"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/finland/shadowsocks",
+      "phase": "canary-on-old-backends",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.330099",
+        "2.004164"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/finland/vless",
+      "phase": "canary-on-old-backends",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.090966",
+        "1.859498"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/france/shadowsocks",
+      "phase": "canary-on-old-backends",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.812239",
+        "1.634563"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/france/vless",
+      "phase": "canary-on-old-backends",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "2.370114",
+        "2.950779"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/turkey/shadowsocks",
+      "phase": "canary-on-old-backends",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.930793",
+        "1.407868"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/turkey/vless",
+      "phase": "canary-on-old-backends",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.861159",
+        "1.289754"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/germany/shadowsocks",
+      "phase": "backend-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.744150",
+        "1.333039"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/germany/vless",
+      "phase": "backend-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.156183",
+        "1.854967"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/finland/shadowsocks",
+      "phase": "backend-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.724523",
+        "1.148313"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/finland/vless",
+      "phase": "backend-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "2.661630",
+        "3.312109"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/france/shadowsocks",
+      "phase": "backend-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.882710",
+        "1.562431"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/france/vless",
+      "phase": "backend-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.148526",
+        "1.830773"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/turkey/shadowsocks",
+      "phase": "backend-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.541087",
+        "0.964947"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/turkey/vless",
+      "phase": "backend-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.773859",
+        "1.241871"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/germany/shadowsocks",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.831925",
+        "0.925649"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/germany/vless",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.821810",
+        "1.023607"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/finland/shadowsocks",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.534691",
+        "0.590587"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/finland/vless",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "2.181866",
+        "2.238141"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/france/shadowsocks",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.464960",
+        "0.569680"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/france/vless",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.060491",
+        "1.154385"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/turkey/shadowsocks",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.368457",
+        "0.417980"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/turkey/vless",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.554176",
+        "0.665591"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/germany/shadowsocks",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.551413",
+        "0.964856"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/germany/vless",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.793346",
+        "0.940265"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/finland/shadowsocks",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.395858",
+        "1.456684"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/finland/vless",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.909124",
+        "0.925931"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/france/shadowsocks",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.486689",
+        "0.601207"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/france/vless",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.890824",
+        "1.146366"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/turkey/shadowsocks",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.349264",
+        "0.441306"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/turkey/vless",
+      "phase": "client-replaced",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.689692",
+        "0.746567"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/germany/shadowsocks",
+      "phase": "fleet-ready",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.761866",
+        "1.369159"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/germany/vless",
+      "phase": "fleet-ready",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.072886",
+        "1.657138"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/finland/shadowsocks",
+      "phase": "fleet-ready",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.819529",
+        "1.329218"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/finland/vless",
+      "phase": "fleet-ready",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.886054",
+        "1.680015"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/france/shadowsocks",
+      "phase": "fleet-ready",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.768190",
+        "1.575890"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/france/vless",
+      "phase": "fleet-ready",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.149728",
+        "1.880702"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/turkey/shadowsocks",
+      "phase": "fleet-ready",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.858250",
+        "1.261188"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/turkey/vless",
+      "phase": "fleet-ready",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.715351",
+        "1.261867"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/germany/shadowsocks",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.337747",
+        "1.966945"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/germany/vless",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.972155",
+        "1.679314"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/finland/shadowsocks",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.911309",
+        "1.597895"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/finland/vless",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.016675",
+        "1.709546"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/france/shadowsocks",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.821901",
+        "1.491896"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/france/vless",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.216488",
+        "1.941791"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/turkey/shadowsocks",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.361432",
+        "0.463944"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.147/turkey/vless",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.668867",
+        "0.810947"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/germany/shadowsocks",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.563537",
+        "0.573271"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/germany/vless",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.666129",
+        "0.722344"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/finland/shadowsocks",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.570414",
+        "0.628528"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/finland/vless",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.752234",
+        "0.776585"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/france/shadowsocks",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.505100",
+        "0.567467"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/france/vless",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.970878",
+        "1.020797"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/turkey/shadowsocks",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.370814",
+        "0.421931"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.109/turkey/vless",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.724219",
+        "0.816535"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/germany/shadowsocks",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.689096",
+        "0.773522"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/germany/vless",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.952490",
+        "1.010472"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/finland/shadowsocks",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.663059",
+        "0.718653"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/finland/vless",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.878316",
+        "0.895399"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/france/shadowsocks",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.792230",
+        "0.846101"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/france/vless",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.047602",
+        "1.397303"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/turkey/shadowsocks",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "0.440695",
+        "0.514662"
+      ],
+      "passed": true
+    },
+    {
+      "key": "94.139.180.142/turkey/vless",
+      "phase": "after-ten-minutes",
+      "exit_code": 0,
+      "status": "200",
+      "bytes": "131072",
+      "timing": [
+        "1.100713",
+        "1.134485"
+      ],
+      "passed": true
+    }
+  ],
+  "journal_counts": {
+    "94.139.180.147": {
+      "fatal": 0,
+      "stall": 0,
+      "error": 0
+    },
+    "94.139.180.109": {
+      "fatal": 0,
+      "stall": 0,
+      "error": 0
+    },
+    "94.139.180.142": {
+      "fatal": 0,
+      "stall": 0,
+      "error": 0
+    },
+    "91.107.251.85": {
+      "fatal": 0,
+      "stall": 0,
+      "error": 0
+    },
+    "65.109.211.233": {
+      "fatal": 0,
+      "stall": 0,
+      "error": 0
+    },
+    "171.22.132.226": {
+      "fatal": 0,
+      "stall": 0,
+      "error": 0
+    },
+    "38.17.65.56": {
+      "fatal": 0,
+      "stall": 0,
+      "error": 0
+    }
+  }
+}

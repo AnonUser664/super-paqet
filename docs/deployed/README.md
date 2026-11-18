@@ -17,7 +17,8 @@ last live verification. Repository cleanup does not reread or modify production.
 The [six-host rollout](../history/FLEET-STALLS1-EMERGENCY147-2026-10-24.md) records
 validation, rollback and acceptance. The common profile is SA/SA, null encryption, port 29999, four independent client
 source-port carriers, adaptation enabled and ten-second stall detection.
-All seven hosts use the same isolation.1 executable. The
+All seven hosts use the same enterprise-2026.11.18-mixed-load.1 executable.
+[Current binary rollout](../history/MIXED-LOAD-DEPLOYMENT-2026-11-18.md) The
 [15 November Turkey addition](../history/TURKEY-DEPLOYMENT-2026-11-15.md) updates
 the three client snapshots and adds Turkey without client restarts. The
 [2 November binary rollout](../history/FLEET-ISOLATION1-2026-11-02.md) preserves

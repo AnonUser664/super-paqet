@@ -1,6 +1,6 @@
 # Current status
 
-Latest topology update: **15 November 2026**. Turkey **38.17.65.56** is the
+The latest topology change was **15 November 2026**. Turkey **38.17.65.56** is the
 fourth backend, using the existing isolation.1 release. All three clients now
 forward **9004 → Turkey 443** and **8004 → Turkey 8880** through peer `turkey`.
 Twelve authenticated tunnel application checks and three existing-France
@@ -8,26 +8,20 @@ continuity transfers pass; client PIDs and old carrier identities are retained
 through live reload. Xray/Nginx/WARP settings are untouched. See the
 [Turkey rollout and rollback record](history/TURKEY-DEPLOYMENT-2026-11-15.md).
 
-The latest binary release remains **enterprise-2026.11.02-isolation.1**.
-The [original six-host rollout](history/FLEET-ISOLATION1-2026-11-02.md) records
-its exact local qualification and retained adverse attempts; Turkey installs
-the same executable. The release adds per-peer unfinished-opening admission
-and recovery-readiness ownership/retry fixes. The previous WARP memory failure
-and intermittent asymmetric iperf exchange remain documented limitations;
-this topology addition does not claim to repair them.
+The current binary is **enterprise-2026.11.18-mixed-load.1** on all three clients and
+four backends. The rollout restarts were staggered. All hosts passed the
+ten-minute observation, and 24/24 authenticated application checks
+passed afterward. [Rollout and rollback record](history/MIXED-LOAD-DEPLOYMENT-2026-11-18.md)
 
 ## Deployed versions
 
 | Role | Hosts | Version | Executable SHA-256 |
 |---|---|---|---|
-| Clients | 94.139.180.109, 94.139.180.142; emergency 94.139.180.147 | enterprise-2026.11.02-isolation.1 | `f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf` |
-| Backends | Germany 91.107.251.85; Finland 65.109.211.233; France 171.22.132.226; Turkey 38.17.65.56 | enterprise-2026.11.02-isolation.1 | `f6c9da0897f0b36f9b5f7203b18f8ecc037f2f2265f887c5f3843cea2f2acadf` |
+| Clients | 94.139.180.109, 94.139.180.142; emergency 94.139.180.147 | enterprise-2026.11.18-mixed-load.1 | `a03e267a4068de7073f586a3b8f9f863fa41291a0f378f17a373defd5418b77f` |
+| Backends | Germany 91.107.251.85; Finland 65.109.211.233; France 171.22.132.226; Turkey 38.17.65.56 | enterprise-2026.11.18-mixed-load.1 | `a03e267a4068de7073f586a3b8f9f863fa41291a0f378f17a373defd5418b77f` |
 
-Common runtime source is `1ec253e6f6bad13a513ff533634afa8dc8ae48a6`.
-The original six hosts retain their earlier binary rollback bundles. Turkey
-retains an installation rollback; all three clients retain their pre-Turkey
-config bytes. All rollout timers are disarmed after acceptance. The source code
-and deployment records are committed separately. A Git push is not a deployment.
+Common runtime source is `12908d33575bf1ea1c623fcb14252943e7cc66f7`. Each host retains a binary rollback
+in `/root/super-paqet/mixed-load-20261118T040040Z/`. Rollback timers are disarmed after acceptance.
 
 ## Active profile and forwarding
 
@@ -50,6 +44,8 @@ The removed Germany secondary address and retired .14/.118 clients are historica
 only. Do not restore their archived configs as current deployment templates.
 
 ## Latest verified results
+
+- The 18 November binary rollout passed 24/24 authenticated application checks after ten minutes. [Fleet evidence](history/MIXED-LOAD-DEPLOYMENT-2026-11-18.md)
 
 - The 15 November Turkey addition passes 2 backend-loopback controls, 12 tunnel
   application controls and 3 held France transfers. No existing client or
