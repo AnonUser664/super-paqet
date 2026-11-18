@@ -1,0 +1,1422 @@
+{
+  "source_commit": "6239350",
+  "baseline": "840812e",
+  "placement": "Linux amd64, 0/2/4/6 on i5-13420H, GOMAXPROCS=4",
+  "unprivileged": true,
+  "deployed": false,
+  "previous_attempt": {
+    "status": "interrupted; temporary raw files unavailable after restart",
+    "qualification": "The unpinned ABBA smux benchmark completed. Downstream coverage and pinned follow-up were not confirmed complete and were rerun.",
+    "placement": "Linux amd64, GOMAXPROCS=4, scheduler CPU placement",
+    "baseline_test_sha256": "8ed7aa45a5f8ca436e8a015f56d80f1f9ee2cce8ba55fc5be959da7489ae544f",
+    "candidate_test_sha256": "d55c1b8a8a394c9adab79d15f495627defe164d369498908a5185c4c027b2987",
+    "source": "values transcribed from completed command output in the conversation",
+    "sequence": [
+      "baseline",
+      "combined",
+      "combined",
+      "baseline"
+    ],
+    "smux_bulk_MB_per_second": [
+      2193.79,
+      2056.39,
+      2060.27,
+      2153.4
+    ],
+    "echo32_round_ns": [
+      376239,
+      373347,
+      373410,
+      375901
+    ],
+    "deployment": false
+  },
+  "benchmarks": {
+    "old": {
+      "BenchmarkAlloc": {
+        "ns/op": {
+          "samples": [
+            10.02,
+            10.12,
+            10.21,
+            12.3
+          ],
+          "median": 10.165
+        },
+        "B/op": {
+          "samples": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        },
+        "allocs/op": {
+          "samples": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        }
+      },
+      "BenchmarkConnSmux": {
+        "ns/op": {
+          "samples": [
+            30081.0,
+            29854.0,
+            30990.0,
+            36822.0
+          ],
+          "median": 30535.5
+        },
+        "MB/s": {
+          "samples": [
+            4357.33,
+            4390.45,
+            4229.43,
+            3559.57
+          ],
+          "median": 4293.38
+        },
+        "B/op": {
+          "samples": [
+            1062.0,
+            842.0,
+            839.0,
+            908.0
+          ],
+          "median": 875.0
+        },
+        "allocs/op": {
+          "samples": [
+            12.0,
+            12.0,
+            12.0,
+            12.0
+          ],
+          "median": 12.0
+        }
+      },
+      "BenchmarkStreamFootprint/Idle": {
+        "ns/op": {
+          "samples": [
+            223.1,
+            233.1,
+            235.2,
+            296.4
+          ],
+          "median": 234.14999999999998
+        },
+        "B/op": {
+          "samples": [
+            944.0,
+            944.0,
+            944.0,
+            944.0
+          ],
+          "median": 944.0
+        },
+        "allocs/op": {
+          "samples": [
+            8.0,
+            8.0,
+            8.0,
+            8.0
+          ],
+          "median": 8.0
+        }
+      },
+      "BenchmarkStreamFootprint/OneFrame": {
+        "ns/op": {
+          "samples": [
+            249.7,
+            262.5,
+            261.0,
+            318.7
+          ],
+          "median": 261.75
+        },
+        "B/op": {
+          "samples": [
+            944.0,
+            944.0,
+            944.0,
+            944.0
+          ],
+          "median": 944.0
+        },
+        "allocs/op": {
+          "samples": [
+            8.0,
+            8.0,
+            8.0,
+            8.0
+          ],
+          "median": 8.0
+        }
+      },
+      "BenchmarkStreamFootprint/Burst16": {
+        "ns/op": {
+          "samples": [
+            1014.0,
+            1038.0,
+            1038.0,
+            1218.0
+          ],
+          "median": 1038.0
+        },
+        "B/op": {
+          "samples": [
+            1841.0,
+            1841.0,
+            1841.0,
+            1841.0
+          ],
+          "median": 1841.0
+        },
+        "allocs/op": {
+          "samples": [
+            14.0,
+            14.0,
+            14.0,
+            14.0
+          ],
+          "median": 14.0
+        }
+      },
+      "BenchmarkStreamEcho32": {
+        "ns/op": {
+          "samples": [
+            200978.0,
+            202887.0,
+            202594.0,
+            257927.0
+          ],
+          "median": 202740.5
+        },
+        "MB/s": {
+          "samples": [
+            40.76,
+            40.38,
+            40.44,
+            31.76
+          ],
+          "median": 40.41
+        },
+        "B/op": {
+          "samples": [
+            22778.0,
+            22762.0,
+            22771.0,
+            22766.0
+          ],
+          "median": 22768.5
+        },
+        "allocs/op": {
+          "samples": [
+            304.0,
+            304.0,
+            304.0,
+            304.0
+          ],
+          "median": 304.0
+        }
+      }
+    },
+    "allocator": {
+      "BenchmarkAlloc": {
+        "ns/op": {
+          "samples": [
+            9.738,
+            9.655,
+            9.758,
+            11.81
+          ],
+          "median": 9.748
+        },
+        "B/op": {
+          "samples": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        },
+        "allocs/op": {
+          "samples": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        }
+      },
+      "BenchmarkConnSmux": {
+        "ns/op": {
+          "samples": [
+            30684.0,
+            30039.0,
+            29566.0,
+            36983.0
+          ],
+          "median": 30361.5
+        },
+        "MB/s": {
+          "samples": [
+            4271.63,
+            4363.46,
+            4433.26,
+            3544.15
+          ],
+          "median": 4317.545
+        },
+        "B/op": {
+          "samples": [
+            1037.0,
+            841.0,
+            1026.0,
+            938.0
+          ],
+          "median": 982.0
+        },
+        "allocs/op": {
+          "samples": [
+            12.0,
+            12.0,
+            12.0,
+            12.0
+          ],
+          "median": 12.0
+        }
+      },
+      "BenchmarkStreamFootprint/Idle": {
+        "ns/op": {
+          "samples": [
+            232.2,
+            230.8,
+            232.4,
+            280.3
+          ],
+          "median": 232.3
+        },
+        "B/op": {
+          "samples": [
+            944.0,
+            944.0,
+            944.0,
+            944.0
+          ],
+          "median": 944.0
+        },
+        "allocs/op": {
+          "samples": [
+            8.0,
+            8.0,
+            8.0,
+            8.0
+          ],
+          "median": 8.0
+        }
+      },
+      "BenchmarkStreamFootprint/OneFrame": {
+        "ns/op": {
+          "samples": [
+            255.3,
+            260.1,
+            260.5,
+            316.8
+          ],
+          "median": 260.3
+        },
+        "B/op": {
+          "samples": [
+            944.0,
+            944.0,
+            944.0,
+            944.0
+          ],
+          "median": 944.0
+        },
+        "allocs/op": {
+          "samples": [
+            8.0,
+            8.0,
+            8.0,
+            8.0
+          ],
+          "median": 8.0
+        }
+      },
+      "BenchmarkStreamFootprint/Burst16": {
+        "ns/op": {
+          "samples": [
+            1005.0,
+            1003.0,
+            1016.0,
+            1182.0
+          ],
+          "median": 1010.5
+        },
+        "B/op": {
+          "samples": [
+            1841.0,
+            1841.0,
+            1841.0,
+            1841.0
+          ],
+          "median": 1841.0
+        },
+        "allocs/op": {
+          "samples": [
+            14.0,
+            14.0,
+            14.0,
+            14.0
+          ],
+          "median": 14.0
+        }
+      },
+      "BenchmarkStreamEcho32": {
+        "ns/op": {
+          "samples": [
+            197926.0,
+            196331.0,
+            204736.0,
+            254844.0
+          ],
+          "median": 201331.0
+        },
+        "MB/s": {
+          "samples": [
+            41.39,
+            41.73,
+            40.01,
+            32.15
+          ],
+          "median": 40.7
+        },
+        "B/op": {
+          "samples": [
+            22769.0,
+            22817.0,
+            22807.0,
+            22752.0
+          ],
+          "median": 22788.0
+        },
+        "allocs/op": {
+          "samples": [
+            304.0,
+            304.0,
+            304.0,
+            304.0
+          ],
+          "median": 304.0
+        }
+      }
+    },
+    "combined": {
+      "BenchmarkAlloc": {
+        "ns/op": {
+          "samples": [
+            9.314,
+            9.263,
+            9.341,
+            9.399
+          ],
+          "median": 9.3275
+        },
+        "B/op": {
+          "samples": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        },
+        "allocs/op": {
+          "samples": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        }
+      },
+      "BenchmarkConnSmux": {
+        "ns/op": {
+          "samples": [
+            29897.0,
+            30054.0,
+            29488.0,
+            30074.0
+          ],
+          "median": 29975.5
+        },
+        "MB/s": {
+          "samples": [
+            4384.16,
+            4361.17,
+            4444.97,
+            4358.38
+          ],
+          "median": 4372.665
+        },
+        "B/op": {
+          "samples": [
+            1061.0,
+            906.0,
+            838.0,
+            1053.0
+          ],
+          "median": 979.5
+        },
+        "allocs/op": {
+          "samples": [
+            12.0,
+            12.0,
+            12.0,
+            12.0
+          ],
+          "median": 12.0
+        }
+      },
+      "BenchmarkStreamFootprint/Idle": {
+        "ns/op": {
+          "samples": [
+            182.2,
+            184.6,
+            185.8,
+            185.2
+          ],
+          "median": 184.89999999999998
+        },
+        "B/op": {
+          "samples": [
+            848.0,
+            848.0,
+            848.0,
+            848.0
+          ],
+          "median": 848.0
+        },
+        "allocs/op": {
+          "samples": [
+            6.0,
+            6.0,
+            6.0,
+            6.0
+          ],
+          "median": 6.0
+        }
+      },
+      "BenchmarkStreamFootprint/OneFrame": {
+        "ns/op": {
+          "samples": [
+            222.3,
+            229.4,
+            227.6,
+            226.8
+          ],
+          "median": 227.2
+        },
+        "B/op": {
+          "samples": [
+            864.0,
+            864.0,
+            864.0,
+            864.0
+          ],
+          "median": 864.0
+        },
+        "allocs/op": {
+          "samples": [
+            7.0,
+            7.0,
+            7.0,
+            7.0
+          ],
+          "median": 7.0
+        }
+      },
+      "BenchmarkStreamFootprint/Burst16": {
+        "ns/op": {
+          "samples": [
+            780.2,
+            769.1,
+            798.2,
+            783.9
+          ],
+          "median": 782.05
+        },
+        "B/op": {
+          "samples": [
+            1089.0,
+            1089.0,
+            1089.0,
+            1089.0
+          ],
+          "median": 1089.0
+        },
+        "allocs/op": {
+          "samples": [
+            10.0,
+            10.0,
+            10.0,
+            10.0
+          ],
+          "median": 10.0
+        }
+      },
+      "BenchmarkStreamEcho32": {
+        "ns/op": {
+          "samples": [
+            194140.0,
+            196278.0,
+            198103.0,
+            200507.0
+          ],
+          "median": 197190.5
+        },
+        "MB/s": {
+          "samples": [
+            42.2,
+            41.74,
+            41.35,
+            40.86
+          ],
+          "median": 41.545
+        },
+        "B/op": {
+          "samples": [
+            22773.0,
+            22791.0,
+            22756.0,
+            22756.0
+          ],
+          "median": 22764.5
+        },
+        "allocs/op": {
+          "samples": [
+            304.0,
+            304.0,
+            304.0,
+            304.0
+          ],
+          "median": 304.0
+        }
+      }
+    },
+    "ring": {
+      "BenchmarkAlloc": {
+        "ns/op": {
+          "samples": [
+            10.31,
+            10.36,
+            10.35,
+            10.21
+          ],
+          "median": 10.33
+        },
+        "B/op": {
+          "samples": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        },
+        "allocs/op": {
+          "samples": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        }
+      },
+      "BenchmarkConnSmux": {
+        "ns/op": {
+          "samples": [
+            30276.0,
+            29693.0,
+            30131.0,
+            29967.0
+          ],
+          "median": 30049.0
+        },
+        "MB/s": {
+          "samples": [
+            4329.27,
+            4414.25,
+            4350.12,
+            4373.89
+          ],
+          "median": 4362.005
+        },
+        "B/op": {
+          "samples": [
+            835.0,
+            836.0,
+            837.0,
+            1203.0
+          ],
+          "median": 836.5
+        },
+        "allocs/op": {
+          "samples": [
+            12.0,
+            12.0,
+            12.0,
+            12.0
+          ],
+          "median": 12.0
+        }
+      },
+      "BenchmarkStreamFootprint/Idle": {
+        "ns/op": {
+          "samples": [
+            189.6,
+            190.7,
+            180.2,
+            192.6
+          ],
+          "median": 190.14999999999998
+        },
+        "B/op": {
+          "samples": [
+            848.0,
+            848.0,
+            848.0,
+            848.0
+          ],
+          "median": 848.0
+        },
+        "allocs/op": {
+          "samples": [
+            6.0,
+            6.0,
+            6.0,
+            6.0
+          ],
+          "median": 6.0
+        }
+      },
+      "BenchmarkStreamFootprint/OneFrame": {
+        "ns/op": {
+          "samples": [
+            230.6,
+            231.6,
+            224.5,
+            265.6
+          ],
+          "median": 231.1
+        },
+        "B/op": {
+          "samples": [
+            864.0,
+            864.0,
+            864.0,
+            864.0
+          ],
+          "median": 864.0
+        },
+        "allocs/op": {
+          "samples": [
+            7.0,
+            7.0,
+            7.0,
+            7.0
+          ],
+          "median": 7.0
+        }
+      },
+      "BenchmarkStreamFootprint/Burst16": {
+        "ns/op": {
+          "samples": [
+            795.6,
+            823.4,
+            789.0,
+            930.6
+          ],
+          "median": 809.5
+        },
+        "B/op": {
+          "samples": [
+            1089.0,
+            1089.0,
+            1089.0,
+            1089.0
+          ],
+          "median": 1089.0
+        },
+        "allocs/op": {
+          "samples": [
+            10.0,
+            10.0,
+            10.0,
+            10.0
+          ],
+          "median": 10.0
+        }
+      },
+      "BenchmarkStreamEcho32": {
+        "ns/op": {
+          "samples": [
+            197908.0,
+            195795.0,
+            197749.0,
+            251182.0
+          ],
+          "median": 197828.5
+        },
+        "MB/s": {
+          "samples": [
+            41.39,
+            41.84,
+            41.43,
+            32.61
+          ],
+          "median": 41.41
+        },
+        "B/op": {
+          "samples": [
+            22818.0,
+            22828.0,
+            22754.0,
+            22749.0
+          ],
+          "median": 22786.0
+        },
+        "allocs/op": {
+          "samples": [
+            304.0,
+            305.0,
+            304.0,
+            304.0
+          ],
+          "median": 304.0
+        }
+      }
+    },
+    "before": {
+      "BenchmarkReceivePaths/ordered/heap-only-true": {
+        "ns/op": {
+          "samples": [
+            152.8,
+            143.3
+          ],
+          "median": 148.05
+        },
+        "MB/s": {
+          "samples": [
+            8676.8,
+            9256.08
+          ],
+          "median": 8966.439999999999
+        },
+        "B/op": {
+          "samples": [
+            184.0,
+            184.0
+          ],
+          "median": 184.0
+        },
+        "allocs/op": {
+          "samples": [
+            3.0,
+            3.0
+          ],
+          "median": 3.0
+        }
+      },
+      "BenchmarkReceivePaths/ordered/heap-only-false": {
+        "ns/op": {
+          "samples": [
+            61.87,
+            58.32
+          ],
+          "median": 60.095
+        },
+        "MB/s": {
+          "samples": [
+            21431.95,
+            22736.46
+          ],
+          "median": 22084.205
+        },
+        "B/op": {
+          "samples": [
+            24.0,
+            24.0
+          ],
+          "median": 24.0
+        },
+        "allocs/op": {
+          "samples": [
+            1.0,
+            1.0
+          ],
+          "median": 1.0
+        }
+      },
+      "BenchmarkReceivePaths/gap/heap-only-true": {
+        "ns/op": {
+          "samples": [
+            88.9,
+            84.6
+          ],
+          "median": 86.75
+        },
+        "B/op": {
+          "samples": [
+            160.0,
+            160.0
+          ],
+          "median": 160.0
+        },
+        "allocs/op": {
+          "samples": [
+            2.0,
+            2.0
+          ],
+          "median": 2.0
+        }
+      },
+      "BenchmarkReceivePaths/gap/heap-only-false": {
+        "ns/op": {
+          "samples": [
+            5.899,
+            5.798
+          ],
+          "median": 5.8485
+        },
+        "B/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        },
+        "allocs/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        }
+      },
+      "BenchmarkReceivePaths/full/heap-only-true": {
+        "ns/op": {
+          "samples": [
+            87.29,
+            84.33
+          ],
+          "median": 85.81
+        },
+        "B/op": {
+          "samples": [
+            160.0,
+            160.0
+          ],
+          "median": 160.0
+        },
+        "allocs/op": {
+          "samples": [
+            2.0,
+            2.0
+          ],
+          "median": 2.0
+        }
+      },
+      "BenchmarkReceivePaths/full/heap-only-false": {
+        "ns/op": {
+          "samples": [
+            5.647,
+            5.516
+          ],
+          "median": 5.5815
+        },
+        "B/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        },
+        "allocs/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        }
+      },
+      "BenchmarkReceivePaths/reverse-64/heap-only-true": {
+        "ns/op": {
+          "samples": [
+            26014.0,
+            26285.0
+          ],
+          "median": 26149.5
+        },
+        "MB/s": {
+          "samples": [
+            3262.18,
+            3228.63
+          ],
+          "median": 3245.4049999999997
+        },
+        "B/op": {
+          "samples": [
+            21886.0,
+            21886.0
+          ],
+          "median": 21886.0
+        },
+        "allocs/op": {
+          "samples": [
+            318.0,
+            318.0
+          ],
+          "median": 318.0
+        }
+      },
+      "BenchmarkReceivePaths/reverse-64/heap-only-false": {
+        "ns/op": {
+          "samples": [
+            15411.0,
+            15327.0
+          ],
+          "median": 15369.0
+        },
+        "MB/s": {
+          "samples": [
+            5506.56,
+            5536.89
+          ],
+          "median": 5521.725
+        },
+        "B/op": {
+          "samples": [
+            11632.0,
+            11633.0
+          ],
+          "median": 11632.5
+        },
+        "allocs/op": {
+          "samples": [
+            190.0,
+            190.0
+          ],
+          "median": 190.0
+        }
+      },
+      "BenchmarkRingTurnover/Small": {
+        "ns/op": {
+          "samples": [
+            13.95,
+            13.98
+          ],
+          "median": 13.965
+        },
+        "B/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        },
+        "allocs/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        }
+      },
+      "BenchmarkRingTurnover/Large": {
+        "ns/op": {
+          "samples": [
+            15.4,
+            15.07
+          ],
+          "median": 15.235
+        },
+        "B/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        },
+        "allocs/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        }
+      }
+    },
+    "after": {
+      "BenchmarkReceivePaths/ordered/heap-only-true": {
+        "ns/op": {
+          "samples": [
+            144.5,
+            148.2
+          ],
+          "median": 146.35
+        },
+        "MB/s": {
+          "samples": [
+            9177.1,
+            8946.78
+          ],
+          "median": 9061.94
+        },
+        "B/op": {
+          "samples": [
+            184.0,
+            184.0
+          ],
+          "median": 184.0
+        },
+        "allocs/op": {
+          "samples": [
+            3.0,
+            3.0
+          ],
+          "median": 3.0
+        }
+      },
+      "BenchmarkReceivePaths/ordered/heap-only-false": {
+        "ns/op": {
+          "samples": [
+            57.84,
+            58.04
+          ],
+          "median": 57.94
+        },
+        "MB/s": {
+          "samples": [
+            22923.54,
+            22846.39
+          ],
+          "median": 22884.965
+        },
+        "B/op": {
+          "samples": [
+            24.0,
+            24.0
+          ],
+          "median": 24.0
+        },
+        "allocs/op": {
+          "samples": [
+            1.0,
+            1.0
+          ],
+          "median": 1.0
+        }
+      },
+      "BenchmarkReceivePaths/gap/heap-only-true": {
+        "ns/op": {
+          "samples": [
+            86.84,
+            88.63
+          ],
+          "median": 87.735
+        },
+        "B/op": {
+          "samples": [
+            160.0,
+            160.0
+          ],
+          "median": 160.0
+        },
+        "allocs/op": {
+          "samples": [
+            2.0,
+            2.0
+          ],
+          "median": 2.0
+        }
+      },
+      "BenchmarkReceivePaths/gap/heap-only-false": {
+        "ns/op": {
+          "samples": [
+            5.313,
+            5.26
+          ],
+          "median": 5.2865
+        },
+        "B/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        },
+        "allocs/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        }
+      },
+      "BenchmarkReceivePaths/full/heap-only-true": {
+        "ns/op": {
+          "samples": [
+            90.52,
+            89.7
+          ],
+          "median": 90.11
+        },
+        "B/op": {
+          "samples": [
+            160.0,
+            160.0
+          ],
+          "median": 160.0
+        },
+        "allocs/op": {
+          "samples": [
+            2.0,
+            2.0
+          ],
+          "median": 2.0
+        }
+      },
+      "BenchmarkReceivePaths/full/heap-only-false": {
+        "ns/op": {
+          "samples": [
+            5.119,
+            4.983
+          ],
+          "median": 5.051
+        },
+        "B/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        },
+        "allocs/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        }
+      },
+      "BenchmarkReceivePaths/reverse-64/heap-only-true": {
+        "ns/op": {
+          "samples": [
+            26969.0,
+            27707.0
+          ],
+          "median": 27338.0
+        },
+        "MB/s": {
+          "samples": [
+            3146.76,
+            3062.88
+          ],
+          "median": 3104.82
+        },
+        "B/op": {
+          "samples": [
+            21886.0,
+            21886.0
+          ],
+          "median": 21886.0
+        },
+        "allocs/op": {
+          "samples": [
+            318.0,
+            318.0
+          ],
+          "median": 318.0
+        }
+      },
+      "BenchmarkReceivePaths/reverse-64/heap-only-false": {
+        "ns/op": {
+          "samples": [
+            15017.0,
+            15839.0
+          ],
+          "median": 15428.0
+        },
+        "MB/s": {
+          "samples": [
+            5651.25,
+            5357.88
+          ],
+          "median": 5504.5650000000005
+        },
+        "B/op": {
+          "samples": [
+            11632.0,
+            11634.0
+          ],
+          "median": 11633.0
+        },
+        "allocs/op": {
+          "samples": [
+            190.0,
+            190.0
+          ],
+          "median": 190.0
+        }
+      },
+      "BenchmarkRingTurnover/Small": {
+        "ns/op": {
+          "samples": [
+            13.33,
+            13.4
+          ],
+          "median": 13.365
+        },
+        "B/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        },
+        "allocs/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        }
+      },
+      "BenchmarkRingTurnover/Large": {
+        "ns/op": {
+          "samples": [
+            14.04,
+            14.25
+          ],
+          "median": 14.145
+        },
+        "B/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        },
+        "allocs/op": {
+          "samples": [
+            0.0,
+            0.0
+          ],
+          "median": 0.0
+        }
+      }
+    }
+  },
+  "held": {
+    "base": [
+      {
+        "fixture": "two smux v2 endpoints over a process-local pipe",
+        "live_heap_delta": 193563024,
+        "opens_per_s": 203651.6699477666,
+        "per_endpoint": 100000,
+        "verified_streams": 101
+      },
+      {
+        "fixture": "two smux v2 endpoints over a process-local pipe",
+        "live_heap_delta": 193559448,
+        "opens_per_s": 209480.67294442817,
+        "per_endpoint": 100000,
+        "verified_streams": 101
+      }
+    ],
+    "new": [
+      {
+        "fixture": "two smux v2 endpoints over a process-local pipe",
+        "live_heap_delta": 174359784,
+        "opens_per_s": 215737.87427155676,
+        "per_endpoint": 100000,
+        "verified_streams": 101
+      },
+      {
+        "fixture": "two smux v2 endpoints over a process-local pipe",
+        "live_heap_delta": 174361088,
+        "opens_per_s": 217065.27560703157,
+        "per_endpoint": 100000,
+        "verified_streams": 101
+      }
+    ]
+  },
+  "udp": {
+    "base": [
+      {
+        "bytes": 33554432,
+        "echoes": 200,
+        "mbps": 3033.195898969273,
+        "p50_us": 25,
+        "p99_us": 49,
+        "sha256": "9e3d507978996055b1dd7dc4a47c2580b3b0f2a864ab239d7560998db857841a"
+      },
+      {
+        "bytes": 33554432,
+        "echoes": 200,
+        "mbps": 3887.1390529952846,
+        "p50_us": 27,
+        "p99_us": 49,
+        "sha256": "9e3d507978996055b1dd7dc4a47c2580b3b0f2a864ab239d7560998db857841a"
+      }
+    ],
+    "new": [
+      {
+        "bytes": 33554432,
+        "echoes": 200,
+        "mbps": 4279.0209936684905,
+        "p50_us": 26,
+        "p99_us": 40,
+        "sha256": "9e3d507978996055b1dd7dc4a47c2580b3b0f2a864ab239d7560998db857841a"
+      },
+      {
+        "bytes": 33554432,
+        "echoes": 200,
+        "mbps": 4197.835560347503,
+        "p50_us": 26,
+        "p99_us": 37,
+        "sha256": "9e3d507978996055b1dd7dc4a47c2580b3b0f2a864ab239d7560998db857841a"
+      }
+    ]
+  },
+  "test_executables": {
+    "combined.test": "7597b52d2a75202c168c6bd2fd96250f5fe708f8c3d5dffc8e156a15698b34ac",
+    "base-udp": "275467f9faf28c73d64d470d042f0e7f15f1ea2ac06eba2bfd8e888f5ce9b28f",
+    "after-kcp.test": "7384ce0dfb35ef8ff32425e11478f32f62db798b706eb57a2fec97b5b98203b4",
+    "base-held": "6fe966e7738944f64090d6157c649b61be220a9a19ee2237d60503b49229c8fd",
+    "old.test": "cc103f720e8d1e1c7cfbb67beb7a3a3aa2c58c4f3d783abbfa8c60fdeb20ddb6",
+    "bench-fixture": "c316c68cc85f6fd3bc5424c5f42f7420d612ffe488181e057c1e550242060dd2",
+    "ring.test": "18465f4ca45b5fb27599f8d5f1eb3a180f49fe81be3ed651372f711c3d381314",
+    "new-udp": "f7d0cc3df2abe0c212dda80e2f69a6fb91ac3dd96181961d47b7a2409d90f653",
+    "new-held": "e02ec5f93c783afcbd2201d8a902235f43af9b6d1405e572396e691ee2e20866",
+    "before-kcp.test": "b26ea0376249d76027ed4a81c55d879d5b69b50c8900c8cc090c457f79c356bb",
+    "allocator.test": "dfde0b1c203920bf71a923376215dfe1b09c0c9bf7201945cd54960e053e8651"
+  },
+  "statement_coverage": {
+    "root-integration": "54.2%",
+    "smux": "88.6%",
+    "kcp": "88.5%"
+  }
+}
