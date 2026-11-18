@@ -96,83 +96,57 @@ type stream struct {
 	chUpdate     chan struct{} // notify of remote data consuming and window update
 }
 
-// bufferRing retains pooled receive slices in FIFO order with small on-demand metadata
-// capacity.
+// bufferRing owns queued allocator handles. Only the oldest frame can be
+// partially consumed, so one offset serves the entire ring.
 type bufferRing struct {
-	// Unread payload slices in FIFO order; their allocator handles live in heads.
-	bufs [][]byte
-	// Original allocator handles used to recycle partially consumed slices correctly.
-	heads []*[]byte
-	// Index of the oldest unread slice.
-	head int
-	// Next insertion slot; growth preserves logical FIFO order.
-	tail int
-	// Number of live retained slices, separate from ring capacity.
-	size int
+	frames     []*[]byte
+	head, size int
+	offset     int
 }
 
-// newBufferRing starts with small metadata storage so idle streams do not retain the full
-// receive ceiling.
-func newBufferRing(capacity int) bufferRing {
-	if capacity < 1 {
-		capacity = 1
-	}
-	return bufferRing{
-		bufs:  make([][]byte, capacity),
-		heads: make([]*[]byte, capacity),
-	}
-}
+func (r *bufferRing) len() int { return r.size }
 
-// len reports retained slices; callers use the stream buffer lock to protect mutation.
-func (r *bufferRing) len() int {
-	return r.size
-}
-
-// grow expands metadata while preserving unread FIFO order and pooled slice ownership.
-func (r *bufferRing) grow() {
-	newCap := len(r.bufs) * 2
-	if newCap < 1 {
-		newCap = 1
+// push grows the zero-value ring on the first frame. Capacities are powers of
+// two, so wraparound needs only a mask. Growth preserves the oldest offset.
+func (r *bufferRing) push(frame *[]byte) {
+	if r.size == len(r.frames) {
+		frames := make([]*[]byte, max(2, 2*r.size))
+		n := copy(frames, r.frames[r.head:])
+		copy(frames[n:], r.frames[:r.head])
+		r.frames = frames
+		r.head = 0
 	}
-	newBufs := make([][]byte, newCap)
-	newHeads := make([]*[]byte, newCap)
-	for i := 0; i < r.size; i++ {
-		idx := (r.head + i) % len(r.bufs)
-		newBufs[i] = r.bufs[idx]
-		newHeads[i] = r.heads[idx]
-	}
-	r.bufs = newBufs
-	r.heads = newHeads
-	r.head = 0
-	r.tail = r.size
-}
-
-// push enqueues a received slice and its allocator handle without copying the payload.
-func (r *bufferRing) push(buf []byte, head *[]byte) {
-	if r.size == len(r.bufs) {
-		r.grow()
-	}
-	r.bufs[r.tail] = buf
-	r.heads[r.tail] = head
-	r.tail = (r.tail + 1) % len(r.bufs)
+	r.frames[(r.head+r.size)&(len(r.frames)-1)] = frame
 	r.size++
 }
 
-// pop releases the oldest retained slice/reference and keeps empty-ring indices consistent.
-func (r *bufferRing) pop() (buf []byte, head *[]byte, ok bool) {
+// pop transfers the unread suffix and the original allocation to the caller.
+func (r *bufferRing) pop() ([]byte, *[]byte, bool) {
 	if r.size == 0 {
 		return nil, nil, false
 	}
-	buf = r.bufs[r.head]
-	head = r.heads[r.head]
-	r.bufs[r.head] = nil
-	r.heads[r.head] = nil
-	r.head = (r.head + 1) % len(r.bufs)
+	frame := r.frames[r.head]
+	buf := (*frame)[r.offset:]
+	r.frames[r.head] = nil
+	r.head = (r.head + 1) & (len(r.frames) - 1)
 	r.size--
+	r.offset = 0
+	return buf, frame, true
+}
+
+// read copies from at most one frame, returning its handle only when drained.
+func (r *bufferRing) read(dst []byte) int {
 	if r.size == 0 {
-		r.tail = r.head
+		return 0
 	}
-	return buf, head, true
+	frame := r.frames[r.head]
+	n := copy(dst, (*frame)[r.offset:])
+	r.offset += n
+	if r.offset == len(*frame) {
+		r.pop()
+		defaultAllocator.Put(frame)
+	}
+	return n
 }
 
 // newStream initializes and returns a new Stream.
@@ -187,8 +161,6 @@ func newStream(id uint32, frameSize int, sess *Session) *stream {
 	s.die = make(chan struct{})
 	s.chFinEvent = make(chan struct{})
 	s.peerWindow = initialPeerWindow // set to initial window size
-	// pre-allocate ring buffer to reduce allocations during data transfer
-	s.bufferRing = newBufferRing(2)
 	s.receiveWindow = uint32(sess.config.MaxStreamBuffer)
 	if sess.config.AdaptiveReceive {
 		s.receiveWindow = uint32(min(65536, sess.config.MaxStreamBuffer))
@@ -240,22 +212,7 @@ func (s *stream) tryReadV1(b []byte) (n int, err error) {
 
 	// A critical section to copy data from buffers to b
 	s.bufferLock.Lock()
-	if s.bufferRing.len() > 0 {
-		n = copy(b, s.bufferRing.bufs[s.bufferRing.head])
-		s.bufferRing.bufs[s.bufferRing.head] = s.bufferRing.bufs[s.bufferRing.head][n:]
-
-		// recycle buffer when fully consumed
-		if len(s.bufferRing.bufs[s.bufferRing.head]) == 0 {
-			defaultAllocator.Put(s.bufferRing.heads[s.bufferRing.head])
-			s.bufferRing.bufs[s.bufferRing.head] = nil
-			s.bufferRing.heads[s.bufferRing.head] = nil
-			s.bufferRing.head = (s.bufferRing.head + 1) % len(s.bufferRing.bufs)
-			s.bufferRing.size--
-			if s.bufferRing.size == 0 {
-				s.bufferRing.tail = s.bufferRing.head
-			}
-		}
-	}
+	n = s.bufferRing.read(b)
 	s.bufferLock.Unlock()
 
 	// return tokens to session to allow more data to be received
@@ -283,22 +240,7 @@ func (s *stream) tryReadV2(b []byte) (n int, err error) {
 	var notifyConsumed uint32
 	var notify bool
 	s.bufferLock.Lock()
-	if s.bufferRing.len() > 0 {
-		n = copy(b, s.bufferRing.bufs[s.bufferRing.head])
-		s.bufferRing.bufs[s.bufferRing.head] = s.bufferRing.bufs[s.bufferRing.head][n:]
-
-		// recycle buffer when fully consumed
-		if len(s.bufferRing.bufs[s.bufferRing.head]) == 0 {
-			defaultAllocator.Put(s.bufferRing.heads[s.bufferRing.head])
-			s.bufferRing.bufs[s.bufferRing.head] = nil
-			s.bufferRing.heads[s.bufferRing.head] = nil
-			s.bufferRing.head = (s.bufferRing.head + 1) % len(s.bufferRing.bufs)
-			s.bufferRing.size--
-			if s.bufferRing.size == 0 {
-				s.bufferRing.tail = s.bufferRing.head
-			}
-		}
-	}
+	n = s.bufferRing.read(b)
 
 	// In an ideal environment:
 	// If more than half of the buffer has been consumed, send a read ACK to the peer.
@@ -929,7 +871,7 @@ func (s *stream) RemoteAddr() net.Addr {
 func (s *stream) pushBytes(pbuf *[]byte) {
 	s.bufferLock.Lock()
 	defer s.bufferLock.Unlock()
-	s.bufferRing.push(*pbuf, pbuf)
+	s.bufferRing.push(pbuf)
 }
 
 // recycleTokens transform remaining bytes to tokens(will truncate buffer)

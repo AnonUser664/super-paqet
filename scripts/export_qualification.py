@@ -5,6 +5,7 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 from stress_links import PROFILES
 
@@ -13,6 +14,14 @@ from stress_links import PROFILES
 # failure.
 def load(path):
     return json.loads(Path(path).read_text())
+
+
+def received_mbit(counter):
+    """A receiver rate used for acceptance must be a finite, nonnegative number."""
+    value = counter["bits_per_second"]
+    if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+        raise ValueError("invalid receiver bits_per_second")
+    return value / 1e6
 
 
 # workloads: Separate actual workload result entries from setup controls and retain the
@@ -24,10 +33,10 @@ def workloads(results):
             raise ValueError('unexpected workload or warmup errors')
         if 'iperf' in result:
             end=result['end']
-            row={'iperf':result['iperf'],'received_mbit':end['sum_received']['bits_per_second']/1e6,'cpu_cores':result.get('tunnel_cpu_cores')}
+            row={'iperf':result['iperf'],'received_mbit':received_mbit(end['sum_received']),'cpu_cores':result.get('tunnel_cpu_cores')}
             if result['iperf']=='bidirectional':
                 if result.get('method')!='concurrent_unidirectional':raise ValueError('invalid legacy duplex method')
-                row['reverse_received_mbit']=end['sum_received_bidir_reverse']['bits_per_second']/1e6
+                row['reverse_received_mbit']=received_mbit(end['sum_received_bidir_reverse'])
                 for direction in result['direction_reports']:
                     if any(stream['receiver']['bytes']==0 for stream in direction['end']['streams']):raise ValueError('duplex receiver stream carried no measured bytes')
             summary.append(row)

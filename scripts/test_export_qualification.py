@@ -12,3 +12,8 @@ class WorkloadAcceptance(unittest.TestCase):
     def test_accepts_older_success_record_without_warmup_fields(self):
         rows = [{"requests": 10, "errors": 0}]
         self.assertEqual(workloads(rows), rows)
+
+    def test_invalid_receiver_rate_cannot_pass_bulk_threshold(self):
+        for value in (float("nan"), float("inf"), -1, True):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                workloads([{"iperf": "upload", "end": {"sum_received": {"bits_per_second": value}}}])

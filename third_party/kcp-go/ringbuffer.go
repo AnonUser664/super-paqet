@@ -27,7 +27,7 @@ package kcp
 
 const (
 	RINGBUFFER_MIN = 8    // minimum ring buffer capacity
-	RINGBUFFER_EXP = 1024 // growth threshold: below this, double; above this, grow by 25%
+	RINGBUFFER_EXP = 1024 // growth threshold: below this, double; at or above this, grow by 10%
 )
 
 // RingBuffer is a generic ring (circular) buffer that supports dynamic resizing.
@@ -63,31 +63,33 @@ func (r *RingBuffer[T]) Len() int {
 // Push adds an element to the tail of the ring.
 // If the ring is full, it will grow automatically.
 func (r *RingBuffer[T]) Push(v T) {
-	if r.IsFull() {
+	next := r.nextIndex(r.tail)
+	if next == r.head {
 		r.grow()
+		next = r.tail + 1 // grow linearizes the live elements at index zero.
 	}
 	r.elements[r.tail] = v
-	r.tail = (r.tail + 1) % len(r.elements)
+	r.tail = next
 }
 
 // Pop removes and returns the element from the head of the ring.
 // It returns the zero value and false if the ring is empty.
 func (r *RingBuffer[T]) Pop() (T, bool) {
 	var zero T
-	if r.Len() == 0 {
+	if r.IsEmpty() {
 		return zero, false
 	}
 	value := r.elements[r.head]
-	// Optional: clear the slot to avoid retaining references
+	// Release references held by the dequeued element.
 	r.elements[r.head] = zero
-	r.head = (r.head + 1) % len(r.elements)
+	r.head = r.nextIndex(r.head)
 	return value, true
 }
 
 // Peek returns the element at the head of the ring without removing it.
 // It returns the zero value and false if the ring is empty.
 func (r *RingBuffer[T]) Peek() (*T, bool) {
-	if r.Len() == 0 {
+	if r.IsEmpty() {
 		return nil, false
 	}
 	return &r.elements[r.head], true
@@ -108,6 +110,9 @@ func (r *RingBuffer[T]) At(offset int) (*T, bool) {
 // Discard discards the first N elements from the ring buffer.
 // Returns the number of elements that are actually discarded (<= n).
 func (r *RingBuffer[T]) Discard(n int) int {
+	if n <= 0 {
+		return 0
+	}
 	currentLen := r.Len()
 	n = min(n, currentLen)
 	if n == currentLen {
@@ -133,7 +138,7 @@ func (r *RingBuffer[T]) Discard(n int) int {
 // applying the provided function. If the function returns false,
 // iteration stops early.
 func (r *RingBuffer[T]) ForEach(fn func(*T) bool) {
-	if r.Len() == 0 {
+	if r.IsEmpty() {
 		return
 	}
 	if r.head < r.tail {
@@ -162,7 +167,7 @@ func (r *RingBuffer[T]) ForEach(fn func(*T) bool) {
 // applying the provided function. If the function returns false,
 // iteration stops early.
 func (r *RingBuffer[T]) ForEachReverse(fn func(*T) bool) {
-	if r.Len() == 0 {
+	if r.IsEmpty() {
 		return
 	}
 
@@ -219,7 +224,17 @@ func (r *RingBuffer[T]) MaxLen() int {
 
 // IsFull returns true if the ring buffer is full (tail + 1 == head).
 func (r *RingBuffer[T]) IsFull() bool {
-	return (r.tail+1)%len(r.elements) == r.head
+	return r.nextIndex(r.tail) == r.head
+}
+
+// nextIndex advances by exactly one slot. A comparison handles wraparound
+// even for the non-power-of-two capacities used after large growth.
+func (r *RingBuffer[T]) nextIndex(index int) int {
+	index++
+	if index >= len(r.elements) {
+		return 0
+	}
+	return index
 }
 
 // grow increases the ring buffer's capacity when full.

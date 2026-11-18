@@ -27,22 +27,12 @@ package smux
 
 import (
 	"errors"
+	"math/bits"
 	"sync"
 )
 
-var (
-	// defaultAllocator shares reusable bounded mux frame storage across stream operations.
-	defaultAllocator *Allocator
-	// debruijinPos maps bit patterns to size classes so buffer selection avoids a per-allocation
-	// search.
-	debruijinPos = [...]byte{0, 9, 1, 10, 13, 21, 2, 29, 11, 14, 16, 18, 22, 25, 3, 30, 8, 12, 20, 28, 15, 17, 24, 7, 19, 27, 23, 6, 26, 5, 4, 31}
-)
-
-// init registers command options or initializes module-wide lookup/pool state once before
-// runtime work begins.
-func init() {
-	defaultAllocator = NewAllocator()
-}
+// defaultAllocator shares receive buffers among sessions.
+var defaultAllocator = NewAllocator()
 
 // Allocator for incoming frames, optimized to prevent overwriting after zeroing
 type Allocator struct {
@@ -72,13 +62,8 @@ func (alloc *Allocator) Get(size int) *[]byte {
 		return nil
 	}
 
-	bits := msb(size)
-	if size == 1<<bits {
-		p := alloc.buffers[bits].Get().(*[]byte)
-		*p = (*p)[:size]
-		return p
-	}
-	p := alloc.buffers[bits+1].Get().(*[]byte)
+	// ceil(log2(size)) picks the smallest class that holds the frame.
+	p := alloc.buffers[bits.Len(uint(size-1))].Get().(*[]byte)
 	*p = (*p)[:size]
 	return p
 }
@@ -89,22 +74,10 @@ func (alloc *Allocator) Put(p *[]byte) error {
 	if p == nil {
 		return errors.New("allocator Put() incorrect buffer size")
 	}
-	bits := msb(cap(*p))
-	if cap(*p) == 0 || cap(*p) > 65536 || cap(*p) != 1<<bits {
+	size := cap(*p)
+	if size == 0 || size > 65536 || size&(size-1) != 0 {
 		return errors.New("allocator Put() incorrect buffer size")
 	}
-	alloc.buffers[bits].Put(p)
+	alloc.buffers[bits.TrailingZeros(uint(size))].Put(p)
 	return nil
-}
-
-// msb return the pos of most significiant bit
-// http://supertech.csail.mit.edu/papers/debruijn.pdf
-func msb(size int) byte {
-	v := uint32(size)
-	v |= v >> 1
-	v |= v >> 2
-	v |= v >> 4
-	v |= v >> 8
-	v |= v >> 16
-	return debruijinPos[(v*0x07C4ACDD)>>27]
 }

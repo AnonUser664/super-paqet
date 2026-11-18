@@ -26,8 +26,6 @@
 package smux
 
 import (
-	"math/bits"
-	"math/rand"
 	"testing"
 )
 
@@ -121,14 +119,6 @@ func TestAllocPutThenGet(t *testing.T) {
 	}
 }
 
-// BenchmarkMSB measures MSB with the fixture's workload; results must be interpreted with its
-// buffer and transport settings.
-func BenchmarkMSB(b *testing.B) {
-	for i := 0; i < b.N; i++ {
-		msb(rand.Int())
-	}
-}
-
 // BenchmarkAlloc measures Alloc with the fixture's workload; results must be interpreted with
 // its buffer and transport settings.
 func BenchmarkAlloc(b *testing.B) {
@@ -138,15 +128,21 @@ func BenchmarkAlloc(b *testing.B) {
 	}
 }
 
-// TestDebrujin checks Debrujin so a change cannot silently weaken the recorded regression
-// contract.
-func TestDebrujin(t *testing.T) {
-	for i := 1; i <= 65536; i++ {
-		a := int(msb(i))
-		b := bits.Len(uint(i))
-		if a+1 != b {
-			t.Fatal("debrujin")
-			return
+// Exercise the public allocator at every supported size, including both
+// neighbors of each class boundary. Returned buffers must be reusable.
+func TestAllocAllSizes(t *testing.T) {
+	alloc := NewAllocator()
+	capacity := 1
+	for size := 1; size <= 65536; size++ {
+		if size > capacity {
+			capacity *= 2
+		}
+		p := alloc.Get(size)
+		if p == nil || len(*p) != size || cap(*p) != capacity {
+			t.Fatalf("wrong buffer for size %d, expected capacity %d", size, capacity)
+		}
+		if err := alloc.Put(p); err != nil {
+			t.Fatal(err)
 		}
 	}
 }

@@ -77,3 +77,7 @@ They are not a production deployment.
   reliable delivery remain in the normal parser; malformed/FEC input cannot
   apply the timing sample. Deterministic regressions cover cumulative progress,
   duplicate retirement, retransmission, echo extensions and clock wrap.
+
+* The internal FIFO queues advance an index with a wraparound comparison.
+  Capacity can grow to non-power-of-two sizes. Negative discards remove zero
+  elements. These changes affect in-process queue bookkeeping only.

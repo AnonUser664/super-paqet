@@ -93,6 +93,7 @@ func main() {
 		}
 		emit(map[string]any{"udp_datagrams_verified": 7, "udp_max_bytes": 65507})
 	case "half-serve":
+		reply := bytes.Repeat([]byte("response"), 32768)
 		l, err := net.Listen("tcp", *addr)
 		if err != nil {
 			panic(err)
@@ -107,9 +108,10 @@ func main() {
 			go func() {
 				defer c.Close()
 				c.SetDeadline(time.Now().Add(15 * time.Second))
-				_, err := io.ReadAll(io.LimitReader(c, 1<<20))
-				if err == nil {
-					c.Write(bytes.Repeat([]byte("response"), 32768))
+				// Read one extra byte to distinguish EOF from an oversized request.
+				n, err := io.Copy(io.Discard, io.LimitReader(c, (1<<20)+1))
+				if err == nil && n <= 1<<20 {
+					c.Write(reply)
 				}
 			}()
 		}
@@ -126,11 +128,12 @@ func main() {
 		if err := c.(*net.TCPConn).CloseWrite(); err != nil {
 			panic(err)
 		}
-		got, err := io.ReadAll(c)
+		want := bytes.Repeat([]byte("response"), 32768)
+		got, err := io.ReadAll(io.LimitReader(c, int64(len(want))+1))
 		if err != nil {
 			panic(err)
 		}
-		if !bytes.Equal(got, bytes.Repeat([]byte("response"), 32768)) {
+		if !bytes.Equal(got, want) {
 			panic("half-close response truncated")
 		}
 		emit(map[string]any{"half_close_verified_bytes": len(got)})

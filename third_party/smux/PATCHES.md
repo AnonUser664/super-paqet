@@ -4,8 +4,9 @@ Local changes:
 * Optional directional FIN (`Config.HalfClose`, `Stream.CloseWrite`). Default
   remains the upstream full-close behavior. Both enterprise endpoints enable
   directional FIN. Outer smux framing is unchanged, but semantics differ.
-* Start per-stream receive rings at 2 entries; grow on demand. Avoid eight
-  preallocated entries for every idle stream.
+* Allocate the receive ring on the first frame. Keep one pooled buffer handle
+  per frame and one offset for the partially read head. A new stream allocates
+  no queue storage before its first incoming frame.
 * Small opening/control messages may use the existing priority class before
   application data. Flow-control accounting increments before enqueueing, so a
   fast reader's consumption update cannot outrun the writer's byte counter.

@@ -314,3 +314,14 @@ func TestRingForEachReverse(t *testing.T) {
 		t.Errorf("Expected count to be 10, got %d", count)
 	}
 }
+
+func TestRingDiscardNegativePreservesQueue(t *testing.T) {
+	r := NewRingBuffer[int](9)
+	r.Push(42)
+	if n := r.Discard(-1); n != 0 {
+		t.Fatalf("discarded %d", n)
+	}
+	if v, ok := r.Pop(); !ok || v != 42 {
+		t.Fatalf("remaining item: %d, %t", v, ok)
+	}
+}

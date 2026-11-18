@@ -11,9 +11,25 @@ import (
 	"net/http"
 	tkcp "paqet/internal/tnet/kcp"
 	"runtime"
+	"runtime/metrics"
 	"strconv"
 	"time"
 )
+
+// heapMetrics samples only the runtime counters exported by /metrics.
+// Objects plus unused span space, free spans and released spans comprise HeapSys.
+func heapMetrics() (objects, heapSys, collections uint64) {
+	samples := [...]metrics.Sample{
+		{Name: "/memory/classes/heap/objects:bytes"},
+		{Name: "/memory/classes/heap/unused:bytes"},
+		{Name: "/memory/classes/heap/free:bytes"},
+		{Name: "/memory/classes/heap/released:bytes"},
+		{Name: "/gc/cycles/total:gc-cycles"},
+	}
+	metrics.Read(samples[:])
+	objects = samples[0].Value.Uint64()
+	return objects, objects + samples[1].Value.Uint64() + samples[2].Value.Uint64() + samples[3].Value.Uint64(), samples[4].Value.Uint64()
+}
 
 // metrics exports process and carrier snapshots; expensive stream scans are bounded separately
 // by mux telemetry.
@@ -44,9 +60,8 @@ func (e *Engine) metrics(w http.ResponseWriter, r *http.Request) {
 		degraded = 1
 	}
 	fmt.Fprintf(w, "super_paqet_config_degraded %d\n", degraded)
-	var m runtime.MemStats
-	runtime.ReadMemStats(&m)
-	fmt.Fprintf(w, "super_paqet_heap_bytes %d\nsuper_paqet_heap_sys_bytes %d\nsuper_paqet_gc_total %d\n", m.HeapAlloc, m.HeapSys, m.NumGC)
+	objects, heapSys, collections := heapMetrics()
+	fmt.Fprintf(w, "super_paqet_heap_bytes %d\nsuper_paqet_heap_sys_bytes %d\nsuper_paqet_gc_total %d\n", objects, heapSys, collections)
 	stats := kcp.DefaultSnmp.Copy()
 	names, values := stats.Header(), stats.ToSlice()
 	for i, name := range names {
@@ -126,13 +141,14 @@ func (e *Engine) metrics(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for name, p := range view.peers {
-		fmt.Fprintf(w, "super_paqet_peer_pending_openings{peer=%s} %d\nsuper_paqet_peer_pending_opening_limit{peer=%s} %d\nsuper_paqet_peer_opening_rejected_total{peer=%s} %d\n", strconv.Quote(name), p.pendingOpenings.Load(), strconv.Quote(name), peerOpeningLimit(view.cfg), strconv.Quote(name), p.openingRejected.Load())
+		peerName := strconv.Quote(name)
+		fmt.Fprintf(w, "super_paqet_peer_pending_openings{peer=%s} %d\nsuper_paqet_peer_pending_opening_limit{peer=%s} %d\nsuper_paqet_peer_opening_rejected_total{peer=%s} %d\n", peerName, p.pendingOpenings.Load(), peerName, peerOpeningLimit(view.cfg), peerName, p.openingRejected.Load())
 		// Snapshot slot membership before writing to a potentially slow HTTP client.
 		p.mu.RLock()
 		slots := append([]*slot(nil), p.slots...)
 		p.mu.RUnlock()
 		for i, s := range slots {
-			labels := fmt.Sprintf("peer=%s,session=%s", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)))
+			labels := fmt.Sprintf("peer=%s,session=%s", peerName, strconv.Quote(strconv.Itoa(i)))
 			suspect, probing := 0, 0
 			if s.suspect.Load() {
 				suspect = 1
@@ -150,19 +166,20 @@ func (e *Engine) metrics(w http.ResponseWriter, r *http.Request) {
 			ready, negotiating, declined, failed, retry := s.migrationReadiness(c, time.Now())
 			fmt.Fprintf(w, "super_paqet_peer_migration_ready{%s} %d\nsuper_paqet_peer_migration_negotiating{%s} %d\nsuper_paqet_peer_migration_declined{%s} %d\nsuper_paqet_peer_migration_failed_batches{%s} %d\nsuper_paqet_peer_migration_retry_after_seconds{%s} %.3f\n", labels, ready, labels, negotiating, labels, declined, labels, failed, labels, retry)
 			if c != nil && !c.Session.IsClosed() {
-				fmt.Fprintf(w, "super_paqet_peer_conversation_id{peer=%s,session=%s} %d\nsuper_paqet_peer_source_port{peer=%s,session=%s} %d\n", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), c.UDPSession.GetConv(), strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), s.network.Port)
+				fmt.Fprintf(w, "super_paqet_peer_conversation_id{%s} %d\nsuper_paqet_peer_source_port{%s} %d\n", labels, c.UDPSession.GetConv(), labels, s.network.Port)
 				state := c.UDPSession.TransportStats()
-				fmt.Fprintf(w, "super_paqet_peer_rto_ms{peer=%s,session=%s} %d\n", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), state.RTO)
+				fmt.Fprintf(w, "super_paqet_peer_rto_ms{%s} %d\n", labels, state.RTO)
 				minWindow, maxWindow := c.Session.ReceiveWindowStats()
 				if maxWindow > 0 {
-					fmt.Fprintf(w, "super_paqet_peer_receive_window_min{peer=%s,session=%s} %d\nsuper_paqet_peer_receive_window_max{peer=%s,session=%s} %d\n", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), minWindow, strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), maxWindow)
+					fmt.Fprintf(w, "super_paqet_peer_receive_window_min{%s} %d\nsuper_paqet_peer_receive_window_max{%s} %d\n", labels, minWindow, labels, maxWindow)
 				}
-				fmt.Fprintf(w, "super_paqet_peer_send_window{peer=%s,session=%s} %d\nsuper_paqet_peer_pending{peer=%s,session=%s} %d\n", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), state.SendWindow, strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), state.Pending)
-				packets, drops := c.CurrentPacket().PacketStats()
-				fmt.Fprintf(w, "super_paqet_peer_tx_queue_retries_total{peer=%s,session=%s} %d\n", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), c.CurrentPacket().TXQueueRetries())
-				fmt.Fprintf(w, "super_paqet_peer_tx_queue_drops{peer=%s,session=%s} %d\n", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), c.CurrentPacket().TXDrops())
-				fmt.Fprintf(w, "super_paqet_peer_capture_packets{peer=%s,session=%s} %d\nsuper_paqet_peer_capture_drops{peer=%s,session=%s} %d\n", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), packets, strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), drops)
-				fmt.Fprintf(w, "super_paqet_peer_streams{peer=%s,session=%s} %d\nsuper_paqet_peer_rtt_ms{peer=%s,session=%s} %d\n", strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), c.Session.NumStreams(), strconv.Quote(name), strconv.Quote(strconv.Itoa(i)), c.UDPSession.GetSRTT())
+				fmt.Fprintf(w, "super_paqet_peer_send_window{%s} %d\nsuper_paqet_peer_pending{%s} %d\n", labels, state.SendWindow, labels, state.Pending)
+				packet := c.CurrentPacket()
+				packets, drops := packet.PacketStats()
+				fmt.Fprintf(w, "super_paqet_peer_tx_queue_retries_total{%s} %d\n", labels, packet.TXQueueRetries())
+				fmt.Fprintf(w, "super_paqet_peer_tx_queue_drops{%s} %d\n", labels, packet.TXDrops())
+				fmt.Fprintf(w, "super_paqet_peer_capture_packets{%s} %d\nsuper_paqet_peer_capture_drops{%s} %d\n", labels, packets, labels, drops)
+				fmt.Fprintf(w, "super_paqet_peer_streams{%s} %d\nsuper_paqet_peer_rtt_ms{%s} %d\n", labels, c.Session.NumStreams(), labels, c.UDPSession.GetSRTT())
 			}
 		}
 	}
