@@ -26,7 +26,6 @@
 package smux
 
 import (
-	"container/heap"
 	"fmt"
 	"math/rand"
 	"sync"
@@ -34,51 +33,24 @@ import (
 	"time"
 )
 
-// TestShaper checks Shaper so a change cannot silently weaken the recorded regression
-// contract.
-func TestShaper(t *testing.T) {
-	w1 := writeRequest{seq: 1}
-	w2 := writeRequest{seq: 2}
-	w3 := writeRequest{seq: 3}
-	w4 := writeRequest{seq: 4}
-	w5 := writeRequest{seq: 5}
-
-	var reqs shaperHeap
-	heap.Push(&reqs, w5)
-	heap.Push(&reqs, w4)
-	heap.Push(&reqs, w3)
-	heap.Push(&reqs, w2)
-	heap.Push(&reqs, w1)
-
-	for len(reqs) > 0 {
-		w := heap.Pop(&reqs).(writeRequest)
-		t.Log("sid:", w.frame.sid, "seq:", w.seq)
+// TestShaperHeapOrder checks class priority and ordering within each class.
+func TestShaperHeapOrder(t *testing.T) {
+	var requests shaperHeap
+	for _, req := range []writeRequest{
+		{class: CLSDATA, seq: 5},
+		{class: CLSCTRL, seq: 6},
+		{class: CLSDATA, seq: 3},
+		{class: CLSDATA, seq: 4},
+		{class: CLSCTRL, seq: 7},
+		{class: CLSDATA, seq: 2},
+		{class: CLSDATA, seq: 1},
+	} {
+		requests.push(req)
 	}
-}
-
-// TestShaper2 checks Shaper2 so a change cannot silently weaken the recorded regression
-// contract.
-func TestShaper2(t *testing.T) {
-	w1 := writeRequest{class: CLSDATA, seq: 1} // stream 0
-	w2 := writeRequest{class: CLSDATA, seq: 2}
-	w3 := writeRequest{class: CLSDATA, seq: 3}
-	w4 := writeRequest{class: CLSDATA, seq: 4}
-	w5 := writeRequest{class: CLSDATA, seq: 5}
-	w6 := writeRequest{class: CLSCTRL, seq: 6, frame: Frame{sid: 10}} // ctrl 1
-	w7 := writeRequest{class: CLSCTRL, seq: 7, frame: Frame{sid: 11}} // ctrl 2
-
-	var reqs shaperHeap
-	heap.Push(&reqs, w6)
-	heap.Push(&reqs, w5)
-	heap.Push(&reqs, w4)
-	heap.Push(&reqs, w3)
-	heap.Push(&reqs, w2)
-	heap.Push(&reqs, w1)
-	heap.Push(&reqs, w7)
-
-	for len(reqs) > 0 {
-		w := heap.Pop(&reqs).(writeRequest)
-		t.Log("sid:", w.frame.sid, "seq:", w.seq)
+	for _, want := range []uint32{6, 7, 1, 2, 3, 4, 5} {
+		if got := requests.pop().seq; got != want {
+			t.Fatalf("Pop sequence = %d, want %d", got, want)
+		}
 	}
 }
 
@@ -316,9 +288,6 @@ func TestShaperQueue_PopBoundary(t *testing.T) {
 	if len(sq.streams) != 1 {
 		t.Errorf("Expected 1 stream in map, got %d", len(sq.streams))
 	}
-	if sq.rrList.Len() != 1 {
-		t.Errorf("Expected 1 item in rrList, got %d", sq.rrList.Len())
-	}
 
 	// Pop 2 (Stream becomes empty)
 	req, ok = sq.Pop()
@@ -329,11 +298,8 @@ func TestShaperQueue_PopBoundary(t *testing.T) {
 	if len(sq.streams) != 0 {
 		t.Errorf("Expected 0 streams in map, got %d", len(sq.streams))
 	}
-	if sq.rrList.Len() != 0 {
-		t.Errorf("Expected 0 items in rrList, got %d", sq.rrList.Len())
-	}
-	if sq.next != nil {
-		t.Errorf("Expected next to be nil, got %v", sq.next)
+	if sq.beforeNext != nil || sq.tail != nil {
+		t.Error("Expected empty ring")
 	}
 
 	// Pop empty again
@@ -352,8 +318,7 @@ func TestShaperQueue_MultiStreamRemoval(t *testing.T) {
 	// Stream 20: 2 items
 	// Stream 30: 1 item
 	// Push order matters for Round Robin initial order if we push sequentially for new streams.
-	// NewShaperQueue appends to list.
-	// Order in list: 10, 20, 30
+	// The scheduler appends new streams in order: 10, 20, 30.
 
 	sq.Push(writeRequest{frame: Frame{sid: 10}, seq: 1})
 	sq.Push(writeRequest{frame: Frame{sid: 20}, seq: 1})
@@ -372,10 +337,7 @@ func TestShaperQueue_MultiStreamRemoval(t *testing.T) {
 	if _, exists := sq.streams[10]; exists {
 		t.Error("Stream 10 should be removed")
 	}
-	if sq.rrList.Len() != 2 {
-		t.Errorf("Expected list len 2, got %d", sq.rrList.Len())
-	}
-	// Current List: [20, 30] (conceptually, implementation might be linked list nodes)
+	// Remaining stream order: [20, 30].
 	// Next should be 20.
 
 	// 2. Pop Stream 20 (seq 1). Stream 20 has 1 left.
@@ -383,9 +345,6 @@ func TestShaperQueue_MultiStreamRemoval(t *testing.T) {
 	req, ok = sq.Pop()
 	if !ok || req.frame.sid != 20 || req.seq != 1 {
 		t.Fatalf("Expected sid 20 seq 1, got %v %v", req.frame.sid, req.seq)
-	}
-	if sq.rrList.Len() != 2 {
-		t.Errorf("Expected list len 2, got %d", sq.rrList.Len())
 	}
 
 	// 3. Pop Stream 30 (seq 1). Stream 30 becomes empty and removed.
@@ -397,9 +356,6 @@ func TestShaperQueue_MultiStreamRemoval(t *testing.T) {
 	if _, exists := sq.streams[30]; exists {
 		t.Error("Stream 30 should be removed")
 	}
-	if sq.rrList.Len() != 1 {
-		t.Errorf("Expected list len 1, got %d", sq.rrList.Len())
-	}
 
 	// 4. Pop Stream 20 (seq 2). Stream 20 becomes empty and removed.
 	// List becomes empty.
@@ -407,11 +363,8 @@ func TestShaperQueue_MultiStreamRemoval(t *testing.T) {
 	if !ok || req.frame.sid != 20 || req.seq != 2 {
 		t.Fatalf("Expected sid 20 seq 2, got %v %v", req.frame.sid, req.seq)
 	}
-	if sq.rrList.Len() != 0 {
-		t.Errorf("Expected list len 0, got %d", sq.rrList.Len())
-	}
-	if sq.next != nil {
-		t.Error("Expected next to be nil")
+	if sq.beforeNext != nil || sq.tail != nil {
+		t.Error("Expected empty ring")
 	}
 }
 
@@ -420,28 +373,24 @@ func TestShaperQueue_MultiStreamRemoval(t *testing.T) {
 func TestShaperHeap_MemoryLeak(t *testing.T) {
 	// Verify the fix for memory leak in Pop
 	h := &shaperHeap{}
-	heap.Init(h)
-
-	// Push a request with a large payload (simulated by checking the struct field)
-	// We can't easily check memory usage of the specific array slot in Go without unsafe or reflection tricks,
-	// but we can verify the logic by ensuring the popped element is returned correctly
-	// and trusting the code review that we set it to zero.
-	// However, we can check if the code runs without panic.
 
 	req := writeRequest{frame: Frame{sid: 1, data: make([]byte, 100)}}
-	heap.Push(h, req)
+	h.push(req)
 
-	if h.Len() != 1 {
+	if len(*h) != 1 {
 		t.Fatal("Heap len should be 1")
 	}
 
-	popped := heap.Pop(h).(writeRequest)
+	popped := h.pop()
 	if popped.frame.sid != 1 {
 		t.Fatal("Incorrect popped item")
 	}
 
-	if h.Len() != 0 {
+	if len(*h) != 0 {
 		t.Fatal("Heap len should be 0")
+	}
+	if (*h)[:1][0].frame.data != nil {
+		t.Fatal("vacated slot retained the frame payload")
 	}
 }
 
@@ -457,5 +406,46 @@ func TestShaperIsEmpty(t *testing.T) {
 	})
 	if sq.IsEmpty() {
 		t.Fatal("ShaperQueue should not be empty")
+	}
+}
+
+// TestShaperQueueInsertMidRound checks that a new stream joins at the end of
+// the current insertion order even when the cursor has already advanced.
+func TestShaperQueueInsertMidRound(t *testing.T) {
+	sq := NewShaperQueue()
+	sq.Push(writeRequest{frame: Frame{sid: 11}, seq: 2})
+	sq.Push(writeRequest{frame: Frame{sid: 11}, seq: 1})
+	sq.Push(writeRequest{frame: Frame{sid: 22}, seq: 3})
+
+	check := func(sid, seq uint32) {
+		t.Helper()
+		got, ok := sq.Pop()
+		if !ok || got.frame.sid != sid || got.seq != seq {
+			t.Fatalf("Pop = (%d, %d, %t), want (%d, %d, true)", got.frame.sid, got.seq, ok, sid, seq)
+		}
+	}
+	check(11, 1)
+	sq.Push(writeRequest{frame: Frame{sid: 33}, seq: 4})
+	check(22, 3)
+	check(33, 4)
+	sq.Push(writeRequest{frame: Frame{sid: 44}, seq: 5})
+	check(11, 2)
+	check(44, 5)
+	if !sq.IsEmpty() {
+		t.Fatalf("scheduler still has %d pending requests", sq.Len())
+	}
+}
+
+// TestShaperSequenceWrap verifies ordering when concurrent writes enqueue
+// around the uint32 sequence boundary.
+func TestShaperSequenceWrap(t *testing.T) {
+	var requests shaperHeap
+	for _, seq := range []uint32{1, ^uint32(0), 2, 0, ^uint32(0) - 1} {
+		requests.push(writeRequest{seq: seq})
+	}
+	for _, want := range []uint32{^uint32(0) - 1, ^uint32(0), 0, 1, 2} {
+		if got := requests.pop().seq; got != want {
+			t.Fatalf("Pop sequence = %d, want %d", got, want)
+		}
 	}
 }

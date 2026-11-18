@@ -25,181 +25,168 @@
 
 package smux
 
-import (
-	"container/heap"
-	"container/list"
-	"sync"
-)
+import "sync"
 
-// _itimediff returns the time difference between two uint32 values.
-// The result is a signed 32-bit integer representing the difference between 'later' and 'earlier'.
-func _itimediff(later, earlier uint32) int32 {
-	return (int32)(later - earlier)
-}
-
-// shaperHeap is a min-heap of writeRequest.
-// It orders writeRequests by class first, then by sequence number within the same class.
+// shaperHeap orders requests by class and then by sequence, including across
+// uint32 wrap. Its typed operations keep writeRequest values off the heap.
 type shaperHeap []writeRequest
 
-// Len reports retained heap entries for the standard heap interface.
-func (h shaperHeap) Len() int { return len(h) }
-
-// Less determines the ordering of elements in the heap.
-// Requests are ordered by their class first. If two requests have the same class,
-// they are ordered by their sequence numbers.
-func (h shaperHeap) Less(i, j int) bool {
-	if h[i].class != h[j].class {
-		return h[i].class < h[j].class
+// earlierWrite compares requests within one heap. Pending sequence numbers
+// stay within half the uint32 range, so the signed difference handles wrap.
+func earlierWrite(a, b writeRequest) bool {
+	if a.class != b.class {
+		return a.class < b.class
 	}
-	return _itimediff(h[j].seq, h[i].seq) > 0
+	return int32(b.seq-a.seq) > 0
 }
 
-// Swap exchanges entries and maintains the heap's indexing/ownership invariants.
-func (h shaperHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
-
-// Push accepts a heap element through the standard interface; callers retain the queue's
-// synchronization contract.
-func (h *shaperHeap) Push(x any) { *h = append(*h, x.(writeRequest)) }
-
-// Pop removes the final heap slot and releases membership/reference state as required by the
-// queue.
-func (h *shaperHeap) Pop() any {
-	old := *h
-	n := len(old)
-	x := old[n-1]
-	old[n-1] = writeRequest{} // avoid memory leak
-	*h = old[0 : n-1]
-	return x
+// push opens a slot and moves parents down until the new request fits.
+func (h *shaperHeap) push(req writeRequest) {
+	items := append(*h, writeRequest{})
+	i := len(items) - 1
+	for i > 0 {
+		parent := (i - 1) / 2
+		if !earlierWrite(req, items[parent]) {
+			break
+		}
+		items[i] = items[parent]
+		i = parent
+	}
+	items[i] = req
+	*h = items
 }
 
-// shaperQueue manages multiple streams of writeRequests using a round-robin scheduling algorithm.
-type shaperQueue struct {
-	// Selects separate bounded-priority control scheduling.
-	prioritizeControl bool
-	// Heap of urgent control requests subject to a bounded consecutive burst.
-	control shaperHeap
-	// Counts consecutive controls so ordinary data cannot starve indefinitely.
-	controlBurst int
-	// Per-stream output heaps retained while requests await transmission.
-	streams map[uint32]*shaperHeap
-	rrList  *list.List    // list of sid (RR queue)
-	next    *list.Element // next node to pop
-	// Number of pending scheduled requests, not application bytes.
-	count int
-	// Protects output heaps, request count and bounded control-priority state.
-	mu sync.Mutex
+// pop returns the root of a nonempty heap and clears the vacated slot so
+// payload and write-owner references are released.
+func (h *shaperHeap) pop() writeRequest {
+	items := *h
+	req := items[0]
+	last := len(items) - 1
+	replacement := items[last]
+	items[last] = writeRequest{}
+	items = items[:last]
+	if last > 0 {
+		i := 0
+		for i < last/2 {
+			child := 2*i + 1
+			if right := child + 1; right < last && earlierWrite(items[right], items[child]) {
+				child = right
+			}
+			if !earlierWrite(items[child], replacement) {
+				break
+			}
+			items[i] = items[child]
+			i = child
+		}
+		items[i] = replacement
+	}
+	*h = items
+	return req
 }
 
-// shaperHeapPool reduces allocation of shaperHeap objects
-var shaperHeapPool = sync.Pool{
+// shaperStream combines a pending stream's request heap and its entry in
+// the round-robin ring. Empty streams leave the ring and return to the pool.
+type shaperStream struct {
+	requests shaperHeap
+	next     *shaperStream
+	sid      uint32
+}
+
+var shaperStreamPool = sync.Pool{
 	New: func() any {
-		h := make(shaperHeap, 0, 16) // pre-allocate capacity
-		return &h
+		return &shaperStream{requests: make(shaperHeap, 0, 16)}
 	},
 }
 
-// NewShaperQueue creates the synchronized scheduler used for bounded control priority and
-// ordered data requests.
-func NewShaperQueue() *shaperQueue {
-	return &shaperQueue{
-		streams: make(map[uint32]*shaperHeap),
-		rrList:  list.New(),
-	}
+// shaperQueue schedules one request from each active stream per turn.
+type shaperQueue struct {
+	prioritizeControl bool
+	control           shaperHeap
+	controlBurst      int
+	streams           map[uint32]*shaperStream
+	// tail marks the insertion end. beforeNext precedes the next stream to
+	// serve, so removing that stream needs no search.
+	tail       *shaperStream
+	beforeNext *shaperStream
+	count      int
+	mu         sync.Mutex
 }
 
-// Push adds a writeRequest to the shaperQueue.
+// NewShaperQueue creates the synchronized write scheduler.
+func NewShaperQueue() *shaperQueue {
+	return &shaperQueue{streams: make(map[uint32]*shaperStream)}
+}
+
+// Push adds a write request to the scheduler.
 func (sq *shaperQueue) Push(req writeRequest) {
 	sq.mu.Lock()
 	defer sq.mu.Unlock()
+
+	sq.count++
 	if sq.prioritizeControl && req.class == CLSCTRL {
-		heap.Push(&sq.control, req)
-		sq.count++
+		sq.control.push(req)
 		return
 	}
 
-	// create heap for the stream if not exists.
 	sid := req.frame.sid
-	if _, ok := sq.streams[sid]; !ok {
-		// get heap from pool
-		h := shaperHeapPool.Get().(*shaperHeap)
-		*h = (*h)[:0] // reset while keeping capacity
-		sq.streams[sid] = h
-		elem := sq.rrList.PushBack(sid)
-		if sq.next == nil {
-			sq.next = elem
+	stream := sq.streams[sid]
+	if stream == nil {
+		stream = shaperStreamPool.Get().(*shaperStream)
+		stream.sid = sid
+		sq.streams[sid] = stream
+		if sq.tail == nil {
+			stream.next = stream
+		} else {
+			stream.next = sq.tail.next
+			sq.tail.next = stream
 		}
+		// If the cursor pointed to the first stream (or the ring was empty),
+		// keep it there when inserting after the old tail.
+		if sq.beforeNext == sq.tail {
+			sq.beforeNext = stream
+		}
+		sq.tail = stream
 	}
-
-	// push the request into the corresponding stream heap.
-	h := sq.streams[sid]
-	heap.Push(h, req)
-	sq.count++
+	stream.requests.push(req)
 }
 
-// Pop uses Round Robin to pop writeRequests from the shaperQueue.
-func (sq *shaperQueue) Pop() (req writeRequest, ok bool) {
+// Pop serves up to 16 consecutive prioritized controls before giving an
+// active stream a turn. Within each stream it preserves heap order.
+func (sq *shaperQueue) Pop() (writeRequest, bool) {
 	sq.mu.Lock()
 	defer sq.mu.Unlock()
-	if len(sq.control) > 0 && (sq.controlBurst < 16 || sq.rrList.Len() == 0) {
+
+	if len(sq.control) > 0 && (sq.controlBurst < 16 || sq.tail == nil) {
 		sq.count--
 		sq.controlBurst++
-		return heap.Pop(&sq.control).(writeRequest), true
+		return sq.control.pop(), true
 	}
 	sq.controlBurst = 0
 
-	// if there are no streams, return false
-	if sq.next == nil || sq.count == 0 {
+	if sq.beforeNext == nil {
 		return writeRequest{}, false
 	}
-
-	// get the starting index for round-robin.
-	start := sq.next
-	current := start
-
-	// loop through all streams in a round-robin manner
-	for {
-		sid := current.Value.(uint32)
-		h := sq.streams[sid]
-
-		if h.Len() > 0 {
-			// pop the top request from the heap
-			req := heap.Pop(h).(writeRequest)
-			sq.count--
-
-			// update next pointer for round-robin
-			next := current.Next()
-			if next == nil {
-				next = sq.rrList.Front()
-			}
-			sq.next = next
-
-			// If the heap is empty after popping, delete it.
-			if h.Len() == 0 {
-				delete(sq.streams, sid)
-				sq.rrList.Remove(current)
-				// return heap to pool
-				shaperHeapPool.Put(h)
-				// if a list has only one element, then current->next will point to itself,
-				// so after removing current, we need to set next to nil.
-				if sq.rrList.Len() == 0 {
-					sq.next = nil
-				}
-			}
-			return req, true
-		}
-
-		// move to next
-		current = current.Next()
-		if current == nil {
-			current = sq.rrList.Front()
-		}
-		if current == start { // full loop: no packets
-			break
-		}
+	stream := sq.beforeNext.next
+	req := stream.requests.pop()
+	sq.count--
+	if len(stream.requests) > 0 {
+		sq.beforeNext = stream
+		return req, true
 	}
 
-	// no requests found in any stream
-	return writeRequest{}, false
+	delete(sq.streams, stream.sid)
+	if stream.next == stream {
+		sq.beforeNext = nil
+		sq.tail = nil
+	} else {
+		sq.beforeNext.next = stream.next
+		if sq.tail == stream {
+			sq.tail = sq.beforeNext
+		}
+	}
+	stream.next = nil
+	shaperStreamPool.Put(stream)
+	return req, true
 }
 
 // IsEmpty checks if the shaperQueue is empty.
