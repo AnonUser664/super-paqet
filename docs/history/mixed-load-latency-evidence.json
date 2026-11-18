@@ -1,0 +1,2417 @@
+{
+  "baseline": "f70f563",
+  "partial_read": "028a431",
+  "pooled_packets": "a5edf9f",
+  "placement": "Linux amd64, Core i5-13420H, CPUs 0/2/4/6, GOMAXPROCS=4",
+  "fixtures": "smux v2 and standard UDP KCP, 256 packet windows, 10 ms interval, 16 bulk streams and 128-byte echoes",
+  "binary_sha256": {
+    "diagnostic/latency-trace": "5ab176007adc718d689895e653cd08553dfed68cd1b50b7d8bb7687567681638",
+    "partial_read/baseline.test": "83fc366f9729f225e25149eb8dd415e042e114d4803fec9196c1637300980646",
+    "partial_read/candidate.test": "89e9d103144ca00671bd422881dde6658afe08722e45e99dbf44ed8efde6492e",
+    "partial_read/latency-candidate": "a65728ce59c9b39199b629090ded962ef90cf9945b12642b025afec8e700644b",
+    "pool/partial.test": "89e9d103144ca00671bd422881dde6658afe08722e45e99dbf44ed8efde6492e",
+    "pool/pooled.test": "bbec57d2654dbc8e733c6f8dd57e3439dfc599e2b44a2258c096886498577ff1",
+    "pool/partial-netprofile": "9649ec3eaaa82ea2f3cbb096474f77e3a8d81f09e9895f8e9ff38fe159926bce",
+    "pool/pooled-netprofile": "e408fceb7999c3f6babcc44901a741a59f078c2b8daded321386fdf79fa50374",
+    "profiles/baseline-netprofile": "dba40d25de9d2fd3a9f878dd435f15b78ef68b0dbef65d2d0eb3c151d18fe66c",
+    "profiles/candidate-netprofile": "9649ec3eaaa82ea2f3cbb096474f77e3a8d81f09e9895f8e9ff38fe159926bce",
+    "wan/baseline-wan": "2330b527922a0609decca1926cedec461d85d10910060fa6cd1e4f21440cad5b",
+    "wan/pooled-wan": "e51816b8f362562eb7d63c3f281a9990e104f8b189a6a60aaef38cf0899bb2c6",
+    "paced_wan/baseline-wan": "ad3574ed4f2802a24ebb886667ad5a57f12fcdba5b9057f60e2599228bddab00",
+    "paced_wan/pooled-wan": "b1cda66abf9c87687c979f7501324faad294b0f4745b91042905f0bf965fb6c4"
+  },
+  "runs": {
+    "diagnostic": {
+      "base": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": false,
+            "bulk_bytes": 2704867328,
+            "bulk_gbps": 7.206956032344105,
+            "detail_slowest": [
+              {
+                "Total": 61044,
+                "ToCarrier": 29272,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 284,
+                "TimeoutRetransmissions": 82
+              },
+              {
+                "Total": 32735,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 288,
+                "TimeoutRetransmissions": 25
+              },
+              {
+                "Total": 32437,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 149,
+                "TimeoutRetransmissions": 52
+              },
+              {
+                "Total": 32031,
+                "ToCarrier": 9,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 108,
+                "TimeoutRetransmissions": 5
+              },
+              {
+                "Total": 31932,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 386,
+                "TimeoutRetransmissions": 85
+              },
+              {
+                "Total": 31676,
+                "ToCarrier": 383,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 186,
+                "TimeoutRetransmissions": 34
+              },
+              {
+                "Total": 31545,
+                "ToCarrier": 365,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 148,
+                "TimeoutRetransmissions": 56
+              },
+              {
+                "Total": 31527,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 329,
+                "TimeoutRetransmissions": 74
+              },
+              {
+                "Total": 31431,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 280,
+                "TimeoutRetransmissions": 35
+              },
+              {
+                "Total": 31341,
+                "ToCarrier": 70,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 326,
+                "TimeoutRetransmissions": 42
+              },
+              {
+                "Total": 31306,
+                "ToCarrier": 39,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 64,
+                "TimeoutRetransmissions": 20
+              },
+              {
+                "Total": 31269,
+                "ToCarrier": 30443,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 72,
+                "TimeoutRetransmissions": 22
+              },
+              {
+                "Total": 31255,
+                "ToCarrier": 2,
+                "ClientWrite": 19,
+                "ServerWrite": 0,
+                "Retransmissions": 52,
+                "TimeoutRetransmissions": 6
+              },
+              {
+                "Total": 31175,
+                "ToCarrier": 23,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 164,
+                "TimeoutRetransmissions": 16
+              },
+              {
+                "Total": 31122,
+                "ToCarrier": 36,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 71,
+                "TimeoutRetransmissions": 2
+              },
+              {
+                "Total": 30874,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 106,
+                "TimeoutRetransmissions": 6
+              },
+              {
+                "Total": 30870,
+                "ToCarrier": 2,
+                "ClientWrite": 29975,
+                "ServerWrite": 0,
+                "Retransmissions": 55,
+                "TimeoutRetransmissions": 5
+              },
+              {
+                "Total": 30835,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 50,
+                "TimeoutRetransmissions": 13
+              },
+              {
+                "Total": 30744,
+                "ToCarrier": 18,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 76,
+                "TimeoutRetransmissions": 20
+              },
+              {
+                "Total": 30583,
+                "ToCarrier": 19,
+                "ClientWrite": 0,
+                "ServerWrite": 245,
+                "Retransmissions": 199,
+                "TimeoutRetransmissions": 29
+              }
+            ],
+            "duration_seconds": 3.002507373,
+            "echo_p50_us": 725.234,
+            "echo_p99_us": 30874.068,
+            "echo_samples": 1500,
+            "out_packets": 2129240,
+            "pipeline_drops": 0,
+            "retransmitted": 26163,
+            "rto_retries": 1442,
+            "udp_buffer": 0
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": false,
+            "bulk_bytes": 2863562752,
+            "bulk_gbps": 7.557421847129334,
+            "detail_slowest": [
+              {
+                "Total": 31966,
+                "ToCarrier": 2,
+                "ClientWrite": 1,
+                "ServerWrite": 0,
+                "Retransmissions": 206,
+                "TimeoutRetransmissions": 3
+              },
+              {
+                "Total": 31890,
+                "ToCarrier": 30848,
+                "ClientWrite": 0,
+                "ServerWrite": 1,
+                "Retransmissions": 94,
+                "TimeoutRetransmissions": 9
+              },
+              {
+                "Total": 31515,
+                "ToCarrier": 2,
+                "ClientWrite": 1,
+                "ServerWrite": 0,
+                "Retransmissions": 109,
+                "TimeoutRetransmissions": 67
+              },
+              {
+                "Total": 31479,
+                "ToCarrier": 30546,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 3,
+                "TimeoutRetransmissions": 3
+              },
+              {
+                "Total": 31472,
+                "ToCarrier": 348,
+                "ClientWrite": 0,
+                "ServerWrite": 14,
+                "Retransmissions": 184,
+                "TimeoutRetransmissions": 121
+              },
+              {
+                "Total": 31461,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 60,
+                "TimeoutRetransmissions": 13
+              },
+              {
+                "Total": 31433,
+                "ToCarrier": 562,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 406,
+                "TimeoutRetransmissions": 64
+              },
+              {
+                "Total": 31367,
+                "ToCarrier": 1,
+                "ClientWrite": 483,
+                "ServerWrite": 0,
+                "Retransmissions": 468,
+                "TimeoutRetransmissions": 17
+              },
+              {
+                "Total": 31331,
+                "ToCarrier": 3,
+                "ClientWrite": 1,
+                "ServerWrite": 0,
+                "Retransmissions": 162,
+                "TimeoutRetransmissions": 155
+              },
+              {
+                "Total": 31228,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 249,
+                "TimeoutRetransmissions": 59
+              },
+              {
+                "Total": 31110,
+                "ToCarrier": 3,
+                "ClientWrite": 22,
+                "ServerWrite": 0,
+                "Retransmissions": 254,
+                "TimeoutRetransmissions": 60
+              },
+              {
+                "Total": 31067,
+                "ToCarrier": 5,
+                "ClientWrite": 1,
+                "ServerWrite": 290,
+                "Retransmissions": 296,
+                "TimeoutRetransmissions": 3
+              },
+              {
+                "Total": 31026,
+                "ToCarrier": 3,
+                "ClientWrite": 0,
+                "ServerWrite": 1,
+                "Retransmissions": 71,
+                "TimeoutRetransmissions": 71
+              },
+              {
+                "Total": 30912,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 15,
+                "TimeoutRetransmissions": 9
+              },
+              {
+                "Total": 30619,
+                "ToCarrier": 81,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 9,
+                "TimeoutRetransmissions": 4
+              },
+              {
+                "Total": 30417,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 116,
+                "TimeoutRetransmissions": 35
+              },
+              {
+                "Total": 30415,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 25,
+                "TimeoutRetransmissions": 19
+              },
+              {
+                "Total": 30385,
+                "ToCarrier": 29544,
+                "ClientWrite": 0,
+                "ServerWrite": 69,
+                "Retransmissions": 2,
+                "TimeoutRetransmissions": 2
+              },
+              {
+                "Total": 30382,
+                "ToCarrier": 102,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 15,
+                "TimeoutRetransmissions": 15
+              },
+              {
+                "Total": 30355,
+                "ToCarrier": 3,
+                "ClientWrite": 15,
+                "ServerWrite": 0,
+                "Retransmissions": 206,
+                "TimeoutRetransmissions": 6
+              }
+            ],
+            "duration_seconds": 3.031258871,
+            "echo_p50_us": 729.751,
+            "echo_p99_us": 30417.824,
+            "echo_samples": 1500,
+            "out_packets": 2254829,
+            "pipeline_drops": 0,
+            "retransmitted": 27871,
+            "rto_retries": 1143,
+            "udp_buffer": 0
+          }
+        ],
+        "median": {
+          "bulk_gbps": 7.38218893973672,
+          "echo_p50_us": 727.4925000000001,
+          "echo_p99_us": 30645.946,
+          "retransmitted": 27017.0,
+          "rto_retries": 1292.5,
+          "pipeline_drops": 0.0
+        },
+        "kernel_udp_receive_drops": [
+          26790,
+          29247
+        ]
+      },
+      "buffer": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": false,
+            "bulk_bytes": 3995664384,
+            "bulk_gbps": 10.65796651392887,
+            "detail_slowest": [
+              {
+                "Total": 2359,
+                "ToCarrier": 6,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 2316,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 2229,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 2141,
+                "ToCarrier": 1343,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 2130,
+                "ToCarrier": 2,
+                "ClientWrite": 1,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 2118,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 2073,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 2036,
+                "ToCarrier": 197,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 2008,
+                "ToCarrier": 76,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1993,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1953,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1941,
+                "ToCarrier": 16,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1928,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1903,
+                "ToCarrier": 222,
+                "ClientWrite": 0,
+                "ServerWrite": 90,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1865,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1837,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1810,
+                "ToCarrier": 948,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1804,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1770,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1692,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              }
+            ],
+            "duration_seconds": 2.9991945490000003,
+            "echo_p50_us": 710.601,
+            "echo_p99_us": 1837.052,
+            "echo_samples": 1500,
+            "out_packets": 3106942,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": false,
+            "bulk_bytes": 3898966016,
+            "bulk_gbps": 10.402055823779442,
+            "detail_slowest": [
+              {
+                "Total": 1872,
+                "ToCarrier": 229,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1858,
+                "ToCarrier": 4,
+                "ClientWrite": 61,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1806,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1805,
+                "ToCarrier": 1,
+                "ClientWrite": 1,
+                "ServerWrite": 185,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1772,
+                "ToCarrier": 235,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1735,
+                "ToCarrier": 797,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1725,
+                "ToCarrier": 166,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1701,
+                "ToCarrier": 448,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1698,
+                "ToCarrier": 4,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1683,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1629,
+                "ToCarrier": 9,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1625,
+                "ToCarrier": 76,
+                "ClientWrite": 0,
+                "ServerWrite": 56,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1617,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1611,
+                "ToCarrier": 62,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1604,
+                "ToCarrier": 306,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1578,
+                "ToCarrier": 26,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1561,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1551,
+                "ToCarrier": 463,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1540,
+                "ToCarrier": 284,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1534,
+                "ToCarrier": 24,
+                "ClientWrite": 0,
+                "ServerWrite": 237,
+                "Retransmissions": 0,
+                "TimeoutRetransmissions": 0
+              }
+            ],
+            "duration_seconds": 2.998611876,
+            "echo_p50_us": 731.192,
+            "echo_p99_us": 1578.258,
+            "echo_samples": 1500,
+            "out_packets": 3030844,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 10.530011168854156,
+          "echo_p50_us": 720.8965000000001,
+          "echo_p99_us": 1707.655,
+          "retransmitted": 0.0,
+          "rto_retries": 0.0,
+          "pipeline_drops": 0.0
+        },
+        "kernel_udp_receive_drops": [
+          0,
+          0
+        ]
+      },
+      "ack": {
+        "mixed": [
+          {
+            "ack_immediate": true,
+            "app_mux_options": false,
+            "bulk_bytes": 2722693120,
+            "bulk_gbps": 7.2642006871257,
+            "detail_slowest": [
+              {
+                "Total": 33084,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 574,
+                "TimeoutRetransmissions": 23
+              },
+              {
+                "Total": 32861,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 352,
+                "TimeoutRetransmissions": 65
+              },
+              {
+                "Total": 32347,
+                "ToCarrier": 7,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 522,
+                "TimeoutRetransmissions": 140
+              },
+              {
+                "Total": 32219,
+                "ToCarrier": 24,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 328,
+                "TimeoutRetransmissions": 97
+              },
+              {
+                "Total": 31769,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 273,
+                "TimeoutRetransmissions": 25
+              },
+              {
+                "Total": 31723,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 318,
+                "TimeoutRetransmissions": 120
+              },
+              {
+                "Total": 31716,
+                "ToCarrier": 22,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 294,
+                "TimeoutRetransmissions": 15
+              },
+              {
+                "Total": 31170,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 119,
+                "TimeoutRetransmissions": 119
+              },
+              {
+                "Total": 31123,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 8,
+                "TimeoutRetransmissions": 5
+              },
+              {
+                "Total": 31074,
+                "ToCarrier": 4,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 7,
+                "TimeoutRetransmissions": 7
+              },
+              {
+                "Total": 31030,
+                "ToCarrier": 75,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 60,
+                "TimeoutRetransmissions": 3
+              },
+              {
+                "Total": 30968,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 27,
+                "TimeoutRetransmissions": 21
+              },
+              {
+                "Total": 30953,
+                "ToCarrier": 4,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 40,
+                "TimeoutRetransmissions": 35
+              },
+              {
+                "Total": 30883,
+                "ToCarrier": 4,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 118,
+                "TimeoutRetransmissions": 33
+              },
+              {
+                "Total": 30615,
+                "ToCarrier": 156,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 82,
+                "TimeoutRetransmissions": 10
+              },
+              {
+                "Total": 30598,
+                "ToCarrier": 60,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 40,
+                "TimeoutRetransmissions": 7
+              },
+              {
+                "Total": 30506,
+                "ToCarrier": 3,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 32,
+                "TimeoutRetransmissions": 24
+              },
+              {
+                "Total": 30451,
+                "ToCarrier": 9,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 56,
+                "TimeoutRetransmissions": 1
+              },
+              {
+                "Total": 30403,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 92,
+                "TimeoutRetransmissions": 81
+              },
+              {
+                "Total": 30282,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 5,
+                "TimeoutRetransmissions": 5
+              }
+            ],
+            "duration_seconds": 2.998477864,
+            "echo_p50_us": 804.868,
+            "echo_p99_us": 30598.057,
+            "echo_samples": 1500,
+            "out_packets": 2477400,
+            "pipeline_drops": 0,
+            "retransmitted": 27055,
+            "rto_retries": 1089,
+            "udp_buffer": 0
+          },
+          {
+            "ack_immediate": true,
+            "app_mux_options": false,
+            "bulk_bytes": 2864545792,
+            "bulk_gbps": 7.626369398796607,
+            "detail_slowest": [
+              {
+                "Total": 32584,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 609,
+                "TimeoutRetransmissions": 72
+              },
+              {
+                "Total": 32501,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 381,
+                "TimeoutRetransmissions": 35
+              },
+              {
+                "Total": 31772,
+                "ToCarrier": 540,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 104,
+                "TimeoutRetransmissions": 27
+              },
+              {
+                "Total": 31613,
+                "ToCarrier": 130,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 306,
+                "TimeoutRetransmissions": 11
+              },
+              {
+                "Total": 31589,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 63,
+                "TimeoutRetransmissions": 2
+              },
+              {
+                "Total": 31531,
+                "ToCarrier": 6,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 295,
+                "TimeoutRetransmissions": 43
+              },
+              {
+                "Total": 31486,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 370,
+                "TimeoutRetransmissions": 36
+              },
+              {
+                "Total": 31355,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 156,
+                "TimeoutRetransmissions": 27
+              },
+              {
+                "Total": 31257,
+                "ToCarrier": 30574,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 23,
+                "TimeoutRetransmissions": 5
+              },
+              {
+                "Total": 31250,
+                "ToCarrier": 50,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 99,
+                "TimeoutRetransmissions": 44
+              },
+              {
+                "Total": 30811,
+                "ToCarrier": 29811,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 96,
+                "TimeoutRetransmissions": 96
+              },
+              {
+                "Total": 30792,
+                "ToCarrier": 14,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 226,
+                "TimeoutRetransmissions": 17
+              },
+              {
+                "Total": 30622,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 41,
+                "TimeoutRetransmissions": 41
+              },
+              {
+                "Total": 30222,
+                "ToCarrier": 29379,
+                "ClientWrite": 0,
+                "ServerWrite": 127,
+                "Retransmissions": 70,
+                "TimeoutRetransmissions": 6
+              },
+              {
+                "Total": 30190,
+                "ToCarrier": 7,
+                "ClientWrite": 2,
+                "ServerWrite": 0,
+                "Retransmissions": 79,
+                "TimeoutRetransmissions": 79
+              },
+              {
+                "Total": 30170,
+                "ToCarrier": 265,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 22,
+                "TimeoutRetransmissions": 22
+              },
+              {
+                "Total": 29929,
+                "ToCarrier": 28728,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 3,
+                "TimeoutRetransmissions": 3
+              },
+              {
+                "Total": 29797,
+                "ToCarrier": 2,
+                "ClientWrite": 1,
+                "ServerWrite": 0,
+                "Retransmissions": 29,
+                "TimeoutRetransmissions": 29
+              },
+              {
+                "Total": 29651,
+                "ToCarrier": 4,
+                "ClientWrite": 1,
+                "ServerWrite": 0,
+                "Retransmissions": 7,
+                "TimeoutRetransmissions": 7
+              },
+              {
+                "Total": 29638,
+                "ToCarrier": 28783,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 9,
+                "TimeoutRetransmissions": 9
+              }
+            ],
+            "duration_seconds": 3.004885436,
+            "echo_p50_us": 801.111,
+            "echo_p99_us": 30170.119,
+            "echo_samples": 1500,
+            "out_packets": 2606452,
+            "pipeline_drops": 0,
+            "retransmitted": 29069,
+            "rto_retries": 665,
+            "udp_buffer": 0
+          }
+        ],
+        "median": {
+          "bulk_gbps": 7.445285042961153,
+          "echo_p50_us": 802.9895,
+          "echo_p99_us": 30384.088,
+          "retransmitted": 28062.0,
+          "rto_retries": 877.0,
+          "pipeline_drops": 0.0
+        },
+        "kernel_udp_receive_drops": [
+          30998,
+          33225
+        ]
+      },
+      "shape": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 2937782308,
+            "bulk_gbps": 7.837518449571312,
+            "detail_slowest": [
+              {
+                "Total": 32376,
+                "ToCarrier": 4,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 474,
+                "TimeoutRetransmissions": 92
+              },
+              {
+                "Total": 31780,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 395,
+                "TimeoutRetransmissions": 28
+              },
+              {
+                "Total": 31777,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 97,
+                "TimeoutRetransmissions": 27
+              },
+              {
+                "Total": 31458,
+                "ToCarrier": 102,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 47,
+                "TimeoutRetransmissions": 16
+              },
+              {
+                "Total": 31254,
+                "ToCarrier": 78,
+                "ClientWrite": 245,
+                "ServerWrite": 0,
+                "Retransmissions": 131,
+                "TimeoutRetransmissions": 10
+              },
+              {
+                "Total": 31216,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 481,
+                "TimeoutRetransmissions": 158
+              },
+              {
+                "Total": 31085,
+                "ToCarrier": 3,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 25,
+                "TimeoutRetransmissions": 25
+              },
+              {
+                "Total": 30838,
+                "ToCarrier": 4,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 139,
+                "TimeoutRetransmissions": 57
+              },
+              {
+                "Total": 30803,
+                "ToCarrier": 30118,
+                "ClientWrite": 0,
+                "ServerWrite": 1,
+                "Retransmissions": 8,
+                "TimeoutRetransmissions": 8
+              },
+              {
+                "Total": 30703,
+                "ToCarrier": 73,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 203,
+                "TimeoutRetransmissions": 42
+              },
+              {
+                "Total": 30700,
+                "ToCarrier": 2,
+                "ClientWrite": 1,
+                "ServerWrite": 0,
+                "Retransmissions": 136,
+                "TimeoutRetransmissions": 66
+              },
+              {
+                "Total": 30620,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 17,
+                "TimeoutRetransmissions": 7
+              },
+              {
+                "Total": 30609,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 506,
+                "TimeoutRetransmissions": 133
+              },
+              {
+                "Total": 30201,
+                "ToCarrier": 29376,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 183,
+                "TimeoutRetransmissions": 68
+              },
+              {
+                "Total": 30128,
+                "ToCarrier": 29477,
+                "ClientWrite": 1,
+                "ServerWrite": 0,
+                "Retransmissions": 5,
+                "TimeoutRetransmissions": 5
+              },
+              {
+                "Total": 30113,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 121,
+                "TimeoutRetransmissions": 110
+              },
+              {
+                "Total": 29899,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 79,
+                "TimeoutRetransmissions": 75
+              },
+              {
+                "Total": 29837,
+                "ToCarrier": 29220,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 19,
+                "TimeoutRetransmissions": 16
+              },
+              {
+                "Total": 29813,
+                "ToCarrier": 3,
+                "ClientWrite": 1,
+                "ServerWrite": 0,
+                "Retransmissions": 14,
+                "TimeoutRetransmissions": 14
+              },
+              {
+                "Total": 29694,
+                "ToCarrier": 22,
+                "ClientWrite": 9,
+                "ServerWrite": 0,
+                "Retransmissions": 2,
+                "TimeoutRetransmissions": 2
+              }
+            ],
+            "duration_seconds": 2.998686206,
+            "echo_p50_us": 616.832,
+            "echo_p99_us": 30113.95,
+            "echo_samples": 1500,
+            "out_packets": 2318306,
+            "pipeline_drops": 0,
+            "retransmitted": 25721,
+            "rto_retries": 1106,
+            "udp_buffer": 0
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 3437690871,
+            "bulk_gbps": 9.153033173250536,
+            "detail_slowest": [
+              {
+                "Total": 32115,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 512,
+                "Retransmissions": 385,
+                "TimeoutRetransmissions": 122
+              },
+              {
+                "Total": 31591,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 118,
+                "TimeoutRetransmissions": 24
+              },
+              {
+                "Total": 31578,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 145,
+                "TimeoutRetransmissions": 17
+              },
+              {
+                "Total": 31532,
+                "ToCarrier": 2376,
+                "ClientWrite": 28661,
+                "ServerWrite": 0,
+                "Retransmissions": 273,
+                "TimeoutRetransmissions": 44
+              },
+              {
+                "Total": 31406,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 200,
+                "TimeoutRetransmissions": 27
+              },
+              {
+                "Total": 31001,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 109,
+                "TimeoutRetransmissions": 17
+              },
+              {
+                "Total": 30964,
+                "ToCarrier": 2,
+                "ClientWrite": 61,
+                "ServerWrite": 0,
+                "Retransmissions": 10,
+                "TimeoutRetransmissions": 10
+              },
+              {
+                "Total": 30577,
+                "ToCarrier": 1,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 34,
+                "TimeoutRetransmissions": 24
+              },
+              {
+                "Total": 30509,
+                "ToCarrier": 2,
+                "ClientWrite": 29763,
+                "ServerWrite": 0,
+                "Retransmissions": 132,
+                "TimeoutRetransmissions": 37
+              },
+              {
+                "Total": 30136,
+                "ToCarrier": 29213,
+                "ClientWrite": 44,
+                "ServerWrite": 0,
+                "Retransmissions": 28,
+                "TimeoutRetransmissions": 28
+              },
+              {
+                "Total": 29780,
+                "ToCarrier": 28988,
+                "ClientWrite": 1,
+                "ServerWrite": 0,
+                "Retransmissions": 17,
+                "TimeoutRetransmissions": 17
+              },
+              {
+                "Total": 28802,
+                "ToCarrier": 3,
+                "ClientWrite": 1,
+                "ServerWrite": 0,
+                "Retransmissions": 53,
+                "TimeoutRetransmissions": 53
+              },
+              {
+                "Total": 28133,
+                "ToCarrier": 12,
+                "ClientWrite": 1,
+                "ServerWrite": 0,
+                "Retransmissions": 21,
+                "TimeoutRetransmissions": 21
+              },
+              {
+                "Total": 27730,
+                "ToCarrier": 4,
+                "ClientWrite": 0,
+                "ServerWrite": 1,
+                "Retransmissions": 56,
+                "TimeoutRetransmissions": 46
+              },
+              {
+                "Total": 8148,
+                "ToCarrier": 7713,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 154,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 7844,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 219,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 6396,
+                "ToCarrier": 5,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 144,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1791,
+                "ToCarrier": 2,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 120,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1678,
+                "ToCarrier": 368,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 22,
+                "TimeoutRetransmissions": 0
+              },
+              {
+                "Total": 1659,
+                "ToCarrier": 238,
+                "ClientWrite": 0,
+                "ServerWrite": 0,
+                "Retransmissions": 106,
+                "TimeoutRetransmissions": 0
+              }
+            ],
+            "duration_seconds": 3.004635343,
+            "echo_p50_us": 634.132,
+            "echo_p99_us": 7844.492,
+            "echo_samples": 1500,
+            "out_packets": 2710473,
+            "pipeline_drops": 0,
+            "retransmitted": 28033,
+            "rto_retries": 487,
+            "udp_buffer": 0
+          }
+        ],
+        "median": {
+          "bulk_gbps": 8.495275811410924,
+          "echo_p50_us": 625.482,
+          "echo_p99_us": 18979.221,
+          "retransmitted": 26877.0,
+          "rto_retries": 796.5,
+          "pipeline_drops": 0.0
+        },
+        "kernel_udp_receive_drops": [
+          26168,
+          27800
+        ]
+      }
+    },
+    "partial_read": {
+      "baseline": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 4013686757,
+            "bulk_gbps": 10.707826294679416,
+            "duration_seconds": 2.998693962,
+            "echo_p50_us": 644.87,
+            "echo_p99_us": 1370.575,
+            "echo_samples": 1500,
+            "out_packets": 3131576,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 3942711368,
+            "bulk_gbps": 10.51854025418752,
+            "duration_seconds": 2.998675689,
+            "echo_p50_us": 649.421,
+            "echo_p99_us": 1352.493,
+            "echo_samples": 1500,
+            "out_packets": 3076399,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 3954638830,
+            "bulk_gbps": 10.549737238699885,
+            "duration_seconds": 2.99885295,
+            "echo_p50_us": 650.213,
+            "echo_p99_us": 1389.009,
+            "echo_samples": 1500,
+            "out_packets": 3085363,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 3268411410,
+            "bulk_gbps": 8.718469246314953,
+            "duration_seconds": 2.99906905,
+            "echo_p50_us": 805.862,
+            "echo_p99_us": 1893.008,
+            "echo_samples": 1500,
+            "out_packets": 2550914,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 10.534138746443702,
+          "echo_p50_us": 649.817,
+          "echo_p99_us": 1379.792,
+          "retransmitted": 0.0,
+          "rto_retries": 0.0,
+          "pipeline_drops": 0.0,
+          "read_ns_per_op": 103.0
+        },
+        "read_benchmark": [
+          {
+            "ns_per_op": 102.9,
+            "bytes_per_op": 24,
+            "allocs_per_op": 1
+          },
+          {
+            "ns_per_op": 103.0,
+            "bytes_per_op": 24,
+            "allocs_per_op": 1
+          },
+          {
+            "ns_per_op": 103.4,
+            "bytes_per_op": 24,
+            "allocs_per_op": 1
+          },
+          {
+            "ns_per_op": 103.0,
+            "bytes_per_op": 24,
+            "allocs_per_op": 1
+          }
+        ]
+      },
+      "candidate": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 3988783095,
+            "bulk_gbps": 10.640537290509583,
+            "duration_seconds": 2.998933596,
+            "echo_p50_us": 643.37,
+            "echo_p99_us": 1357.695,
+            "echo_samples": 1500,
+            "out_packets": 3111655,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 3964665856,
+            "bulk_gbps": 10.575836477524648,
+            "duration_seconds": 2.999037184,
+            "echo_p50_us": 651.409,
+            "echo_p99_us": 1327.605,
+            "echo_samples": 1500,
+            "out_packets": 3092879,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 4013424622,
+            "bulk_gbps": 10.707516215606963,
+            "duration_seconds": 2.99858495,
+            "echo_p50_us": 639.754,
+            "echo_p99_us": 1296.051,
+            "echo_samples": 1500,
+            "out_packets": 3131046,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 2675572727,
+            "bulk_gbps": 7.137526002597763,
+            "duration_seconds": 2.998879697,
+            "echo_p50_us": 975.724,
+            "echo_p99_us": 1957.497,
+            "echo_samples": 1500,
+            "out_packets": 2089236,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 10.608186884017115,
+          "echo_p50_us": 647.3895,
+          "echo_p99_us": 1342.65,
+          "retransmitted": 0.0,
+          "rto_retries": 0.0,
+          "pipeline_drops": 0.0,
+          "read_ns_per_op": 93.07499999999999
+        },
+        "read_benchmark": [
+          {
+            "ns_per_op": 92.71,
+            "bytes_per_op": 24,
+            "allocs_per_op": 1
+          },
+          {
+            "ns_per_op": 93.38,
+            "bytes_per_op": 24,
+            "allocs_per_op": 1
+          },
+          {
+            "ns_per_op": 92.77,
+            "bytes_per_op": 24,
+            "allocs_per_op": 1
+          },
+          {
+            "ns_per_op": 121.4,
+            "bytes_per_op": 24,
+            "allocs_per_op": 1
+          }
+        ]
+      }
+    },
+    "pool": {
+      "partial": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 4056612855,
+            "bulk_gbps": 10.822748634803869,
+            "duration_seconds": 2.998582332,
+            "echo_p50_us": 657.032,
+            "echo_p99_us": 1324.324,
+            "echo_samples": 1500,
+            "out_packets": 3165667,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 2717974546,
+            "bulk_gbps": 7.250542037445856,
+            "duration_seconds": 2.998920116,
+            "echo_p50_us": 957.852,
+            "echo_p99_us": 1960.944,
+            "echo_samples": 1500,
+            "out_packets": 2122423,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 2581856256,
+            "bulk_gbps": 6.885826967379257,
+            "duration_seconds": 2.999617932,
+            "echo_p50_us": 993.349,
+            "echo_p99_us": 2178.008,
+            "echo_samples": 1500,
+            "out_packets": 2015727,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 2840657929,
+            "bulk_gbps": 7.577615119594199,
+            "duration_seconds": 2.998999431,
+            "echo_p50_us": 927.475,
+            "echo_p99_us": 1850.401,
+            "echo_samples": 1500,
+            "out_packets": 2218935,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 7.414078578520027,
+          "echo_p50_us": 942.6635,
+          "echo_p99_us": 1905.6725000000001,
+          "retransmitted": 0.0,
+          "rto_retries": 0.0,
+          "pipeline_drops": 0.0,
+          "read_ns_per_op": 116.5
+        },
+        "read_benchmark": [
+          {
+            "ns_per_op": 93.37,
+            "bytes_per_op": 24,
+            "allocs_per_op": 1
+          },
+          {
+            "ns_per_op": 120.9,
+            "bytes_per_op": 24,
+            "allocs_per_op": 1
+          },
+          {
+            "ns_per_op": 114.8,
+            "bytes_per_op": 24,
+            "allocs_per_op": 1
+          },
+          {
+            "ns_per_op": 118.2,
+            "bytes_per_op": 24,
+            "allocs_per_op": 1
+          }
+        ]
+      },
+      "pooled": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 3904897024,
+            "bulk_gbps": 10.418302731254931,
+            "duration_seconds": 2.998489965,
+            "echo_p50_us": 663.443,
+            "echo_p99_us": 1287.802,
+            "echo_samples": 1500,
+            "out_packets": 3043933,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 3165126674,
+            "bulk_gbps": 8.442328751722851,
+            "duration_seconds": 2.99929251,
+            "echo_p50_us": 839.045,
+            "echo_p99_us": 1690.641,
+            "echo_samples": 1500,
+            "out_packets": 2469735,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 2736652261,
+            "bulk_gbps": 7.3012437430597705,
+            "duration_seconds": 2.998560089,
+            "echo_p50_us": 942.485,
+            "echo_p99_us": 1834.682,
+            "echo_samples": 1500,
+            "out_packets": 2135173,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 2746482715,
+            "bulk_gbps": 7.325868060754657,
+            "duration_seconds": 2.999216139,
+            "echo_p50_us": 954.141,
+            "echo_p99_us": 2016.921,
+            "echo_samples": 1500,
+            "out_packets": 2142561,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 7.8840984062387545,
+          "echo_p50_us": 890.765,
+          "echo_p99_us": 1762.6615000000002,
+          "retransmitted": 0.0,
+          "rto_retries": 0.0,
+          "pipeline_drops": 0.0,
+          "read_ns_per_op": 91.58500000000001
+        },
+        "read_benchmark": [
+          {
+            "ns_per_op": 81.47,
+            "bytes_per_op": 0,
+            "allocs_per_op": 0
+          },
+          {
+            "ns_per_op": 81.22,
+            "bytes_per_op": 0,
+            "allocs_per_op": 0
+          },
+          {
+            "ns_per_op": 106.8,
+            "bytes_per_op": 0,
+            "allocs_per_op": 0
+          },
+          {
+            "ns_per_op": 101.7,
+            "bytes_per_op": 0,
+            "allocs_per_op": 0
+          }
+        ]
+      },
+      "pooled profile": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 2718105600,
+            "bulk_gbps": 7.2482657383784765,
+            "duration_seconds": 3.000006565,
+            "echo_p50_us": 942.916,
+            "echo_p99_us": 1910.46,
+            "echo_samples": 1500,
+            "out_packets": 2120562,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 7.2482657383784765,
+          "echo_p50_us": 942.916,
+          "echo_p99_us": 1910.46,
+          "retransmitted": 0,
+          "rto_retries": 0,
+          "pipeline_drops": 0
+        }
+      }
+    },
+    "profiles": {
+      "baseline profile": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 4032626643,
+            "bulk_gbps": 10.759602752439804,
+            "duration_seconds": 2.9983461179999997,
+            "echo_p50_us": 638.861,
+            "echo_p99_us": 1316.441,
+            "echo_samples": 1500,
+            "out_packets": 3147165,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 10.759602752439804,
+          "echo_p50_us": 638.861,
+          "echo_p99_us": 1316.441,
+          "retransmitted": 0,
+          "rto_retries": 0,
+          "pipeline_drops": 0
+        }
+      },
+      "candidate profile": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 2671378486,
+            "bulk_gbps": 7.125930098633527,
+            "duration_seconds": 2.999051014,
+            "echo_p50_us": 980.997,
+            "echo_p99_us": 1961.927,
+            "echo_samples": 1500,
+            "out_packets": 2086307,
+            "pipeline_drops": 0,
+            "retransmitted": 0,
+            "rto_retries": 0,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 7.125930098633527,
+          "echo_p50_us": 980.997,
+          "echo_p99_us": 1961.927,
+          "retransmitted": 0,
+          "rto_retries": 0,
+          "pipeline_drops": 0
+        }
+      }
+    },
+    "wan": {
+      "delayed baseline": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 38797303,
+            "bulk_gbps": 0.011764704164169335,
+            "duration_seconds": 26.382169893,
+            "echo_p50_us": 617595.461,
+            "echo_p99_us": 856402.796,
+            "echo_samples": 45,
+            "out_packets": 51823,
+            "pipeline_drops": 0,
+            "retransmitted": 19604,
+            "rto_retries": 12420,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 37486583,
+            "bulk_gbps": 0.012589505613029472,
+            "duration_seconds": 23.820845172,
+            "echo_p50_us": 571557.836,
+            "echo_p99_us": 823942.459,
+            "echo_samples": 45,
+            "out_packets": 47946,
+            "pipeline_drops": 0,
+            "retransmitted": 16983,
+            "rto_retries": 10569,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 0.012177104888599403,
+          "echo_p50_us": 594576.6485,
+          "echo_p99_us": 840172.6275,
+          "retransmitted": 18293.5,
+          "rto_retries": 11494.5,
+          "pipeline_drops": 0.0
+        },
+        "qdisc_drops_per_run_total_forward_reverse": [
+          [
+            19449,
+            921,
+            18528
+          ],
+          [
+            17153,
+            853,
+            16300
+          ]
+        ]
+      },
+      "delayed pooled": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 37683200,
+            "bulk_gbps": 0.012273901679726031,
+            "duration_seconds": 24.561513353,
+            "echo_p50_us": 563819.342,
+            "echo_p99_us": 980072.517,
+            "echo_samples": 45,
+            "out_packets": 48573,
+            "pipeline_drops": 0,
+            "retransmitted": 17495,
+            "rto_retries": 10399,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 39911460,
+            "bulk_gbps": 0.012178073943031413,
+            "duration_seconds": 26.21856966,
+            "echo_p50_us": 649401.712,
+            "echo_p99_us": 999992.622,
+            "echo_samples": 45,
+            "out_packets": 51342,
+            "pipeline_drops": 0,
+            "retransmitted": 18209,
+            "rto_retries": 11793,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 0.012225987811378722,
+          "echo_p50_us": 606610.527,
+          "echo_p99_us": 990032.5695,
+          "retransmitted": 17852.0,
+          "rto_retries": 11096.0,
+          "pipeline_drops": 0.0
+        },
+        "qdisc_drops_per_run_total_forward_reverse": [
+          [
+            17628,
+            802,
+            16826
+          ],
+          [
+            18707,
+            779,
+            17928
+          ]
+        ]
+      },
+      "reordered baseline": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 44957723,
+            "bulk_gbps": 0.012604059273648258,
+            "duration_seconds": 28.535392939,
+            "echo_p50_us": 653142.763,
+            "echo_p99_us": 1060815.971,
+            "echo_samples": 45,
+            "out_packets": 65229,
+            "pipeline_drops": 0,
+            "retransmitted": 28093,
+            "rto_retries": 9445,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 43778084,
+            "bulk_gbps": 0.012317437997507714,
+            "duration_seconds": 28.4332401,
+            "echo_p50_us": 616355.067,
+            "echo_p99_us": 1055883.927,
+            "echo_samples": 45,
+            "out_packets": 63557,
+            "pipeline_drops": 0,
+            "retransmitted": 27344,
+            "rto_retries": 8901,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 0.012460748635577987,
+          "echo_p50_us": 634748.915,
+          "echo_p99_us": 1058349.949,
+          "retransmitted": 27718.5,
+          "rto_retries": 9173.0,
+          "pipeline_drops": 0.0
+        },
+        "qdisc_drops_per_run_total_forward_reverse": [
+          [
+            24793,
+            1310,
+            23483
+          ],
+          [
+            23806,
+            981,
+            22825
+          ]
+        ]
+      },
+      "reordered pooled": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 42532882,
+            "bulk_gbps": 0.012526042201072795,
+            "duration_seconds": 27.164450713,
+            "echo_p50_us": 610661.23,
+            "echo_p99_us": 904391.257,
+            "echo_samples": 45,
+            "out_packets": 62049,
+            "pipeline_drops": 0,
+            "retransmitted": 26743,
+            "rto_retries": 8858,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 43646958,
+            "bulk_gbps": 0.01159824457801899,
+            "duration_seconds": 30.105906256,
+            "echo_p50_us": 689314.822,
+            "echo_p99_us": 1048418.861,
+            "echo_samples": 45,
+            "out_packets": 64320,
+            "pipeline_drops": 0,
+            "retransmitted": 28363,
+            "rto_retries": 9160,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 0.012062143389545893,
+          "echo_p50_us": 649988.0260000001,
+          "echo_p99_us": 976405.059,
+          "retransmitted": 27553.0,
+          "rto_retries": 9009.0,
+          "pipeline_drops": 0.0
+        },
+        "qdisc_drops_per_run_total_forward_reverse": [
+          [
+            22816,
+            581,
+            22235
+          ],
+          [
+            25140,
+            991,
+            24149
+          ]
+        ]
+      }
+    },
+    "paced_wan": {
+      "delayed baseline": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 38928384,
+            "bulk_gbps": 0.01594411963856022,
+            "duration_seconds": 19.532409381,
+            "echo_p50_us": 433588.434,
+            "echo_p99_us": 474853.072,
+            "echo_samples": 45,
+            "out_packets": 39706,
+            "pipeline_drops": 0,
+            "retransmitted": 459,
+            "rto_retries": 459,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 39108000,
+            "bulk_gbps": 0.01589300568404171,
+            "duration_seconds": 19.685640729,
+            "echo_p50_us": 435915.259,
+            "echo_p99_us": 465550.949,
+            "echo_samples": 45,
+            "out_packets": 40047,
+            "pipeline_drops": 0,
+            "retransmitted": 476,
+            "rto_retries": 476,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 0.015918562661300966,
+          "echo_p50_us": 434751.8465,
+          "echo_p99_us": 470202.0105,
+          "retransmitted": 467.5,
+          "rto_retries": 467.5,
+          "pipeline_drops": 0.0
+        },
+        "qdisc_drops_per_run_total_forward_reverse": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "delayed pooled": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 39158976,
+            "bulk_gbps": 0.01590090870682184,
+            "duration_seconds": 19.701503466,
+            "echo_p50_us": 435628.933,
+            "echo_p99_us": 463488.918,
+            "echo_samples": 45,
+            "out_packets": 40156,
+            "pipeline_drops": 0,
+            "retransmitted": 483,
+            "rto_retries": 483,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 38828873,
+            "bulk_gbps": 0.01576386372518636,
+            "duration_seconds": 19.705256872,
+            "echo_p50_us": 445959.919,
+            "echo_p99_us": 478899.723,
+            "echo_samples": 45,
+            "out_packets": 39802,
+            "pipeline_drops": 0,
+            "retransmitted": 539,
+            "rto_retries": 539,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 0.0158323862160041,
+          "echo_p50_us": 440794.426,
+          "echo_p99_us": 471194.32050000003,
+          "retransmitted": 511.0,
+          "rto_retries": 511.0,
+          "pipeline_drops": 0.0
+        },
+        "qdisc_drops_per_run_total_forward_reverse": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "reordered baseline": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 38059424,
+            "bulk_gbps": 0.01382063710809425,
+            "duration_seconds": 22.030488871,
+            "echo_p50_us": 486974.388,
+            "echo_p99_us": 609333.891,
+            "echo_samples": 45,
+            "out_packets": 48302,
+            "pipeline_drops": 0,
+            "retransmitted": 9532,
+            "rto_retries": 579,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 38404114,
+            "bulk_gbps": 0.01404462531253431,
+            "duration_seconds": 21.875479421,
+            "echo_p50_us": 499083.221,
+            "echo_p99_us": 632240.267,
+            "echo_samples": 45,
+            "out_packets": 48636,
+            "pipeline_drops": 0,
+            "retransmitted": 9521,
+            "rto_retries": 638,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 0.01393263121031428,
+          "echo_p50_us": 493028.80449999997,
+          "echo_p99_us": 620787.0789999999,
+          "retransmitted": 9526.5,
+          "rto_retries": 608.5,
+          "pipeline_drops": 0.0
+        },
+        "qdisc_drops_per_run_total_forward_reverse": [
+          [
+            172,
+            103,
+            69
+          ],
+          [
+            170,
+            103,
+            67
+          ]
+        ]
+      },
+      "reordered pooled": {
+        "mixed": [
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 37637115,
+            "bulk_gbps": 0.013711744927006983,
+            "duration_seconds": 21.95905201,
+            "echo_p50_us": 477684.121,
+            "echo_p99_us": 648360.962,
+            "echo_samples": 45,
+            "out_packets": 47778,
+            "pipeline_drops": 0,
+            "retransmitted": 9437,
+            "rto_retries": 775,
+            "udp_buffer": 2097152
+          },
+          {
+            "ack_immediate": false,
+            "app_mux_options": true,
+            "bulk_bytes": 38173504,
+            "bulk_gbps": 0.013766773970328109,
+            "duration_seconds": 22.18297712,
+            "echo_p50_us": 481284.243,
+            "echo_p99_us": 657636.808,
+            "echo_samples": 45,
+            "out_packets": 46464,
+            "pipeline_drops": 0,
+            "retransmitted": 7823,
+            "rto_retries": 548,
+            "udp_buffer": 2097152
+          }
+        ],
+        "median": {
+          "bulk_gbps": 0.013739259448667546,
+          "echo_p50_us": 479484.18200000003,
+          "echo_p99_us": 652998.885,
+          "retransmitted": 8630.0,
+          "rto_retries": 661.5,
+          "pipeline_drops": 0.0
+        },
+        "qdisc_drops_per_run_total_forward_reverse": [
+          [
+            169,
+            102,
+            67
+          ],
+          [
+            170,
+            100,
+            70
+          ]
+        ]
+      }
+    }
+  },
+  "verification": {
+    "application": "go test -race -count=1 ./... passed for the combined candidate",
+    "kcp": "go test -race -count=1 -timeout 15m ./... passed for combined candidate, 620.971 seconds",
+    "vet": "passed for application, KCP and smux",
+    "initial_wan": "first baseline workload timed out with 4096-packet queues and 100 warmup echoes",
+    "initial_baseline_build": "unused test-only import in extracted benchmark fixture, corrected for retry"
+  }
+}

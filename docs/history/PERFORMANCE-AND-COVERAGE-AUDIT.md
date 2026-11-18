@@ -162,3 +162,5 @@ The binaries in the evidence record identify the scheduler implementation
 under measurement. The final commit tightened test assertions and clarified
 a comment after the initial benchmark build.
 [Scheduler samples and executable hashes](write-scheduler-evidence.json)
+
+[Mixed-load latency and KCP buffer follow-up](MIXED-LOAD-LATENCY-REVIEW.md)
