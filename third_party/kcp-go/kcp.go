@@ -458,10 +458,7 @@ func (kcp *KCP) Recv(buffer []byte) (n int) {
 		return -2
 	}
 
-	var fast_recover bool
-	if kcp.rcv_queue.Len() >= int(kcp.rcv_wnd) {
-		fast_recover = true
-	}
+	windowWasFull := kcp.rcv_queue.Len() >= int(kcp.rcv_wnd)
 
 	// merge fragment
 	for {
@@ -480,15 +477,27 @@ func (kcp *KCP) Recv(buffer []byte) (n int) {
 		}
 	}
 
-	kcp.drainReceiveBuffer()
+	kcp.finishReceive(windowWasFull)
+	return
+}
 
-	// fast recover
-	if kcp.rcv_queue.Len() < int(kcp.rcv_wnd) && fast_recover {
-		// ready to send back IKCP_CMD_WINS in ikcp_flush
-		// tell remote my window size
+// takeReceiveSegment transfers the front segment's pooled data to the session.
+// The caller has verified that the front is an unfragmented message.
+func (kcp *KCP) takeReceiveSegment() []byte {
+	windowWasFull := kcp.rcv_queue.Len() >= int(kcp.rcv_wnd)
+	seg, _ := kcp.rcv_queue.Pop()
+	kcp.debugLog(IKCP_LOG_RECV, "stream", kcp.stream, "conv", kcp.conv, "sn", seg.sn, "ts", seg.ts, "datalen", len(seg.data))
+	kcp.finishReceive(windowWasFull)
+	return seg.data
+}
+
+// finishReceive promotes newly admissible segments and advertises a reopened
+// receive window on the next flush.
+func (kcp *KCP) finishReceive(windowWasFull bool) {
+	kcp.drainReceiveBuffer()
+	if windowWasFull && kcp.rcv_queue.Len() < int(kcp.rcv_wnd) {
 		kcp.probe |= IKCP_ASK_TELL
 	}
-	return
 }
 
 // Send is user/upper level send, returns below zero for error

@@ -168,11 +168,13 @@ type (
 		l       *Listener      // pointing to the Listener object if it's been accepted by a Listener
 		block   BlockCrypt     // block encryption object
 
-		// kcp receiving is based on packets
-		// recvbuf turns packets into stream
+		// recvbuf assembles fragmented messages only when the caller's buffer
+		// is too small to receive them directly.
 		recvbuf []byte
-		// Unread region of the session receive buffer; ownership persists until the next read
-		// consumes it.
+		// receiveSegment owns a pooled segment split across multiple reads.
+		// Keep its original slice so it can be recycled when bufptr is drained.
+		receiveSegment []byte
+		// bufptr is the unread suffix of recvbuf or receiveSegment.
 		bufptr []byte
 
 		// FEC codec
@@ -270,7 +272,6 @@ func newUDPSession(conv uint32, dataShards, parityShards int, l *Listener, conn 
 	sess.ownConn = ownConn
 	sess.l = l
 	sess.block = block
-	sess.recvbuf = make([]byte, mtuLimit)
 	sess.initPlatform()
 	sess.route.Store(&sessionRoute{conn: conn, remote: remote, listener: l, platform: sess.platform})
 
@@ -362,40 +363,7 @@ RESET_TIMER:
 
 	for {
 		s.mu.Lock()
-		// bufptr points to the current position of recvbuf,
-		// if previous 'b' is insufficient to accommodate the data, the
-		// remaining data will be stored in bufptr for next read.
-		if len(s.bufptr) > 0 {
-			n = copy(b, s.bufptr)
-			s.bufptr = s.bufptr[n:]
-			s.mu.Unlock()
-			atomic.AddUint64(&DefaultSnmp.BytesReceived, uint64(n))
-			return n, nil
-		}
-
-		if size := s.kcp.PeekSize(); size > 0 { // peek data size from kcp
-			// if 'b' is large enough to accommodate the data, read directly
-			// from kcp.recv() to 'b', like 'DMA'.
-			if len(b) >= size {
-				s.kcp.Recv(b)
-				s.mu.Unlock()
-				atomic.AddUint64(&DefaultSnmp.BytesReceived, uint64(size))
-				return size, nil
-			}
-
-			// otherwise, read to recvbuf first, then copy to 'b'.
-			// dynamically adjust the buffer size to the maximum of 'packet size' when necessary.
-			if cap(s.recvbuf) < size {
-				// usually recvbuf has a size of maximum packet size
-				s.recvbuf = make([]byte, size)
-			}
-
-			// resize the length of recvbuf to match the data size
-			s.recvbuf = s.recvbuf[:size]
-			s.kcp.Recv(s.recvbuf)    // read data to recvbuf first
-			n = copy(b, s.recvbuf)   // then copy bytes to 'b' as many as possible
-			s.bufptr = s.recvbuf[n:] // pointer update
-
+		if n, available := s.readAvailable(b); available {
 			s.mu.Unlock()
 			atomic.AddUint64(&DefaultSnmp.BytesReceived, uint64(n))
 			return n, nil
@@ -424,6 +392,57 @@ RESET_TIMER:
 			return 0, errors.WithStack(io.ErrClosedPipe)
 		}
 	}
+}
+
+// readAvailable copies already deliverable bytes while the session lock is held.
+// A short read of a single segment keeps its owned buffer for the next call
+// instead of copying the entire segment into a session scratch buffer first.
+func (s *UDPSession) readAvailable(dst []byte) (int, bool) {
+	if len(s.bufptr) > 0 {
+		n := copy(dst, s.bufptr)
+		s.bufptr = s.bufptr[n:]
+		if len(s.bufptr) == 0 {
+			s.bufptr = nil
+			if s.receiveSegment != nil {
+				defaultBufferPool.Put(s.receiveSegment)
+				s.receiveSegment = nil
+			}
+		}
+		return n, true
+	}
+
+	front, ok := s.kcp.rcv_queue.Peek()
+	if !ok {
+		return 0, false
+	}
+	if front.frg == 0 && len(front.data) > 0 {
+		data := s.kcp.takeReceiveSegment()
+		n := copy(dst, data)
+		if n == len(data) {
+			defaultBufferPool.Put(data)
+		} else {
+			s.receiveSegment = data
+			s.bufptr = data[n:]
+		}
+		return n, true
+	}
+
+	size := s.kcp.PeekSize()
+	if size <= 0 {
+		return 0, false
+	}
+	if len(dst) >= size {
+		return s.kcp.Recv(dst), true
+	}
+
+	if cap(s.recvbuf) < size {
+		s.recvbuf = make([]byte, max(mtuLimit, size))
+	}
+	s.recvbuf = s.recvbuf[:size]
+	s.kcp.Recv(s.recvbuf)
+	n := copy(dst, s.recvbuf)
+	s.bufptr = s.recvbuf[n:]
+	return n, true
 }
 
 // Write implements net.Conn
