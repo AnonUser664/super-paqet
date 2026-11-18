@@ -8,7 +8,7 @@ import "testing"
 // TestBufferPoolGetSize checks Buffer Pool Get Size so a change cannot silently weaken the
 // recorded regression contract.
 func TestBufferPoolGetSize(t *testing.T) {
-	bp := newBufferPool(mtuLimit)
+	bp := newBufferPool()
 
 	buf := bp.Get()
 
@@ -29,7 +29,7 @@ func TestBufferPoolGetSize(t *testing.T) {
 // sync.Pool may discard entries at any time (including deliberate drops under
 // the race detector), so identity reuse is an optimization, not its contract.
 func TestBufferPoolPutRestoresSize(t *testing.T) {
-	bp := newBufferPool(mtuLimit)
+	bp := newBufferPool()
 
 	buf := bp.Get()
 	// Modify buffer to track it
@@ -54,7 +54,7 @@ func TestBufferPoolPutRestoresSize(t *testing.T) {
 // TestBufferPoolPutWrongSizeIgnored checks Buffer Pool Put Wrong Size Ignored so a change
 // cannot silently weaken the recorded regression contract.
 func TestBufferPoolPutWrongSizeIgnored(t *testing.T) {
-	bp := newBufferPool(mtuLimit)
+	bp := newBufferPool()
 
 	// Make a buffer with wrong capacity
 	wrongBuf := make([]byte, 100)
@@ -73,7 +73,7 @@ func TestBufferPoolPutWrongSizeIgnored(t *testing.T) {
 // TestBufferPoolPutReturnsError checks Buffer Pool Put Returns Error so a change cannot
 // silently weaken the recorded regression contract.
 func TestBufferPoolPutReturnsError(t *testing.T) {
-	bp := newBufferPool(mtuLimit)
+	bp := newBufferPool()
 
 	// 1. Correct size
 	buf := make([]byte, mtuLimit)

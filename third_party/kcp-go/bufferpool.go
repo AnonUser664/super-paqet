@@ -35,7 +35,7 @@ var errBufferSizeMismatch = errors.New("buffer size mismatch")
 
 // A system-wide packet buffer shared among sending, receiving and FEC
 // to mitigate high-frequency memory allocation of packets.
-var defaultBufferPool = newBufferPool(mtuLimit)
+var defaultBufferPool = newBufferPool()
 
 // bufferPool owns reusable transport packet storage so allocation cost is independent of each
 // emitted datagram.
@@ -45,12 +45,13 @@ type bufferPool struct {
 	xmitBuf sync.Pool
 }
 
-// newBufferPool creates a new buffer pool with buffers of the given size.
-func newBufferPool(size int) *bufferPool {
+// newBufferPool creates a pool of fixed-size packet buffers. Storing array
+// pointers avoids allocating an interface box for each returned slice header.
+func newBufferPool() *bufferPool {
 	return &bufferPool{
 		xmitBuf: sync.Pool{
 			New: func() any {
-				return make([]byte, size)
+				return new([mtuLimit]byte)
 			},
 		},
 	}
@@ -58,7 +59,7 @@ func newBufferPool(size int) *bufferPool {
 
 // Get retrieves a buffer from the pool.
 func (bp *bufferPool) Get() []byte {
-	return bp.xmitBuf.Get().([]byte)
+	return bp.xmitBuf.Get().(*[mtuLimit]byte)[:]
 }
 
 // Put returns a buffer to the pool.
@@ -67,6 +68,6 @@ func (bp *bufferPool) Put(buf []byte) error {
 	if cap(buf) != mtuLimit {
 		return errBufferSizeMismatch
 	}
-	bp.xmitBuf.Put(buf[:cap(buf)]) // reset slice length to full capacity
+	bp.xmitBuf.Put((*[mtuLimit]byte)(buf[:mtuLimit]))
 	return nil
 }
