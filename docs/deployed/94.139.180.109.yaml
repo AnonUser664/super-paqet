@@ -167,6 +167,48 @@ peers:
       stalled_after: 10s
       retry_interval: 15s
       probe_timeout: 5s
+  de2:
+    address: 91.107.148.109:29999
+    enc: 'null'
+    network:
+      interface: ens160
+      ipv4:
+        addr: 94.139.180.109:0
+        router_mac: 58:8d:09:12:9e:00
+      backend: packet
+      tcp:
+        local_flag:
+        - SA
+        remote_flag:
+        - SA
+    adaptive: true
+    packet_workers: 1
+    kcp:
+      mode: manual
+      sndwnd: 4096
+      rcvwnd: 4096
+      ack_timestamps: false
+      credit_hints: false
+      adaptive_buffers: false
+      smuxbuf: 4194304
+      streambuf: 2097152
+      mtu: 1350
+      nodelay: 0
+      interval: 30
+      resend: 2
+      nocongestion: 1
+      wdelay: true
+      acknodelay: false
+      small_write_flush: 256
+    sessions: 4
+    max_sessions: 4
+    shared_source: false
+    path_recovery:
+      enabled: true
+      preserve_connections: true
+      stalled_after: 10s
+      retry_interval: 15s
+      probe_timeout: 5s
 forwards:
 - listen: 0.0.0.0:9001
   peer: germany
@@ -193,6 +235,14 @@ forwards:
 - listen: 0.0.0.0:8004
   peer: turkey
   target: 127.0.0.1:8880
+  protocol: tcp
+- listen: 127.0.0.1:8011
+  peer: de2
+  target: 127.0.0.1:8880
+  protocol: tcp
+- listen: 127.0.0.1:9011
+  peer: de2
+  target: 127.0.0.1:443
   protocol: tcp
 metrics: 127.0.0.1:29090
 log:
