@@ -1,10 +1,10 @@
 # Current status
 
-The **11 December 2026** fleet review found three clients and six backends
-running **enterprise-2026.11.18-mixed-load.1**. All 36 direct forwards and
-30 Nginx routes passed the authenticated transfer check. France had moved
-to a new host. The historical YAML files predate that change and the GB
-addition. Verify live inventory before using any snapshot for rollback.
+The **14 December 2026** lifecycle rollout upgraded three clients and six
+backends. The final authenticated transfer checks passed on all 36 direct
+forwards and all 30 customer-facing Nginx routes. The historical YAML
+snapshots predate the France replacement and GB addition. Verify live
+inventory before using a snapshot for rollback.
 
 The [18 November rollout](history/MIXED-LOAD-DEPLOYMENT-2026-11-18.md)
 covered the original seven hosts. It recorded the ten-minute observation,
@@ -14,10 +14,15 @@ covered the original seven hosts. It recorded the ten-minute observation,
 
 | Role | Hosts | Version | Executable SHA-256 |
 |---|---|---|---|
-| Clients | 94.139.180.109, 94.139.180.142; emergency 94.139.180.147 | enterprise-2026.11.18-mixed-load.1 | `a03e267a4068de7073f586a3b8f9f863fa41291a0f378f17a373defd5418b77f` |
-| Backends | Germany DE1 91.107.251.85, DE2 91.107.148.109, Finland 65.109.211.233, France 5.196.27.174, Turkey 38.17.65.56, GB 57.129.200.222 | enterprise-2026.11.18-mixed-load.1 | `a03e267a4068de7073f586a3b8f9f863fa41291a0f378f17a373defd5418b77f` |
+| Clients | 94.139.180.109, 94.139.180.142; emergency 94.139.180.147 | enterprise-2026.12.14-lifecycle.1 | `0a512741d2e1de0721ffeefde2017c50f9f75ccf8b0e6fec6d43195091913071` |
+| Backends | Germany DE1 91.107.251.85, DE2 91.107.148.109, Finland 65.109.211.233, France 5.196.27.174, Turkey 38.17.65.56, GB 57.129.200.222 | enterprise-2026.12.14-lifecycle.1 | `0a512741d2e1de0721ffeefde2017c50f9f75ccf8b0e6fec6d43195091913071` |
 
-Common runtime source is `12908d33575bf1ea1c623fcb14252943e7cc66f7`. The lifecycle changes described in [Diagnostics](DIAGNOSTICS.md) are local candidates.
+The executable was built from `3311ab6ffcf2d04c88f232aa1048d0f65176f7ab`. Each host
+retains its previous executable in `/root/super-paqet/lifecycle-RtagYrfG/previous`.
+Post-restart checks after the six backend upgrades required 24 transfer retries.
+The final fleet and Nginx checks passed on the first attempt. Local deployment
+receipts are in `build/rollouts/lifecycle-RtagYrfG/` and
+`build/rollouts/lifecycle-ingress-C23HJngE/`.
 
 ## Active profile and forwarding
 

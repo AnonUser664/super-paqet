@@ -2,7 +2,7 @@
 
 ## TCP relay outcomes
 
-The lifecycle candidate exposes `super_paqet_tcp_relay_ends_total{reason="..."}`
+The lifecycle release exposes `super_paqet_tcp_relay_ends_total{reason="..."}`
 at every log level. Each established relay contributes one outcome when both
 directions finish. The first matching row wins.
 
