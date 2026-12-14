@@ -303,19 +303,28 @@ func (c *controller) pacingRate() uint64 {
 	return uint64(max(1024, c.rate*gain))
 }
 
+const steadySampleInterval = 250 * time.Millisecond
+
+// A passive or established controller always waits a full interval. Avoid
+// locking the session to read a snapshot that will be discarded. Startup
+// still needs fresh queue data on every tick to spot a new bulk transfer.
+func (c *controller) waitingForSample(now time.Time) bool {
+	return (c.passive || !c.startup) && !c.last.IsZero() && now.Sub(c.last) < steadySampleInterval
+}
+
 // sampleInterval lets a new bulk sender learn once per observed RTT instead
 // of spending 250 ms on every startup step. Idle, static and established
 // controllers retain the lower-cost cadence. The four-segment initial window
 // and existing congestion/pacing bounds still protect unknown narrow links.
 func (c *controller) sampleInterval(s kcplib.TransportStats) time.Duration {
 	if c.passive || !c.startup || s.PendingBytes < uint64(max(1, s.MSS)*2) {
-		return 250 * time.Millisecond
+		return steadySampleInterval
 	}
 	rtt := float64(s.SRTT)
 	if c.minRTT > 0 {
 		rtt = c.minRTT
 	}
-	return max(50*time.Millisecond, min(250*time.Millisecond, time.Duration(rtt)*time.Millisecond))
+	return max(50*time.Millisecond, min(steadySampleInterval, time.Duration(rtt)*time.Millisecond))
 }
 
 // addTuner registers adaptive carrier state under the tuner lock and installs its initial
@@ -381,6 +390,9 @@ func (e *Engine) tune() {
 				if conn.Session.IsClosed() {
 					e.logCarrierEnd(conn)
 					delete(e.tuners, conn)
+					continue
+				}
+				if c.waitingForSample(now) {
 					continue
 				}
 				s := conn.UDPSession.TransportStats()

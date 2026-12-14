@@ -14,6 +14,7 @@ import (
 	"net/netip"
 	"paqet/internal/protocol"
 	"paqet/internal/tnet"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -147,6 +148,29 @@ func (e *Engine) relayUDP(conn *net.UDPConn, strm tnet.Strm) {
 	<-done
 }
 
+// expireUDPFlows yields between batches so a large idle scan cannot monopolize
+// the listener mutex. The iterator advances only while locked. Go map range
+// skips deleted entries, and a newly inserted flow is newer than the cutoff.
+func expireUDPFlows(mu *sync.Mutex, flows map[netip.AddrPort]*udpFlow, cutoff int64) {
+	const batchSize = 1024
+	remaining := batchSize
+	mu.Lock()
+	for addr, flow := range flows {
+		if flow.last.Load() < cutoff {
+			delete(flows, addr)
+			flow.close()
+		}
+		remaining--
+		if remaining == 0 {
+			mu.Unlock()
+			runtime.Gosched()
+			mu.Lock()
+			remaining = batchSize
+		}
+	}
+	mu.Unlock()
+}
+
 // serveUDP owns one staged local UDP bind's source-flow map, bounded queues and
 // expiry. New flows capture current routing; existing sources retain their target.
 func (e *Engine) serveUDP(ctx context.Context, conn *net.UDPConn, key string) {
@@ -165,14 +189,8 @@ func (e *Engine) serveUDP(ctx context.Context, conn *net.UDPConn, key string) {
 				mu.Unlock()
 				return
 			case now := <-ticker.C:
-				mu.Lock()
-				for addr, v := range flows {
-					if now.UnixNano()-v.last.Load() > int64(e.current().Limits.UDPDuration) {
-						delete(flows, addr)
-						v.close()
-					}
-				}
-				mu.Unlock()
+				cutoff := now.Add(-e.current().Limits.UDPDuration).UnixNano()
+				expireUDPFlows(&mu, flows, cutoff)
 			}
 		}
 	})

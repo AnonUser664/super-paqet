@@ -528,3 +528,27 @@ func TestLegacyRTTJitterRetainsProgress(t *testing.T) {
 		t.Fatal("stable queue growth stopped reducing pacing")
 	}
 }
+
+// A skipped snapshot must be ineligible under the original sampling rule
+// regardless of how much data arrived since the previous tick.
+func TestSnapshotSkipPreservesSampleTimes(t *testing.T) {
+	now := time.Unix(1000, 0)
+	for _, c := range []*controller{{}, {startup: true}, {passive: true}, {passive: true, startup: true}} {
+		if c.waitingForSample(now) {
+			t.Fatal("first sample skipped")
+		}
+		for _, age := range []time.Duration{0, 50 * time.Millisecond, 249 * time.Millisecond, 250 * time.Millisecond, time.Second} {
+			c.last = now.Add(-age)
+			skip := c.waitingForSample(now)
+			if skip != ((c.passive || !c.startup) && age < 250*time.Millisecond) {
+				t.Fatalf("wrong sample gate at age %v", age)
+			}
+			for _, pending := range []uint64{0, 1, 4096} {
+				s := kcp.TransportStats{MSS: 1350, SRTT: 50, PendingBytes: pending}
+				if skip && age >= c.sampleInterval(s) {
+					t.Fatal("skipped an eligible sample")
+				}
+			}
+		}
+	}
+}
