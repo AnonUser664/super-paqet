@@ -310,7 +310,7 @@ func (p *peer) open(ctx context.Context, kind byte, target string, initialTCP ..
 			continue
 		}
 		strm.SetDeadline(firstReply)
-		stop := context.AfterFunc(ctx, func() { abortOpening(strm) })
+		stop := context.AfterFunc(ctx, func() { abortStream(strm) })
 		err = (&protocol.Proto{Type: kind, Addr: a, RequestID: requestID}).Write(strm)
 		var ack [1]byte
 		if err == nil {
@@ -337,7 +337,7 @@ func (p *peer) open(ctx context.Context, kind byte, target string, initialTCP ..
 			}
 			err = writeOpeningCommit(strm, initial, &p.engine.stats.Sent)
 			if err != nil {
-				abortOpening(strm)
+				abortStream(strm)
 				stop()
 				return nil, fmt.Errorf("opening commit: %w", err)
 			}
@@ -374,7 +374,7 @@ func (p *peer) open(ctx context.Context, kind byte, target string, initialTCP ..
 					p.recoveryFailures.Add(1)
 					s.recordTransportFailure()
 				}
-				abortOpening(strm)
+				abortStream(strm)
 				// Only this new stream failed. Existing forwards retain their carrier.
 				transportRetry = true
 				p.engine.log().Debug("opening.transport_retry", "receive_blocked", blocked, "receipt", ack[0], "remote", p.configuration().Address, "target", target, "conv", c.UDPSession.GetConv(), "attempt", attempts+1, "remaining_ms", time.Until(deadline).Milliseconds(), "streams", c.Session.NumStreams(), "error", err)
@@ -386,7 +386,7 @@ func (p *peer) open(ctx context.Context, kind byte, target string, initialTCP ..
 				last = err
 				continue
 			}
-			abortOpening(strm)
+			abortStream(strm)
 			_, buffered, blocked := c.Session.ReceiveBufferStats()
 			return nil, fmt.Errorf("opening reply receipt=%d conv=%d receive_blocked=%t buffered=%d: %w", ack[0], c.UDPSession.GetConv(), blocked, buffered, err)
 		}
@@ -399,10 +399,10 @@ func (p *peer) open(ctx context.Context, kind byte, target string, initialTCP ..
 	return nil, fmt.Errorf("peer unavailable: %w", last)
 }
 
-// abortOpening releases failed new-stream ownership without spending another
+// abortStream releases abandoned stream ownership without spending another
 // control-write timeout. KCP streams support a bounded best-effort reset; the
 // fallback preserves the generic stream contract for other implementations.
-func abortOpening(stream tnet.Strm) {
+func abortStream(stream tnet.Strm) {
 	if abort, ok := stream.(interface{ Abort() error }); ok {
 		abort.Abort()
 	} else {

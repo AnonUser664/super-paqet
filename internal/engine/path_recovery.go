@@ -211,7 +211,7 @@ func probePeer(ctx context.Context, p *peer) error {
 	if err != nil {
 		return err
 	}
-	defer abortOpening(stream)
+	defer abortStream(stream)
 	deadline, _ := ctx.Deadline()
 	stream.SetDeadline(deadline)
 	proto := protocol.Proto{Type: protocol.PPING}

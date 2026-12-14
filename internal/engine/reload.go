@@ -492,6 +492,9 @@ func (e *Engine) apply(c *Config) (err error) {
 			kept = append(kept, r)
 		}
 	}
+	// The old backing array stays reachable through kept. Drop every
+	// finished generation, including its release closure and peer references.
+	clear(e.retired[len(kept):])
 	e.retired = kept
 	for _, r := range e.resources {
 		if r.listener != nil {

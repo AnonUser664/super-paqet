@@ -62,6 +62,18 @@ func (e *Engine) metrics(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "super_paqet_config_degraded %d\n", degraded)
 	objects, heapSys, collections := heapMetrics()
 	fmt.Fprintf(w, "super_paqet_heap_bytes %d\nsuper_paqet_heap_sys_bytes %d\nsuper_paqet_gc_total %d\n", objects, heapSys, collections)
+	for _, outcome := range []struct {
+		reason string
+		count  int64
+	}{
+		{"canceled", e.stats.RelayCanceled.Load()},
+		{"remote_reset", e.stats.RelayReset.Load()},
+		{"eof", e.stats.RelayEOF.Load()},
+		{"closed", e.stats.RelayClosed.Load()},
+		{"io_error", e.stats.RelayIOError.Load()},
+	} {
+		fmt.Fprintf(w, "super_paqet_tcp_relay_ends_total{reason=%q} %d\n", outcome.reason, outcome.count)
+	}
 	stats := kcp.DefaultSnmp.Copy()
 	names, values := stats.Header(), stats.ToSlice()
 	for i, name := range names {

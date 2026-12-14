@@ -142,8 +142,8 @@ func migrationRPC(ctx context.Context, c *kcp.Conn, request protocol.Proto) (pro
 	if err != nil {
 		return reply, err
 	}
-	defer abortOpening(stream)
-	stop := context.AfterFunc(ctx, func() { abortOpening(stream) })
+	defer abortStream(stream)
+	stop := context.AfterFunc(ctx, func() { abortStream(stream) })
 	defer stop()
 	deadline, ok := ctx.Deadline()
 	if !ok {

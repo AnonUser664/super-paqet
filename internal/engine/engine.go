@@ -34,6 +34,8 @@ type Stats struct {
 	// Atomic live/admission/failure/byte/carrier counters; control streams can briefly count as
 	// active work.
 	Active, Accepted, Rejected, Errors, Aborted, Sent, Received, Sessions atomic.Int64
+	// Mutually exclusive terminal outcomes for established TCP relays.
+	RelayCanceled, RelayReset, RelayEOF, RelayClosed, RelayIOError atomic.Int64
 	// Counts new-opening recovery attempts without counting them as application failures.
 	OpenRetries atomic.Int64
 	// Failed opening phases remain observable even if a sibling succeeds.
@@ -492,7 +494,14 @@ func (e *Engine) serveMetrics(ctx context.Context, listener net.Listener) {
 			io.WriteString(w, "ok\n")
 		}
 	})
-	s := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	// Bound stalled scrapes and idle keep-alives. Go's pprof handlers extend
+	// the write deadline for timed profiles when the server sets WriteTimeout.
+	s := &http.Server{
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       30 * time.Second,
+	}
 	stop := context.AfterFunc(ctx, func() { s.Close() })
 	defer stop()
 	defer s.Close()

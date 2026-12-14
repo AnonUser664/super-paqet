@@ -97,6 +97,9 @@ func TestTCPHalfClose(t *testing.T) {
 	}
 	select {
 	case <-done:
+		if e.stats.RelayEOF.Load() != 1 || e.stats.Aborted.Load() != 0 {
+			t.Fatal("graceful half-close misclassified")
+		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("relay failed to close")
 	}
@@ -141,62 +144,158 @@ func TestRejectTruncatedDatagram(t *testing.T) {
 	}
 }
 
+// relayFixture connects a real TCP receiver to a half-close capable in-memory mux.
+type relayFixture struct {
+	local  *net.TCPConn
+	remote *smux.Stream
+	client *smux.Session
+	engine *Engine
+	done   <-chan struct{}
+	cancel context.CancelFunc
+}
+
+func startRelay(t *testing.T, smallBuffers bool) relayFixture {
+	t.Helper()
+	left, right := net.Pipe()
+	cfg := smux.DefaultConfig()
+	cfg.Version = 2
+	cfg.HalfClose = true
+	client, err := smux.Client(left, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { client.Close() })
+	server, err := smux.Server(right, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { server.Close() })
+	a, err := client.OpenStream()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	b, err := server.AcceptStream()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	listener, err := net.ListenTCP("tcp", &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	local, err := net.DialTCP("tcp", nil, listener.Addr().(*net.TCPAddr))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { local.Close() })
+	tcp, err := listener.AcceptTCP()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { tcp.Close() })
+	if smallBuffers {
+		if err := tcp.SetWriteBuffer(4096); err != nil {
+			t.Fatal(err)
+		}
+		if err := local.SetReadBuffer(4096); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	e := &Engine{}
+	done := make(chan struct{})
+	go func() { e.relayContext(ctx, tcp, &kcp.Strm{Stream: a}); close(done) }()
+
+	return relayFixture{local: local, remote: b, client: client, engine: e, done: done, cancel: cancel}
+}
+
+// A stream can die while io.Copy is parked in TCP.Write. No further TCP read
+// or write from the application should be needed to release the relay.
+func TestBlockedRelayShutdown(t *testing.T) {
+	for _, cause := range []string{"context", "carrier", "reset"} {
+		t.Run(cause, func(t *testing.T) {
+			f := startRelay(t, true)
+			payload := make([]byte, 192<<10)
+			if err := f.remote.SetWriteDeadline(time.Now().Add(3 * time.Second)); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := f.remote.Write(payload); err != nil {
+				t.Fatal(err)
+			}
+			until := time.Now().Add(time.Second)
+			for f.engine.stats.Received.Load() == 0 && time.Now().Before(until) {
+				time.Sleep(time.Millisecond)
+			}
+			time.Sleep(50 * time.Millisecond)
+			if n := f.engine.stats.Received.Load(); n == 0 || n >= int64(len(payload)) {
+				t.Fatalf("expected partial TCP delivery, got %d", n)
+			}
+			switch cause {
+			case "context":
+				f.cancel()
+			case "carrier":
+				f.client.Close()
+			case "reset":
+				if err := f.remote.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			select {
+			case <-f.done:
+				stats := &f.engine.stats
+				if stats.RelayCanceled.Load()+stats.RelayReset.Load()+stats.RelayIOError.Load() != 1 {
+					t.Fatal("expected exactly one failed relay outcome")
+				}
+				if cause == "context" && stats.RelayCanceled.Load() != 1 {
+					t.Fatal("endpoint cancellation attributed to socket failure")
+				}
+				if cause == "reset" && stats.RelayReset.Load() != 1 {
+					t.Fatal("remote reset attributed to socket failure")
+				}
+			case <-time.After(time.Second):
+				t.Fatal("blocked TCP write retained relay after shutdown")
+			}
+		})
+	}
+}
+
+// A full remote close may follow the last frame immediately. Let a reading
+// application consume already accepted data before releasing the socket.
+func TestRelayDrainsResponseOnReset(t *testing.T) {
+	f := startRelay(t, false)
+	want := bytes.Repeat([]byte("response"), 16384)
+	if _, err := f.remote.Write(want); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.remote.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.local.SetReadDeadline(time.Now().Add(2 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	got, err := io.ReadAll(f.local)
+	if err != nil || !bytes.Equal(got, want) {
+		t.Fatalf("received %d/%d: %v", len(got), len(want), err)
+	}
+}
+
 // TestHalfClosedRelayEndsOnGenerationCancellation leaves the application's
 // write direction deliberately idle after remote EOF. Removing its generation
 // must release the relay without imposing a new normal half-close deadline.
 func TestHalfClosedRelayEndsOnGenerationCancellation(t *testing.T) {
 	for _, cause := range []string{"context", "carrier"} {
 		t.Run(cause, func(t *testing.T) {
-			left, right := net.Pipe()
-			cfg := smux.DefaultConfig()
-			cfg.Version = 2
-			cfg.HalfClose = true
-			client, err := smux.Client(left, cfg)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer client.Close()
-			server, err := smux.Server(right, cfg)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer server.Close()
-			a, err := client.OpenStream()
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer a.Close()
-			b, err := server.AcceptStream()
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer b.Close()
-			listener, err := net.ListenTCP("tcp", &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1)})
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer listener.Close()
-			local, err := net.DialTCP("tcp", nil, listener.Addr().(*net.TCPAddr))
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer local.Close()
-			tcp, err := listener.AcceptTCP()
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer tcp.Close()
-			ctx, cancel := context.WithCancel(context.Background())
-			defer cancel()
-			e := &Engine{}
-			done := make(chan struct{})
-			go func() { e.relayContext(ctx, tcp, &kcp.Strm{Stream: a}); close(done) }()
-			if err = b.CloseWrite(); err != nil {
+			f := startRelay(t, false)
+			local, b, done := f.local, f.remote, f.done
+			if err := b.CloseWrite(); err != nil {
 				t.Fatal(err)
 			}
 			local.SetReadDeadline(time.Now().Add(time.Second))
 			var buf [1]byte
-			if _, err = local.Read(buf[:]); err != io.EOF {
+			if _, err := local.Read(buf[:]); err != io.EOF {
 				t.Fatalf("directional EOF missing: %v", err)
 			}
 			select {
@@ -205,9 +304,9 @@ func TestHalfClosedRelayEndsOnGenerationCancellation(t *testing.T) {
 			case <-time.After(25 * time.Millisecond):
 			}
 			if cause == "context" {
-				cancel()
+				f.cancel()
 			} else {
-				client.Close()
+				f.client.Close()
 			}
 			select {
 			case <-done:
@@ -216,7 +315,6 @@ func TestHalfClosedRelayEndsOnGenerationCancellation(t *testing.T) {
 			}
 		})
 	}
-
 }
 
 // BenchmarkTCPToStream measures throughput and allocations of the relay tcpToStream loop.

@@ -121,8 +121,8 @@ func (e *Engine) relay(tcp *net.TCPConn, strm tnet.Strm, traces ...uint64) {
 }
 
 // relayContext retains directional EOF while honoring an explicitly removed
-// endpoint generation. It waits on existing lifecycle channels, adding no
-// per-flow cancellation callbacks, timers or extra goroutines.
+// endpoint generation. Cancellation must reach both sockets even if the
+// copy goroutines are simultaneously blocked in TCP read and write.
 func (e *Engine) relayContext(ctx context.Context, tcp *net.TCPConn, strm tnet.Strm, traces ...uint64) {
 	var trace uint64
 	var conv uint32
@@ -141,6 +141,17 @@ func (e *Engine) relayContext(ctx context.Context, tcp *net.TCPConn, strm tnet.S
 	}
 	defer tcp.Close()
 	defer strm.Close()
+	if ctx != nil && ctx.Done() != nil {
+		stop := context.AfterFunc(ctx, func() {
+			abortStream(strm)
+			tcp.Close()
+		})
+		defer stop()
+	}
+	if sink, ok := strm.(interface{ SetDrainTarget(*net.TCPConn) }); ok {
+		sink.SetDrainTarget(tcp)
+		defer sink.SetDrainTarget(nil)
+	}
 	result := make(chan error, 1)
 	var uplinkBytes int64
 	go func() {
@@ -164,7 +175,6 @@ func (e *Engine) relayContext(ctx context.Context, tcp *net.TCPConn, strm tnet.S
 	}
 	if err == nil {
 		err = tcp.CloseWrite()
-
 	}
 	if err != nil {
 		tcp.Close()
@@ -173,20 +183,13 @@ func (e *Engine) relayContext(ctx context.Context, tcp *net.TCPConn, strm tnet.S
 	// Directional EOF permits the opposite writer to remain idle. Full mux
 	// closure or endpoint cancellation means it can no longer make progress;
 	// wake TCP netpoll instead of retaining its relay indefinitely.
-	var canceled, streamClosed <-chan struct{}
-	if ctx != nil {
-		canceled = ctx.Done()
-	}
+	var streamClosed <-chan struct{}
 	if lifecycle, ok := strm.(interface{ GetDieCh() <-chan struct{} }); ok {
 		streamClosed = lifecycle.GetDieCh()
 	}
 	var other error
 	select {
 	case other = <-result:
-	case <-canceled:
-		tcp.Close()
-		strm.Close()
-		other = <-result
 	case <-streamClosed:
 		tcp.Close()
 		strm.Close()
@@ -195,8 +198,32 @@ func (e *Engine) relayContext(ctx context.Context, tcp *net.TCPConn, strm tnet.S
 	if e.traceFlow(trace) {
 		e.log().Debug("flow.closed", "flow_id", trace, "conv", conv, "stream_id", strm.SID(), "elapsed_ms", time.Since(started).Milliseconds(), "sent_bytes", uplinkBytes, "received_bytes", downlinkBytes, "read_error", err, "write_error", other)
 	}
+	e.stats.recordRelayEnd(ctx, strm, err, other)
 	if (err != nil && !errors.Is(err, net.ErrClosed)) || (other != nil && !errors.Is(other, net.ErrClosed)) {
 		e.log().Debug("flow.relay_failed", "flow_id", trace, "conv", conv, "stream_id", strm.SID(), "read_error", err, "write_error", other)
 		e.stats.Aborted.Add(1)
 	}
+}
+
+// recordRelayEnd counts one outcome per established TCP relay. Preserve the
+// historical aborted counter separately because secondary closes can race
+// with a peer reset or an operator's cancellation.
+func (s *Stats) recordRelayEnd(ctx context.Context, stream tnet.Strm, down, up error) {
+	switch {
+	case ctx != nil && ctx.Err() != nil:
+		s.RelayCanceled.Add(1)
+	case wasReset(stream):
+		s.RelayReset.Add(1)
+	case down == nil && up == nil:
+		s.RelayEOF.Add(1)
+	case (down == nil || errors.Is(down, net.ErrClosed)) && (up == nil || errors.Is(up, net.ErrClosed)):
+		s.RelayClosed.Add(1)
+	default:
+		s.RelayIOError.Add(1)
+	}
+}
+
+func wasReset(stream tnet.Strm) bool {
+	remote, ok := stream.(interface{ RemoteReset() bool })
+	return ok && remote.RemoteReset()
 }

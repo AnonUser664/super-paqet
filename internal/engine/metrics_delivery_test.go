@@ -15,6 +15,21 @@ import (
 	"time"
 )
 
+// Each end reason is a fixed series, including zero values on startup.
+func TestRelayEndMetrics(t *testing.T) {
+	e := reloadFixture(t)
+	e.stats.RelayReset.Add(2)
+	e.stats.RelayCanceled.Add(1)
+	w := httptest.NewRecorder()
+	e.metrics(w, httptest.NewRequest("GET", "/metrics", nil))
+	for name, count := range map[string]int{"eof": 0, "closed": 0, "io_error": 0, "remote_reset": 2, "canceled": 1} {
+		line := fmt.Sprintf("super_paqet_tcp_relay_ends_total{reason=%q} %d\n", name, count)
+		if !strings.Contains(w.Body.String(), line) {
+			t.Errorf("missing %s", line)
+		}
+	}
+}
+
 // TestMetricsAcceptedCarrierDelivery performs real mux delivery and observes
 // ACK progress, rather than treating an attempted write as proof of delivery.
 func TestMetricsAcceptedCarrierDelivery(t *testing.T) {

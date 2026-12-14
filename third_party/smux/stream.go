@@ -63,8 +63,11 @@ type stream struct {
 	chWriterWakeup chan struct{}
 
 	// stream closing
-	die     chan struct{}
-	dieOnce sync.Once // Ensures die channel is closed only once
+	// An optional, exclusively owned TCP sink can be asleep in Write when
+	// the session dies. Keep only a pointer, without a waiter per stream.
+	drainTarget atomic.Pointer[net.TCPConn]
+	die         chan struct{}
+	dieOnce     sync.Once // Ensures die channel is closed only once
 	// Rejects later application writes after directional EOF begins.
 	writeClosed atomic.Bool
 	// Records accepted ordered FIN so full close can distinguish graceful completion from reset.
@@ -699,7 +702,7 @@ func (s *stream) waitCredit(deadline <-chan time.Time) error {
 // underlying write may still finish; its request owns an independent payload.
 func (s *stream) Abort() error {
 	once := false
-	s.dieOnce.Do(func() { close(s.die); once = true })
+	s.dieOnce.Do(func() { s.signalClose(); once = true })
 	// A remote reset can close die before a failed opening calls Abort.
 	// Local bookkeeping still belongs to this caller: reclaim the map entry,
 	// buffered receive tokens and pending credits even in that order.
@@ -731,7 +734,7 @@ func (s *stream) Abort() error {
 func (s *stream) Close() error {
 	var once bool
 	s.dieOnce.Do(func() {
-		close(s.die)
+		s.signalClose()
 		once = true
 	})
 
@@ -836,8 +839,38 @@ func (s *stream) SetDeadline(t time.Time) error {
 	return nil
 }
 
-// session closes
-func (s *stream) sessionClose() { s.dieOnce.Do(func() { close(s.die) }) }
+// SetDrainTarget binds a dedicated TCP response sink until WriteTo returns.
+// Full closure gives already buffered frames a bounded final drain. An ordered
+// FIN leaves the normal TCP write deadline untouched. Pass nil to detach.
+func (s *stream) SetDrainTarget(conn *net.TCPConn) {
+	s.drainTarget.Store(conn)
+	if conn != nil {
+		select {
+		case <-s.die:
+			// Closure may have won the race with registration.
+			s.limitDrain()
+		default:
+		}
+	}
+}
+
+// limitDrain only changes netpoll state. It must never wait for socket I/O
+// or invoke application code while Session.Close holds the stream map lock.
+func (s *stream) limitDrain() {
+	if conn := s.drainTarget.Swap(nil); conn != nil {
+		_ = conn.SetWriteDeadline(time.Now().Add(500 * time.Millisecond))
+	}
+}
+
+func (s *stream) signalClose() {
+	close(s.die)
+	s.limitDrain()
+}
+
+func (s *stream) sessionClose() { s.dieOnce.Do(s.signalClose) }
+
+// RemoteReset reports an explicit reset, independent of local cleanup.
+func (s *stream) RemoteReset() bool { return s.resetReceived.Load() }
 
 // reset marks remote abandonment and unblocks both directions without advertising undelivered
 // bytes.

@@ -68,6 +68,20 @@ func fixtureConfig(c *Config) *Config {
 	return &next
 }
 
+// A successful retry must release references even when the retry list
+// reuses its backing array on the next reload.
+func TestReloadDropsRetiredReferences(t *testing.T) {
+	e := reloadFixture(t)
+	retired := []*liveResource{{released: true}, {released: true}}
+	e.retired = retired
+	if err := e.apply(fixtureConfig(e.cfg)); err != nil {
+		t.Fatal(err)
+	}
+	if len(e.retired) != 0 || retired[0] != nil || retired[1] != nil {
+		t.Fatal("completed cleanup retained a generation")
+	}
+}
+
 // TestReloadPreservesUnchangedPoolsAndBinds verifies additive edits and target
 // changes retain identity while an endpoint edit retires only that endpoint.
 func TestReloadPreservesUnchangedPoolsAndBinds(t *testing.T) {
