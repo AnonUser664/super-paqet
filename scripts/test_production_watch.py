@@ -70,6 +70,22 @@ class SummaryTests(unittest.TestCase):
             previous = sample
         self.assertEqual(signals, [False, False, True, False, True, False, False, True])
 
+    def test_relay_end_deltas_are_quiet_and_bounded(self):
+        summary = {}
+        previous = None
+        suffix = 'tcp_relay_ends_total{reason="remote_reset"}'
+        for index, value in enumerate([None, 5, 18, 0, 4]):
+            sample = row(str(index), "a", 0)
+            sample["unit"]["ActiveState"] = "active"
+            if value is not None:
+                sample["metrics"] += f"super_paqet_{suffix} {value}\n"
+                sample["metrics"] += f'super_paqet_tcp_relay_ends_total{{reason="unknown"}} {index}\n'
+            self.assertEqual(watch.incident(sample, previous), [])
+            watch.update_summary(summary, sample)
+            previous = sample
+        self.assertEqual(summary["counter_deltas"][suffix], 17)
+        self.assertNotIn("unknown", str(summary))
+
     def test_process_reset_and_duplicate_replay(self):
         summary = {}
         for observation in [row("01", "a", 100, 8, 10), row("02", "a", 105, 12, 20), row("03", "b", 1, 2, 9), row("04", "b", 4, 4, 8)]:

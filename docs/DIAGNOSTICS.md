@@ -1,5 +1,35 @@
 # Diagnostics and reproducible tests
 
+## TCP relay outcomes
+
+The lifecycle candidate exposes `super_paqet_tcp_relay_ends_total{reason="..."}`
+at every log level. Each established relay contributes one outcome when both
+directions finish. The first matching row wins.
+
+| Reason | Observation at completion |
+|---|---|
+| `canceled` | The owning endpoint context was canceled. |
+| `remote_reset` | The mux received a reset for this stream. |
+| `eof` | Both directions completed normally. |
+| `closed` | The only errors were closed local sockets. |
+| `io_error` | Other I/O errors, including a timed-out final drain. |
+
+Use the deltas over a common process lifetime. A remote reset can follow a
+complete application response. These counters describe termination signals.
+They cannot establish how many customer requests failed. The existing
+`super_paqet_aborted_connections_total` can overlap these outcomes. The
+production observer keeps both in `counter_deltas` without triggering incident
+capture for ordinary disconnects. Older releases omit the new series.
+
+A directional FIN permits an unrestricted response. Full stream or session
+closure allows a final 500 ms for pending TCP writes, so a receiver that has
+stopped reading cannot hold the relay indefinitely. Removing the owning
+endpoint cancels both directions immediately. The monitoring HTTP server
+allows 10 seconds for a scrape and 30 seconds of idle keep-alive. Timed Go
+profiles extend the write deadline by their requested duration.
+
+## Carrier observations
+
 `super_paqet_peer_carrier_opening_blocked{peer,session}` is a cached admission
 capacity hint in the receive.5 candidate. A value of one means the controller
 sampled local mux receive blockage or a zero remote KCP window; compare the

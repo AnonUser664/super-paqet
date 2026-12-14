@@ -1,27 +1,23 @@
 # Current status
 
-The latest topology change was **15 November 2026**. Turkey **38.17.65.56** is the
-fourth backend, using the existing isolation.1 release. All three clients now
-forward **9004 → Turkey 443** and **8004 → Turkey 8880** through peer `turkey`.
-Twelve authenticated tunnel application checks and three existing-France
-continuity transfers pass; client PIDs and old carrier identities are retained
-through live reload. Xray/Nginx/WARP settings are untouched. See the
-[Turkey rollout and rollback record](history/TURKEY-DEPLOYMENT-2026-11-15.md).
+The **11 December 2026** fleet review found three clients and six backends
+running **enterprise-2026.11.18-mixed-load.1**. All 36 direct forwards and
+30 Nginx routes passed the authenticated transfer check. France had moved
+to a new host. The historical YAML files predate that change and the GB
+addition. Verify live inventory before using any snapshot for rollback.
 
-The current binary is **enterprise-2026.11.18-mixed-load.1** on all three clients and
-four backends. The rollout restarts were staggered. All hosts passed the
-ten-minute observation, and 24/24 authenticated application checks
-passed afterward. [Rollout and rollback record](history/MIXED-LOAD-DEPLOYMENT-2026-11-18.md)
+The [18 November rollout](history/MIXED-LOAD-DEPLOYMENT-2026-11-18.md)
+covered the original seven hosts. It recorded the ten-minute observation,
+24 application checks and the rollback location for that deployment.
 
 ## Deployed versions
 
 | Role | Hosts | Version | Executable SHA-256 |
 |---|---|---|---|
 | Clients | 94.139.180.109, 94.139.180.142; emergency 94.139.180.147 | enterprise-2026.11.18-mixed-load.1 | `a03e267a4068de7073f586a3b8f9f863fa41291a0f378f17a373defd5418b77f` |
-| Backends | Germany 91.107.251.85; Finland 65.109.211.233; France 171.22.132.226; Turkey 38.17.65.56 | enterprise-2026.11.18-mixed-load.1 | `a03e267a4068de7073f586a3b8f9f863fa41291a0f378f17a373defd5418b77f` |
+| Backends | Germany DE1 91.107.251.85, DE2 91.107.148.109, Finland 65.109.211.233, France 5.196.27.174, Turkey 38.17.65.56, GB 57.129.200.222 | enterprise-2026.11.18-mixed-load.1 | `a03e267a4068de7073f586a3b8f9f863fa41291a0f378f17a373defd5418b77f` |
 
-Common runtime source is `12908d33575bf1ea1c623fcb14252943e7cc66f7`. Each host retains a binary rollback
-in `/root/super-paqet/mixed-load-20261118T040040Z/`. Rollback timers are disarmed after acceptance.
+Common runtime source is `12908d33575bf1ea1c623fcb14252943e7cc66f7`. The lifecycle changes described in [Diagnostics](DIAGNOSTICS.md) are local candidates.
 
 ## Active profile and forwarding
 
@@ -33,10 +29,12 @@ is four, backend parallelism two; backend capture workers two. See the
 
 | Country | Client Reality forward | Client Shadowsocks forward | Backend application ports |
 |---|---:|---:|---|
-| Germany | 9001 | 8001 | 443 / 8880, backend loopback targets |
+| Germany DE1 | 9001 | 8001 | 443 / 8880, backend loopback targets |
+| Germany DE2 | 9011 | 8011 | 443 / 8880 |
 | Finland | 9002 | 8002 | 443 / 8880 |
 | France | 9003 | 8003 | 443 / 8880 |
 | Turkey | 9004 | 8004 | 443 / 8880, backend loopback targets |
+| GB | 9005 | 8005 | 443 / 8880 |
 
 Earlier verification of the original three backends recorded Wikipedia
 handshake targets; Turkey retains its existing Xray settings.

@@ -1,7 +1,7 @@
-# Active deployment snapshots
+# Historical deployment snapshots
 
-These are tunnel configuration snapshots, not Xray credentials or application
-configs. See [current status](../STATUS.md) for exact binary identities and the
+The eight recorded tunnel configurations predate the GB addition and France
+replacement. The client YAML files still reference the retired French host. See [current status](../STATUS.md) for exact binary identities and the
 last live verification. Repository cleanup does not reread or modify production.
 
 | Host | Role | Snapshot |
@@ -12,13 +12,13 @@ last live verification. Repository cleanup does not reread or modify production.
 | 91.107.251.85 | Germany | [YAML](91.107.251.85.yaml) |
 | 91.107.148.109 | Germany DE2 | [YAML](91.107.148.109.yaml) |
 | 65.109.211.233 | Finland | [YAML](65.109.211.233.yaml) |
-| 171.22.132.226 | France | [YAML](171.22.132.226.yaml) |
+| 171.22.132.226 | France (retired) | [YAML](171.22.132.226.yaml) |
 | 38.17.65.56 | Turkey | [YAML](38.17.65.56.yaml), [unit](38.17.65.56.service) |
 
 The [six-host rollout](../history/FLEET-STALLS1-EMERGENCY147-2026-10-24.md) records
 validation, rollback and acceptance. The common profile is SA/SA, null encryption, port 29999, four independent client
 source-port carriers, adaptation enabled and ten-second stall detection.
-All eight hosts use the same enterprise-2026.11.18-mixed-load.1 executable.
+At capture time all eight hosts used the same enterprise-2026.11.18-mixed-load.1 executable.
 [Current binary rollout](../history/MIXED-LOAD-DEPLOYMENT-2026-11-18.md) The
 [15 November Turkey addition](../history/TURKEY-DEPLOYMENT-2026-11-15.md) updates
 the three client snapshots and adds Turkey without client restarts. The

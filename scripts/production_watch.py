@@ -20,13 +20,20 @@ import time
 import urllib.error
 import urllib.request
 
-SUMMARY_COUNTERS = ["errors_total", "rejected_total", "opening_transport_retries_total",
+INCIDENT_COUNTERS = ["errors_total", "rejected_total", "opening_transport_retries_total",
                     "opening_syn_timeouts_total", "opening_receipt_timeouts_total",
                     "opening_result_timeouts_total", "opening_closed_attempts_total",
                     "opening_capacity_retries_total", "opening_reused_targets_total",
                     "config_reload_rejected_total", "path_recovery_attempts_total",
                     "path_recovery_succeeded_total", "path_recovery_rejected_total",
                     "log_dropped_total"]
+
+# A relay ending is ordinary traffic. Retain bounded per-reason deltas without
+# triggering profiling or journal capture on every customer disconnect.
+SUMMARY_COUNTERS = INCIDENT_COUNTERS + ["aborted_connections_total"] + [
+    f'tcp_relay_ends_total{{reason="{reason}"}}'
+    for reason in ("eof", "closed", "remote_reset", "canceled", "io_error")
+]
 
 
 def command(args):
@@ -98,7 +105,7 @@ def incident(row, previous):
             reasons.append("process_changed")
         else:
             now, old = counters(row), counters(previous)
-            for key in SUMMARY_COUNTERS:
+            for key in INCIDENT_COUNTERS:
                 name = "super_paqet_" + key
                 if name in now and name in old and now[name] - old[name] >= (10 if key == "errors_total" else 1):
                     reasons.append(key + "_increased")
@@ -124,7 +131,7 @@ def incident(row, previous):
 
 
 def counters_with_labels(row):
-    """Retain endpoint labels when comparing packet-driver counters."""
+    """Retain labels for packet-driver comparisons and relay summaries."""
     result = {}
     for line in row.get("metrics", "").splitlines():
         fields = line.rsplit(" ", 1)
@@ -180,7 +187,7 @@ def update_summary(summary, row):
         # its trigger and timestamp without inventing zero-valued counters.
         summary["samples_without_metrics"] = summary.get("samples_without_metrics", 0) + 1
         return
-    values = counters(row)
+    values = counters_with_labels(row)
     status = dict(line.split(":", 1) for line in row.get("proc_status", "").splitlines() if ":" in line)
     rss = int(status.get("VmRSS", "0").strip().split()[0])
     for name, value in [("active", values.get("super_paqet_active_connections", 0)), ("rss_kib", rss), ("fds", row.get("fds") or 0)]:
