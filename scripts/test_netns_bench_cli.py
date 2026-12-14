@@ -33,6 +33,27 @@ class MetricsObserverPreflight(unittest.TestCase):
         self.assertIn('metrics timeline requires enterprise', result.stderr)
 
 
+class PairedRTTPreflight(unittest.TestCase):
+    def test_bulk_pause_requires_a_mixed_hold(self):
+        script = Path(__file__).with_name("netns_bench.py")
+        for options in (["-1"], ["1"], ["1", "--mixed"], ["1", "--hold", "100"]):
+            with self.subTest(options=options):
+                result = subprocess.run([sys.executable, "-B", str(script), "--mixed-bulk-gap-ms", *options],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("mixed-bulk-gap-ms", result.stderr)
+
+    def test_rejects_unsupported_probe_combinations(self):
+        script = Path(__file__).with_name("netns_bench.py")
+        for options in (["-1"], ["33"], ["4", "--duration", "4"], ["4", "--legacy"],
+                        ["4", "--ipv6"], ["4", "--iperf"], ["4", "--http-warmup", "1"]):
+            with self.subTest(options=options):
+                result = subprocess.run([sys.executable, "-B", str(script), "--rtt-pairs", *options],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("rtt-pairs", result.stderr)
+
+
 class RecoveryThresholdPreflight(unittest.TestCase):
     """Match recovery-duration validation before any privileged fixture starts."""
 

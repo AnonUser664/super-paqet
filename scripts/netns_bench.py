@@ -60,6 +60,8 @@ def main():
     p.add_argument('--client-flag', default='PA', help='client outer packet flags (use S for the deployed profile)')
     p.add_argument('--server-flag', default='PA', help='backend outer packet flags')
     p.add_argument('--source-ports', type=int, nargs='+', help='fixed distinct initial client source ports for matched capture fanout')
+    p.add_argument('--rtt-pairs', type=int, default=0,
+                   help='persistent paired direct and tunnel probes beside the workload')
     p.add_argument('--hold', type=int, default=0)
     fixture = p.add_mutually_exclusive_group()
     fixture.add_argument('--enterprise', dest='enterprise', action='store_true', help='enterprise configuration fixture (default)')
@@ -99,6 +101,8 @@ def main():
     p.add_argument('--capture', action='store_true')
     p.add_argument('--restart', action='store_true')
     p.add_argument('--mixed', action='store_true')
+    p.add_argument('--mixed-bulk-gap-ms', type=int, default=0,
+                   help='pause per bulk worker between transfers during a mixed hold')
     p.add_argument('--socket-buffer-mib', type=int, default=0)
     p.add_argument('--host-backlog',type=int,default=0,help='explicit temporary host netdev_max_backlog override, restored on exit')
     p.add_argument('--bridge', action='store_true', help='shape a middle bridge instead of endpoint socket queues')
@@ -106,6 +110,12 @@ def main():
     a = p.parse_args()
     # Worktrees do not inherit ignored build dependencies. Reject a missing
     # workload binary before creating namespaces or measuring an empty run.
+    if a.mixed_bulk_gap_ms < 0 or (a.mixed_bulk_gap_ms and not (a.mixed and a.hold > 0 and not a.iperf)):
+        p.error('mixed-bulk-gap-ms requires a mixed hold and a nonnegative interval')
+    if not 0 <= a.rtt_pairs <= 32:
+        p.error('rtt-pairs must be 0..32')
+    if a.rtt_pairs and (a.iperf or a.ipv6 or a.duration < 5 or a.http_warmup or not a.enterprise):
+        p.error('rtt-pairs requires an enterprise IPv4 HTTP, bulk or hold run of at least 5 seconds without warmup')
     if a.iperf:
         iperf_path = ROOT/'build/iperf-local/bin/iperf3'
         if not iperf_path.is_file() or not os.access(iperf_path, os.X_OK):
@@ -519,6 +529,10 @@ while not stop.is_set():
             reports.append({'ping':result.stdout.strip()})
         modes = (['http','bulk'] if a.mode=='both' else [a.mode]) if not a.hold else ['hold']
         if a.iperf: modes = []
+        def start_probes(mode):
+            return spawn(c, 'rtt-'+mode, sys.executable, str(ROOT/'scripts/paired_rtt.py'),
+                         str(a.rtt_pairs), str(a.duration))
+
         for mode in modes:
             sample()
             cpu_before = {name:v.get('cpu_seconds',0) for name,v in peaks.items()}
@@ -527,6 +541,7 @@ while not stop.is_set():
             if a.hold: args[-1] = ','.join(f'127.0.0.1:{28080+i}' for i in range(8)); args += ['-connections',str(a.hold)]
             proc = spawn(c,'load-'+mode,*args)
             start_epochs(mode)
+            probes = start_probes(mode) if a.rtt_pairs and not a.hold else None
             profiles = []
             if a.profile and a.enterprise:
                 for name, namespace in (('client',c),('server',s)):
@@ -542,12 +557,25 @@ while not stop.is_set():
                         metrics = ns(namespace, sys.executable, '-c', 'import urllib.request; print(urllib.request.urlopen("http://127.0.0.1:29090/metrics",timeout=10).read().decode())').stdout
                         (out/(name+'-hold-established-metrics.txt')).write_text(metrics)
                     hold_sampled = True
+                    if a.rtt_pairs:
+                        probes = start_probes(mode)
                     if a.mixed:
                         for workload in ('http','bulk'):
-                            mixed_procs.append(spawn(c,'mixed-'+workload,str(bench),'-mode',workload,'-addr','127.0.0.1:28080','-workers','8','-duration',f'{max(1,a.duration-2)}s'))
+                            mixed_args = [str(bench), '-mode', workload, '-addr', '127.0.0.1:28080',
+                                          '-workers', '8', '-duration', f'{max(1,a.duration-2)}s']
+                            if workload == 'bulk' and a.mixed_bulk_gap_ms:
+                                mixed_args += ['-request-gap', f'{a.mixed_bulk_gap_ms}ms']
+                            mixed_procs.append(spawn(c, 'mixed-'+workload, *mixed_args))
                 if time.monotonic() > deadline: raise TimeoutError('benchmark timed out')
                 time.sleep(.25)
             if proc.returncode: raise RuntimeError('load generator failed')
+            if a.rtt_pairs:
+                if probes is None or probes.poll() is None:
+                    raise RuntimeError('paired probes did not finish during the workload')
+                if probes.returncode:
+                    raise RuntimeError('paired probes failed; inspect rtt-'+mode+'.log')
+                result = json.loads((out/('rtt-'+mode+'.log')).read_text())
+                reports.append({'workload': mode, **result})
             for profiler in profiles:
                 profiler.wait(timeout=30)
             workload_reports = [json.loads(line) for line in (out/('load-'+mode+'.log')).read_text().splitlines()]

@@ -82,6 +82,33 @@ interrupted attempts before retrying. Record conditioning, clock/thermal state
 and balanced ordering for laptop throughput tests. Do not compare a cold turbo
 sample with a warm/throttled sample as if only the executable differed.
 
+## Measuring added TCP round-trip delay
+
+Pass `--rtt-pairs 4` to the enterprise IPv4 namespace benchmark alongside
+HTTP, bulk or held connections. The probe needs at least five seconds and
+uses its own warmup. Each pair holds one direct and one forwarded TCP socket
+to the same benchmark service. The first exchange opens and warms each pair.
+During a hold, sampling starts after the generator reports establishment.
+
+The helper sends matching small HTTP requests in alternating order, checks
+the complete response bodies and subtracts direct elapsed time from forwarded
+elapsed time for each pair. It pauses 10 ms between exchanges. The per-mode
+`rtt-*.log` and `results.json` record microsecond quantiles and the number of
+pairs above 20 ms. A timeout, unexpected EOF or malformed response fails the
+probe. Check `over_20ms` separately from process success.
+
+For a mixed hold, `--mixed-bulk-gap-ms` spaces out each of the eight bulk
+workers' 1 MiB downloads. A zero gap saturates the fixture. The eight small
+request workers continue at full speed. Read the observed rate from the
+bulk result. A request gap does not enforce an exact bit rate.
+
+Both sockets share the emulated bottleneck. A delayed direct reply can yield
+a negative difference. Compare both absolute distributions and the paired
+differences. This closed-loop test samples established application traffic.
+It excludes connection establishment, external proxy processing and device
+latency. A stalled pair also issues fewer samples, so check the per-connection
+counts and maxima before interpreting a percentile.
+
 ## Recovered historical fixtures
 
 Old absolute paths in receipts describe original placement. They may have been
