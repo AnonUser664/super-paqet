@@ -63,3 +63,24 @@ the current mixed-version fleet. Detailed workload, CPU/RAM, failed/interrupted
 attempts and scope are in the [baseline review](history/FINAL-PASS-2026-10-13.md),
 [integration](history/INTEGRATION-REVIEW-2026-10-08.md) and
 [older benchmark collection](history/BENCHMARKS-legacy-2026-10-24.md).
+
+## Native UDP qualification, 15 December 2026
+
+The local native UDP candidate used four KCP carriers and AES-128-GCM on
+isolated virtual links. A verified 1 MiB download completed in 15 ms on the
+clean link and 1.55 s with 80 ms RTT, 0.3% loss and 50/100 Mbit/s caps. The
+separate clean and impaired bulk workloads achieved 4.21 Gbit/s and
+74.56 Mbit/s respectively. Both completed with zero workload errors. Clean
+functional validation also covered a second client, 16 MiB transfers, UDP
+datagrams and TCP half-close. The measured binary SHA-256 was
+`963c77d85be9a2b157f1ce508d7c986a11606203bbb8a339ec9e435e7217f370`.
+
+A separate run on commit `c7279e7` passed on a shared native UDP socket with
+four KCP carriers. Following an intentional backend kill and restart, the
+first transfer attempt succeeded in 132 ms after the harness's two-second
+restart wait. That measures opening a new transfer after restart. The exact
+binary SHA-256 was
+`4c8d22f5cc9e213d1600bdc9bc7aab68da19a9e47a2ff9c0ebdfa0e76a58ab92`.
+All fixture namespaces were cleaned up. The local receipts are under
+`build/reviews/native-udp-o17vMim4` and
+`build/reviews/native-udp-restart-0WKac3VM`.

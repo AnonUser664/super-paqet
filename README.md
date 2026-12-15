@@ -1,8 +1,9 @@
 # super-paqet
 
-A Linux port-forwarding tunnel using KCP datagrams, with configurable encryption, inside fabricated
-raw TCP packets. It preserves paqet's raw Ethernet/IP/TCP envelope and packet
-capture/injection mechanism. It does not establish an outer TCP connection.
+A Linux port-forwarding tunnel using KCP datagrams with configurable
+encryption. The default backend carries them in paqet's raw Ethernet/IP/TCP
+envelope. The optional [native UDP backend](docs/CONFIGURATION.md#native-udp)
+uses standard kernel UDP sockets on both ends of a path.
 
 One process can accept multiple clients, dial several named peers, and forward
 TCP and UDP ports. SOCKS5 and the old role-based configuration have been removed.
@@ -64,8 +65,8 @@ make build
 sudo ./build/super-paqet run -c config.yaml
 ```
 
-The program needs raw-packet and network-administration privileges. Firewall
-rules are installed automatically by default. Configuration is strict: unknown
+The raw backends need raw-packet and network-administration privileges. They
+install their firewall rules automatically by default. Configuration is strict: unknown
 fields are errors. `run --check -c config.yaml` validates configuration and
 network discovery without starting listeners or modifying firewall rules.
 
@@ -107,8 +108,8 @@ request destinations from that server.
 
 A second entry under `peers` can be selected by any forward's `peer` field.
 `listeners`, `peers`, and `forwards` can coexist in one configuration. Several
-listeners can use different local addresses or keys. Application traffic uses
-KCP only; there is no TCP/UDP transport substitution underneath the raw envelope.
+listeners can use different local addresses or keys. KCP carries application
+traffic on each backend.
 
 All YAML fields, encryption precedence, preset/manual retransmission behavior
 and validation limitations are documented in [CONFIGURATION.md](docs/CONFIGURATION.md).

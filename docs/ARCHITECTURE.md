@@ -20,7 +20,7 @@ on its tunnel port; many application connections share relatively few carriers.
 flowchart LR
     A[Local TCP or UDP applications] --> F[Local forwards]
     F --> P[Named peers and carrier pools]
-    P --> K[KCP inside raw TCP frames]
+    P --> K[KCP over raw TCP or native UDP]
     K --> L[Incoming tunnel listeners]
     L --> D[Remote TCP or UDP destinations]
 ```
@@ -44,8 +44,8 @@ configuration lacks per-client identities and destination ACLs.
 | `internal/conf/` | Lower-level network/KCP preparation, defaults, cipher construction and validation. |
 | `internal/protocol/` | Inner stream opening/control message encoding and decoding. |
 | `internal/tnet/` | Connection/listener/stream abstractions and target host/port representation. |
-| `internal/tnet/kcp/` | Adapter binding raw packet connections, KCP sessions and smux streams. |
-| `internal/socket/` | Ethernet/IP/TCP encoding/capture/injection and Linux batch I/O. |
+| `internal/tnet/kcp/` | Adapter binding packet connections, KCP sessions and smux streams. |
+| `internal/socket/` | Raw Ethernet/IP/TCP capture/injection, kernel UDP and Linux batch I/O. |
 | `internal/pkg/iterator/` | Small flag-cycle iterator helper. |
 | `third_party/kcp-go/` | Local reliable-datagram fork, its own module/tests/license/patch log. |
 | `third_party/smux/` | Local stream multiplexing fork, its own module/tests/license/patch log. |
@@ -68,6 +68,7 @@ its patch history and transport/workload regressions reviewed.
 |---|---|
 | [config.go](../internal/engine/config.go) | Public unified YAML schema, endpoint/default preparation and validation. |
 | [discover.go](../internal/engine/discover.go) | Startup route/source/interface/next-hop discovery and overrides. |
+| [native_udp.go](../internal/engine/native_udp.go) | Prepares native UDP bind addresses and keeps the bound socket alive across carrier reconnects. |
 | [engine.go](../internal/engine/engine.go) | Startup/shutdown, resource registration, port guards, admission, TCP accept and server control dispatch. |
 | [reload.go](../internal/engine/reload.go) | Immutable route publication, dormant resource staging, scoped replacement/rollback and live reliability updates. |
 | [watch.go](../internal/engine/watch.go) | Bounded content reader, debounce, SIGHUP and failed-candidate retry. |
