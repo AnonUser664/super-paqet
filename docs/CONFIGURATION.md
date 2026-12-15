@@ -1,10 +1,11 @@
 # Complete configuration guide
 
-This reference describes the current committed source and the final deployed
-enterprise release, including live reload, validation, shared-source KCP lanes
-and small-write flushing. The older `1c77c55` snapshots are history. See
-[STATUS.md](STATUS.md), [FINAL-DEPLOYMENT-REPORT.md](history/FINAL-DEPLOYMENT-REPORT.md) and
-[LIVE-RELOAD.md](LIVE-RELOAD.md) for deployment and qualification limits.
+This reference covers the configuration schema in this checkout. See
+[STATUS.md](STATUS.md) for the last verified production version and
+[LIVE-RELOAD.md](LIVE-RELOAD.md) for validation and reload behavior.
+The [client sample](../example/client.yaml.example) and
+[server sample](../example/server.yaml.example) form a pair for the primary
+peer once you replace the example addresses and provide a shared key.
 
 The old `role`, `server`, `listen`, `transport`, `forward` and SOCKS configuration
 is not accepted by this engine. It uses strict YAML: unknown fields are errors.
@@ -59,9 +60,11 @@ metrics: 127.0.0.1:9090
 
 Supply each key to its corresponding listener and peer. A target's `127.0.0.1`
 means the accepting tunnel server, not the forwarding client. Target hostnames
-are sent as names and resolved when the server dials them. Peer/listener
-addresses are resolved during configuration loading/discovery; there is no
-continuous endpoint DNS refresh.
+are sent as names and resolved when the server dials them. Listener and peer
+addresses are resolved during configuration loading and network discovery.
+On the reconnect candidate, outgoing carrier creation resolves the peer again
+within the current opening deadline. Established outgoing carriers reuse
+their resolved peer address.
 
 Bind a forward to `0.0.0.0:9001` to accept connections on all local IPv4
 interfaces. Its exposure is independent of the raw tunnel port. Use
@@ -554,6 +557,12 @@ reordering level or delay. These are final-review decisions, not completed claim
 | `open_timeout` | `10s` | Overall opening deadline; positive duration. The ownership release includes SYN submission in this budget. |
 | `dial_timeout` | `5s` | Remote target dial deadline; positive and less than `open_timeout`. |
 | `udp_idle` | `60s` | UDP flow inactivity/read deadlines; positive duration. |
+
+In the reconnect candidate, resolution, local dial and setup failures start a
+per-carrier cooldown of 100 ms that doubles up to 5 s. Successful setup clears
+the cooldown. Caller cancellation returns the context error before starting a
+cooldown. The opening can try sibling carriers within its remaining budget.
+[Reconnect review](history/RECONNECT-REVIEW-2026-12-15.md)
 
 The pending-opening guard is deployed in isolation.1; see the
 [rollout record](history/FLEET-ISOLATION1-2026-11-02.md). Excess openings are rejected immediately;

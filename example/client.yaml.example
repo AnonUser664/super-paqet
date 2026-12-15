@@ -2,8 +2,28 @@
 # Generate a key with `super-paqet secret`; provide matching keys at each end.
 peers:
   primary:
-    address: 203.0.113.10:29999
+    address: 192.0.2.20:29999
     key_env: PAQET_PRIMARY_KEY
+    # Optional overrides for the primary peer. Replace placeholder network values.
+    # sessions: 8
+    # network:
+    #   interface: eth0
+    #   ipv4:
+    #     addr: 192.0.2.10:0
+    #     router_mac: aa:bb:cc:dd:ee:ff
+    #   tcp:
+    #     local_flag: [PA]
+    #     remote_flag: [PA]
+    # kcp:
+    #   mtu: 1350
+    #   sndwnd: 32768       # adaptive send-window ceiling, segments
+    #   rcvwnd: 32768       # receive-window ceiling, segments
+    #   streambuf: 16777216 # adaptive per-stream window ceiling, bytes
+    #   smuxbuf: 33554432   # aggregate per-session receive budget, bytes
+    #   block: aes-128-gcm
+    #   dshard: 0
+    #   pshard: 0
+  # The secondary peer and its forward require a second listener.
   secondary:
     address: 203.0.113.20:29999
     key_env: PAQET_SECONDARY_KEY
@@ -21,32 +41,6 @@ forwards:
     protocol: udp
 
 metrics: 127.0.0.1:9090
-
-# Defaults are a starting point, not a guarantee for every real link.
-# Complete field/retransmission reference: docs/CONFIGURATION.md.
-# Override discovery when necessary:
-# peers:
-#   primary:
-#     address: 203.0.113.10:29999
-#     key_env: PAQET_PRIMARY_KEY
-#     sessions: 8
-#     network:
-#       interface: eth0
-#       ipv4:
-#         addr: 192.0.2.10:0
-#         router_mac: aa:bb:cc:dd:ee:ff
-#       tcp:
-#         local_flag: [PA]
-#         remote_flag: [PA]
-#     kcp:
-#       mtu: 1350
-#       sndwnd: 32768       # adaptive send-window ceiling, segments
-#       rcvwnd: 32768       # receive-window ceiling, segments
-#       streambuf: 16777216 # adaptive per-stream window ceiling, bytes
-#       smuxbuf: 33554432   # aggregate per-session receive budget, bytes
-#       block: aes-128-gcm
-#       dshard: 0
-#       pshard: 0
 
 # limits:
 #   connections: 200000

@@ -73,6 +73,7 @@ interpreting incomplete traces.
 | `session.connected`, `session.accepted` | Conversation ID and endpoint identity. Outgoing `session.connected` is local setup (`peer_verified: false`), not proof of a peer reply. |
 | `path.recovery_probe`, `path.recovery_probe_failed`, `path.recovered` | Warn-level fresh-tuple proof and scoped recovery. Failed probes preserve the old pool. |
 | `path.recovery_discarded` | Debug-level candidate discarded after old-path progress or a config change. |
+| `session.connect_failed` | Debug-level carrier setup failure. The reconnect candidate reports `phase` (`resolve`, `dial`, or `setup`), the remote, the error and the per-carrier cooldown as `retry_ms`. |
 | `session.invalidated`, `session.idle_invalidated` | Carrier replacement |
 | `opening.syn_timeout` | SYN submission exceeded this carrier's receipt budget; identity, attempts and remaining opening time |
 | `opening.transport_timeout` | Deployed latency.1 receipt timeout; carrier identity, attempt, remaining deadline and surviving streams |

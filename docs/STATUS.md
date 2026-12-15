@@ -24,6 +24,14 @@ The final fleet and Nginx checks passed on the first attempt. Local deployment
 receipts are in `build/rollouts/lifecycle-RtagYrfG/` and
 `build/rollouts/lifecycle-ingress-C23HJngE/`.
 
+## Local candidate
+
+Commit `b923190` includes the reconnect changes and rejects unsupported
+control messages at the header. The application race suite and vet passed
+locally. The canary on live traffic is pending. The performance receipts
+cover the reconnect binary built from `b95ad37`.
+[Reconnect review](history/RECONNECT-REVIEW-2026-12-15.md)
+
 ## Active profile and forwarding
 
 All countries use **SA outbound / SA return**, null encryption, backend port

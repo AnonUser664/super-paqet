@@ -28,6 +28,11 @@ Preserve these properties while optimizing:
   Firewall ownership must be scoped to this instance and cleanup must preserve
   unrelated rules. SIGKILL/power loss cannot execute cleanup; document recovery.
 
+Both receive drivers pass the observed source IP and port to KCP for session
+routing. The candidate at `b923190` rejects unsupported v1 control
+types at the header, before reading their declared body. Supported control
+messages keep their existing encoding and meaning.
+
 The user confirmed that compatibility with unmodified paqet is not required.
 The isolated [9 October opening candidate](history/OPENING-FIX-2026-10-09.md) adds
 PTCP3/PUDP3 (`0x0c/0x0d`) to the same v1 header, prepending a nonzero 16-byte

@@ -4,21 +4,17 @@
 listeners:
   - address: 192.0.2.20:29999
     key_env: PAQET_PRIMARY_KEY
+    # Optional overrides for this listener. Replace placeholder network values.
+    # packet_workers: 4
+    # network:
+    #   interface: eth0
+    #   ipv4:
+    #     addr: 192.0.2.20:29999
+    #     router_mac: aa:bb:cc:dd:ee:ff
+    #   tcp:
+    #     local_flag: [PA]
 
 metrics: 127.0.0.1:9090
-
-# Optional overrides when route/neighbor discovery is insufficient:
-# listeners:
-#   - address: 192.0.2.20:29999
-#     key_env: PAQET_PRIMARY_KEY
-#     packet_workers: 4
-#     network:
-#       interface: eth0
-#       ipv4:
-#         addr: 192.0.2.20:29999
-#         router_mac: aa:bb:cc:dd:ee:ff
-#       tcp:
-#         local_flag: [PA]
 
 # firewall: false # Only when external automation already provides the rules.
 # profiling: true # Adds CPU profiling endpoints to the loopback metrics server.
