@@ -85,3 +85,8 @@ delivery, cancellation and deadlines.
   input. A deterministic delayed-close regression protects that ownership.
   The explored no-deadline copy-elision shortcut was rejected after reproducing
   transmitted-byte corruption. Initial adaptive receive-window policy is unchanged.
+
+* Optional `KeepAliveJitter` adds random +/- jitter to each ordinary keepalive
+  interval while preserving the fixed deadline behavior when jitter is zero.
+  Zero remains the upstream-compatible default; configuration validates that
+  jitter is non-negative and smaller than the interval.

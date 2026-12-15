@@ -23,6 +23,8 @@ type Addr struct {
 	Addr *net.UDPAddr `yaml:"-"`
 	// Parsed next-hop hardware address for direct Ethernet injection.
 	Router net.HardwareAddr `yaml:"-"`
+	// Optional source-IP spoofing configuration for this family.
+	Spoof Spoof `yaml:"spoof"`
 }
 
 // Network holds configured and discovered physical endpoint state; internal fanout fields are
@@ -48,6 +50,8 @@ type Network struct {
 	PCAP PCAP `yaml:"pcap"`
 	// Prepared outer flag cycles; they do not establish a TCP handshake.
 	TCP TCP `yaml:"tcp"`
+	// Prepared endpoint role ("listener"/"peer") used only by the optional wire handshake.
+	Role string `yaml:"-"`
 	// Resolved interface attributes used for source MAC, binding and MTU checks.
 	Interface *net.Interface `yaml:"-"`
 	// Prepared local tunnel port, shared by configured address families.
@@ -141,6 +145,10 @@ func (n *Addr) validate() []error {
 		errors = append(errors, fmt.Errorf("invalid Router MAC address '%s': %v", n.RouterMac_, err))
 	}
 	n.Router = hwAddr
+	if n.Addr != nil {
+		wantV4 := n.Addr.IP.To4() != nil
+		errors = append(errors, n.Spoof.prepare(n.Addr.IP, wantV4)...)
+	}
 
 	return errors
 }

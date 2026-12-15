@@ -7,7 +7,7 @@ KCP and mux layers. Both ends select UDP for that path. The raw TCP backends
 follow the envelope below.
 
 The outer transport is **not a TCP connection**. Each Ethernet/IP/TCP frame
-carries one independent KCP datagram. There is no outer TCP handshake or kernel TCP data transport. The enterprise
+carries one independent KCP datagram. By default there is no outer TCP handshake (the optional `network.tcp.handshake` profile adds one) or kernel TCP data transport. The enterprise
 engine does reserve local kernel TCP listeners as port guards; they do not
 carry the tunnel payload. Capture must still see packets before the host firewall.
 KCP, rather than outer TCP sequence numbers, provides ordering, retransmission,
@@ -17,15 +17,21 @@ change the defining behavior of this project.
 Preserve these properties while optimizing:
 
 * Ethernet source is the selected interface; destination is the next-hop MAC.
-* IPv4: TCP protocol, TTL 64, TOS 184, DF, checksummed headers.
-* IPv6: TCP next-header, hop limit 64, traffic class 184.
+* IPv4: TCP protocol, DF, checksummed headers; default `linux` profile uses
+  TTL 64 and TOS 0 (`legacy` profile preserves TTL 64/TOS 184).
+* IPv6: TCP next-header, hop limit 64, traffic class 0 by default; the default
+  profile carries a per-flow flow label.
 * Outer TCP source/destination ports identify tunnel endpoints. Client source
   port may be allocated automatically. One server port accepts multiple clients.
 * Configurable local and remote TCP flag cycles; default PSH+ACK.
-* Window 65535, fabricated sequence/acknowledgment numbers and timestamps.
-  SYN packets include MSS 1460, SACK permitted, timestamps and window scale 8.
-  Other packets include two NOPs and timestamps. The baseline timestamp and
-  sequence progression is intentional and must be regression-tested.
+* Default `linux` profile uses random initial sequence numbers, byte-counted
+  sequence/ack progression, clock-driven peer-echoed timestamps, dynamic windows
+  and realistic SYN options. `legacy` preserves the original window 65535,
+  shared fabricated sequence/acknowledgment/timestamp progression and fixed SYN
+  options (MSS 1460, SACK permitted, timestamps, window scale 8); its timestamp
+  and sequence progression remains regression-tested. `network.tcp.handshake:
+  true` optionally adds SYN/SYN-ACK/ACK and FIN lifecycle frames; it is off by
+  default.
 * Payload encryption, KCP ordering/retransmission and smux multiplexing remain
   inside the raw TCP envelope. Default baseline MTU is 1350 KCP packet bytes.
 * Avoid kernel RST and conntrack interference for the selected tunnel ports.
@@ -36,6 +42,12 @@ Both receive drivers pass the observed source IP and port to KCP for session
 routing. The candidate at `b923190` rejects unsupported v1 control
 types at the header, before reading their declared body. Supported control
 messages keep their existing encoding and meaning.
+
+The optional inner `PADDR` control type (0x0e) advertises real reply addresses
+for asymmetric source-IP spoofing without changing the outer envelope. A client
+with spoofed source sends its real reply address during carrier setup; a server
+may also map spoofed sources via configured `spoof.peer_replies`. Clients map
+incoming wire sources to the configured peer when the server spoofs its source.
 
 The user confirmed that compatibility with unmodified paqet is not required.
 The isolated [9 October opening candidate](history/OPENING-FIX-2026-10-09.md) adds
@@ -78,6 +90,15 @@ Packet timing, rate and retransmission schedules change with optimization and
 adaptation. Byte-format equivalence does not prove equivalent detectability
 against arbitrary traffic classifiers. Packet capture tests must report which
 properties they actually checked.
+
+The default outer profile is now `linux`, which keeps the zero-handshake design
+but uses stateful random sequence numbers, byte-counted acknowledgment
+progression, clock-driven peer-echoed timestamps, dynamic windows and realistic
+option headers. Set `network.tcp.profile: legacy` to reproduce the original
+fabricated counter/options branch exactly. `network.tcp.handshake: true` adds an
+optional SYN/SYN-ACK/ACK exchange and FIN teardown while remaining off by
+default; `padding`, `jitter_ms` and `framing: tls` provide optional additional
+camouflage.
 
 ## Baseline fabricated counters and limits of the rationale
 

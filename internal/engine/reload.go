@@ -213,7 +213,7 @@ func (e *Engine) prepareResource(spec resourceSpec) (_ *liveResource, err error)
 		}
 	case "listener":
 		r.settings.Store(&spec.endpoint)
-		network := spec.endpoint.Network
+		network := selectSpoofNetwork(spec.endpoint.Network, 0)
 		if network.Backend != conf.UDPBackend {
 			guard, reserved, reserveErr := reserve(network)
 			if reserveErr != nil {

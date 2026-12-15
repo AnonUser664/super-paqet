@@ -213,41 +213,57 @@ func reserve(n conf.Network) (io.Closer, conf.Network, error) {
 	if a == nil {
 		return nil, n, fmt.Errorf("no local address")
 	}
+	releaseSpoof, err := acquireSpoofHost(n)
+	if err != nil {
+		return nil, n, err
+	}
 	var guard portGuards
+	fail := func(err error) (io.Closer, conf.Network, error) {
+		_ = guard.Close()
+		if releaseSpoof != nil {
+			_ = releaseSpoof()
+		}
+		return nil, n, err
+	}
 	for attempts := 0; attempts < 128; attempts++ {
 		port := n.Port
 		if port == 0 {
 			var random [2]byte
 			if _, err := rand.Read(random[:]); err != nil {
-				return nil, n, err
+				return fail(err)
 			}
-			port = 32768 + int(binary.LittleEndian.Uint16(random[:])&32767)
+			lo, hi := conf.EphemeralRange()
+			span := hi - lo + 1
+			port = lo + int(binary.LittleEndian.Uint16(random[:]))%span
 		}
+		guard.listeners = nil
 		var err error
 		for _, addr := range []*net.UDPAddr{n.IPv4.Addr, n.IPv6.Addr} {
 			if addr == nil {
 				continue
 			}
 			var g *net.TCPListener
-			g, err = net.ListenTCP("tcp", &net.TCPAddr{IP: addr.IP, Port: port, Zone: addr.Zone})
+			g, err = listenTCPGuard(addr, port, spoofEnabledFor(n, addr.IP))
 			if err != nil {
 				break
 			}
-			guard = append(guard, g)
+			guard.listeners = append(guard.listeners, g)
 		}
 		if err == nil {
 			n.Port = port
 			break
 		}
-		guard.Close()
-		guard = nil
+		_ = guard.Close()
+		guard.listeners = nil
 		if n.Port != 0 || !errors.Is(err, syscall.EADDRINUSE) {
-			return nil, n, err
+			return fail(err)
 		}
 	}
-	if len(guard) == 0 {
-		return nil, n, fmt.Errorf("cannot reserve an available tunnel source port in 32768..65535")
+	if len(guard.listeners) == 0 {
+		lo, hi := conf.EphemeralRange()
+		return fail(fmt.Errorf("cannot reserve an available tunnel source port in %d..%d", lo, hi))
 	}
+	guard.releaseSpoof = releaseSpoof
 	if n.IPv4.Addr != nil {
 		a := *n.IPv4.Addr
 		a.Port = n.Port
@@ -262,17 +278,23 @@ func reserve(n conf.Network) (io.Closer, conf.Network, error) {
 }
 
 // portGuards retains kernel listeners used only to reserve tunnel source ports, not to carry
-// application data.
-type portGuards []*net.TCPListener
+// application data, plus optional spoofed source host configuration.
+type portGuards struct {
+	listeners    []*net.TCPListener
+	releaseSpoof func() error
+}
 
 // Close releases every reserved kernel port and combines failures so dual-family reservations
 // do not leak.
 func (g portGuards) Close() error {
 	var errs []error
-	for _, l := range g {
-		if err := l.Close(); err != nil {
+	for _, l := range g.listeners {
+		if err := l.Close(); err != nil && !errors.Is(err, net.ErrClosed) {
 			errs = append(errs, err)
 		}
+	}
+	if g.releaseSpoof != nil {
+		errs = append(errs, g.releaseSpoof())
 	}
 	return errors.Join(errs...)
 }
@@ -410,6 +432,16 @@ func (e *Engine) handle(ctx context.Context, listener tnet.Listener, strm tnet.S
 		return
 	case protocol.PTCPF:
 		listener.SetClientTCPFSession(strm.RemoteAddr(), owner, p.TCPF)
+		return
+	case protocol.PADDR:
+		if len(p.ReplyIPs) > 0 {
+			if rc, ok := listener.(interface {
+				SetClientReply(net.Addr, []net.IP)
+			}); ok {
+				rc.SetClientReply(strm.RemoteAddr(), p.ReplyIPs)
+			}
+		}
+		(&protocol.Proto{Type: protocol.PADDR}).Write(strm)
 		return
 	case protocol.PPING:
 		(&protocol.Proto{Type: protocol.PPONG}).Write(strm)

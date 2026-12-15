@@ -358,7 +358,9 @@ func TestWatcherDebounceRenameInvalidAndRecovery(t *testing.T) {
 		t.Fatal("invalid edit changed live endpoint")
 	}
 	rejected := e.reloadRejected.Load()
-	unsupported := strings.Replace(initial, "ipv4: {addr:", "ipv4: {spoof: {enabled: false}, addr:", 1)
+	// Source spoofing is a supported transport setting now, so use an unknown key to keep
+	// exercising rejection of unsupported transport edits.
+	unsupported := strings.Replace(initial, "ipv4: {addr:", "ipv4: {bogus: true, addr:", 1)
 	if err := os.WriteFile(path, []byte(unsupported), 0600); err != nil {
 		t.Fatal(err)
 	}

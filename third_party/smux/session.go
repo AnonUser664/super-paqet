@@ -30,6 +30,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"io"
+	mathrand "math/rand/v2"
 	"net"
 	"sync"
 	"sync/atomic"
@@ -664,18 +665,31 @@ func (s *Session) recvLoop() {
 
 // keepalive sends NOP frames periodically to keep the connection alive
 func (s *Session) keepalive() {
-	tickerPing := time.NewTicker(s.config.KeepAliveInterval)
+	nextInterval := func() time.Duration {
+		d := s.config.KeepAliveInterval
+		if j := s.config.KeepAliveJitter; j > 0 {
+			d += time.Duration(mathrand.Int64N(int64(2*j)+1)) - j
+			if d <= 0 {
+				d = time.Millisecond
+			}
+		}
+		return d
+	}
+	pingTimer := time.NewTimer(nextInterval())
 	tickerTimeout := time.NewTicker(s.config.KeepAliveTimeout)
-	defer tickerPing.Stop()
+	defer pingTimer.Stop()
 	defer tickerTimeout.Stop()
 	for {
 		select {
-		case <-tickerPing.C:
+		case <-pingTimer.C:
 			if s.checkRecoveryDeadline(time.Now()) {
 				return
 			}
-			s.writeFrameInternal(newFrame(byte(s.config.Version), cmdNOP, 0), tickerPing.C, CLSCTRL)
+			deadline := time.NewTimer(s.config.KeepAliveInterval)
+			s.writeFrameInternal(newFrame(byte(s.config.Version), cmdNOP, 0), deadline.C, CLSCTRL)
+			deadline.Stop()
 			s.notifyBucket() // force a wakeup signal to the recvLoop
+			pingTimer.Reset(nextInterval())
 		case <-tickerTimeout.C:
 			if s.checkKeepaliveTimeout(time.Now()) {
 				return

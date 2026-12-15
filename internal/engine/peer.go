@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	mathrand "math/rand/v2"
 	"net"
 	"paqet/internal/conf"
 	"paqet/internal/protocol"
@@ -185,9 +186,10 @@ func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
 		return nil, p.recordConnectFailure(ctx, s, endpoint.Address, "dial", err)
 	}
 	c := conn.(*kcp.Conn)
+	setupCtx, cancelSetup := context.WithTimeout(ctx, p.engine.current().Limits.OpenDuration)
+	stopSetup := context.AfterFunc(setupCtx, func() { c.Close() })
+	var setupErr error
 	if endpoint.Network.Backend != conf.UDPBackend {
-		setupCtx, cancelSetup := context.WithTimeout(ctx, p.engine.current().Limits.OpenDuration)
-		stopSetup := context.AfterFunc(setupCtx, func() { c.Close() })
 		strm, err := c.OpenStrmContext(setupCtx)
 		if err == nil {
 			setupDeadline, _ := setupCtx.Deadline()
@@ -197,18 +199,24 @@ func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
 			// if this ordinary close stalls, without affecting other forwards.
 			strm.Close()
 		}
-		stopped := stopSetup()
-		if err == nil && !stopped {
-			err = setupCtx.Err()
-			if err == nil {
-				err = context.Canceled
-			}
+		setupErr = err
+	}
+	if setupErr == nil {
+		if ips := spoofReplyIPs(p.configuration().Network); len(ips) > 0 {
+			setupErr = addressSetup(setupCtx, c, ips)
 		}
-		cancelSetup()
-		if err != nil {
-			c.Close()
-			return nil, p.recordConnectFailure(ctx, s, endpoint.Address, "setup", err)
+	}
+	stopped := stopSetup()
+	if setupErr == nil && !stopped {
+		setupErr = setupCtx.Err()
+		if setupErr == nil {
+			setupErr = context.Canceled
 		}
+	}
+	cancelSetup()
+	if setupErr != nil {
+		c.Close()
+		return nil, p.recordConnectFailure(ctx, s, endpoint.Address, "setup", setupErr)
 	}
 	// Publish only after control setup succeeded; other opens may now reuse this complete carrier generation.
 	s.conn.Store(c)
@@ -236,8 +244,11 @@ func (p *peer) recordConnectFailure(ctx context.Context, s *slot, address, phase
 		return canceled
 	}
 	s.backoff = min(5*time.Second, max(100*time.Millisecond, s.backoff*2))
-	s.retry = time.Now().Add(s.backoff)
-	p.engine.log().Debug("session.connect_failed", "remote", address, "phase", phase, "retry_ms", s.backoff.Milliseconds(), "error", err)
+	// Spread reconnect attempts so a synchronized outage cannot align every
+	// slot and peer on the same retry instant.
+	retryDelay := s.backoff + time.Duration(mathrand.Int64N(int64(s.backoff/4)+1))
+	s.retry = time.Now().Add(retryDelay)
+	p.engine.log().Debug("session.connect_failed", "remote", address, "phase", phase, "retry_ms", retryDelay.Milliseconds(), "error", err)
 	return err
 }
 
@@ -641,7 +652,7 @@ func (p *peer) allocateSlot(ctx context.Context) (*slot, error) {
 	if endpoint.SharedSource && p.shared != nil {
 		return newSlot(p.sharedNetwork, nil, nil), nil
 	}
-	network := endpoint.Network
+	network := selectSpoofNetwork(endpoint.Network, index)
 	if len(endpoint.SourcePorts) > 0 {
 		if index >= len(endpoint.SourcePorts) {
 			return nil, fmt.Errorf("peer source port list exhausted")

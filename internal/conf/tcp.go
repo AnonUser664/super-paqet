@@ -1,13 +1,16 @@
-// File tcp.go: encodes configured outer TCP flag cycles; these flags do not create an ordinary
-// TCP connection.
+// File tcp.go: encodes configured outer TCP flag cycles and optional wire-profile
+// settings; these flags do not create an ordinary TCP connection unless handshake is enabled.
 
 package conf
 
 import (
 	"fmt"
+	"strings"
+	"time"
 )
 
-// TCP keeps configured string cycles and their parsed outer flag combinations.
+// TCP keeps configured string cycles, their parsed outer flag combinations and the optional
+// outer-wire fingerprint profile.
 type TCP struct {
 	// Configured local outer flag cycle strings before parsing.
 	LF_ []string `yaml:"local_flag"`
@@ -17,6 +20,43 @@ type TCP struct {
 	LF []TCPF `yaml:"-"`
 	// Parsed peer flag cycle sent through reliable inner setup.
 	RF []TCPF `yaml:"-"`
+
+	// Profile selects the outer TCP fingerprint: legacy preserves the original fabricated
+	// counters, linux/windows emit stateful TCP headers. Handshake is independent.
+	Profile string `yaml:"profile"`
+	// Handshake enables an optional SYN/SYN-ACK/ACK (+FIN) outer TCP lifecycle.
+	Handshake bool `yaml:"handshake"`
+	// HandshakeTimeout bounds one client-side outer SYN handshake.
+	HandshakeTimeout string `yaml:"handshake_timeout"`
+	// Optional header overrides. Nil values use the selected profile defaults.
+	TOS           *int  `yaml:"tos"`
+	TTL           *int  `yaml:"ttl"`
+	InitialWindow *int  `yaml:"window"`
+	WindowScale   *int  `yaml:"window_scale"`
+	MSS           *int  `yaml:"mss"`
+	Timestamps    *bool `yaml:"timestamps"`
+	SACK          *bool `yaml:"sack"`
+	DF            *bool `yaml:"df"`
+	// Padding adds a random 0..Padding outer payload padding suffix in a length-framed
+	// payload; both endpoints must agree.
+	Padding int `yaml:"padding"`
+	// JitterMS adds random 0..JitterMS delay before outgoing packet emission.
+	JitterMS int `yaml:"jitter_ms"`
+	// Framing selects raw payloads or a 5-byte TLS-record-like outer frame ("raw" or "tls").
+	Framing string `yaml:"framing"`
+
+	// Prepared profile values consumed by the socket encoder; never YAML inputs.
+	ProfileValue     string        `yaml:"-"`
+	Legacy           bool          `yaml:"-"`
+	TOSValue         uint8         `yaml:"-"`
+	TTLValue         uint8         `yaml:"-"`
+	InitialWindowVal uint16        `yaml:"-"`
+	WindowScaleVal   uint8         `yaml:"-"`
+	MSSValue         uint16        `yaml:"-"`
+	TimestampsValue  bool          `yaml:"-"`
+	SACKValue        bool          `yaml:"-"`
+	DFValue          bool          `yaml:"-"`
+	HandshakeDur     time.Duration `yaml:"-"`
 }
 
 // TCPF represents the individual fabricated outer TCP flag bits independently of a kernel TCP
@@ -35,6 +75,58 @@ func (t *TCP) setDefaults() {
 	}
 	if len(t.RF_) == 0 {
 		t.RF_ = []string{"PA"}
+	}
+	if t.Profile == "" {
+		t.Profile = "linux"
+	}
+	if t.HandshakeTimeout == "" {
+		t.HandshakeTimeout = "2s"
+	}
+	if t.Framing == "" {
+		t.Framing = "raw"
+	}
+	// Profile defaults; explicit pointer fields override below in validate().
+	switch t.Profile {
+	case "legacy":
+		t.TOSValue, t.TTLValue = 184, 64
+		t.InitialWindowVal, t.WindowScaleVal = 65535, 8
+		t.MSSValue = 1460
+		t.TimestampsValue, t.SACKValue, t.DFValue = true, true, true
+		t.Legacy = true
+	case "windows":
+		t.TOSValue, t.TTLValue = 0, 128
+		t.InitialWindowVal, t.WindowScaleVal = 64240, 8
+		t.MSSValue = 1460
+		t.TimestampsValue, t.SACKValue, t.DFValue = true, true, true
+	case "linux":
+		t.TOSValue, t.TTLValue = 0, 64
+		t.InitialWindowVal, t.WindowScaleVal = 64240, 7
+		t.MSSValue = 1460
+		t.TimestampsValue, t.SACKValue, t.DFValue = true, true, true
+	}
+	if t.TOS != nil {
+		t.TOSValue = uint8(*t.TOS)
+	}
+	if t.TTL != nil {
+		t.TTLValue = uint8(*t.TTL)
+	}
+	if t.InitialWindow != nil {
+		t.InitialWindowVal = uint16(*t.InitialWindow)
+	}
+	if t.WindowScale != nil {
+		t.WindowScaleVal = uint8(*t.WindowScale)
+	}
+	if t.MSS != nil {
+		t.MSSValue = uint16(*t.MSS)
+	}
+	if t.Timestamps != nil {
+		t.TimestampsValue = *t.Timestamps
+	}
+	if t.SACK != nil {
+		t.SACKValue = *t.SACK
+	}
+	if t.DF != nil {
+		t.DFValue = *t.DF
 	}
 }
 
@@ -73,6 +165,48 @@ func (t *TCP) validate() []error {
 	}
 	if len(t.RF_) > maxTCPFLen {
 		errors = append(errors, fmt.Errorf("remote_flag exceeds max %d", maxTCPFLen))
+	}
+
+	profile := strings.ToLower(t.Profile)
+	if profile != "legacy" && profile != "linux" && profile != "windows" {
+		errors = append(errors, fmt.Errorf("network.tcp.profile must be legacy, linux or windows"))
+	} else {
+		t.Profile = profile
+		t.ProfileValue = profile
+		t.Legacy = profile == "legacy"
+	}
+	if t.TOS != nil && (*t.TOS < 0 || *t.TOS > 255) {
+		errors = append(errors, fmt.Errorf("network.tcp.tos must be 0..255"))
+	}
+	if t.TTL != nil && (*t.TTL < 1 || *t.TTL > 255) {
+		errors = append(errors, fmt.Errorf("network.tcp.ttl must be 1..255"))
+	}
+	if t.InitialWindow != nil && (*t.InitialWindow < 1 || *t.InitialWindow > 65535) {
+		errors = append(errors, fmt.Errorf("network.tcp.window must be 1..65535"))
+	}
+	if t.WindowScale != nil && (*t.WindowScale < 0 || *t.WindowScale > 14) {
+		errors = append(errors, fmt.Errorf("network.tcp.window_scale must be 0..14"))
+	}
+	if t.MSS != nil && (*t.MSS < 1 || *t.MSS > 65535) {
+		errors = append(errors, fmt.Errorf("network.tcp.mss must be 1..65535"))
+	}
+	if t.Padding < 0 || t.Padding > 256 {
+		errors = append(errors, fmt.Errorf("network.tcp.padding must be 0..256"))
+	}
+	if t.JitterMS < 0 || t.JitterMS > 1000 {
+		errors = append(errors, fmt.Errorf("network.tcp.jitter_ms must be 0..1000"))
+	}
+	framing := strings.ToLower(t.Framing)
+	if framing != "raw" && framing != "tls" {
+		errors = append(errors, fmt.Errorf("network.tcp.framing must be raw or tls"))
+	} else {
+		t.Framing = framing
+	}
+	d, err := time.ParseDuration(t.HandshakeTimeout)
+	if err != nil || d < 100*time.Millisecond || d > 30*time.Second {
+		errors = append(errors, fmt.Errorf("network.tcp.handshake_timeout must be 100ms..30s"))
+	} else {
+		t.HandshakeDur = d
 	}
 
 	return errors

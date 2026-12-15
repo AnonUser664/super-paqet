@@ -25,6 +25,7 @@ func writeErr(errs []error) error {
 
 // PrepareNetwork resolves and validates a network after automatic discovery.
 func PrepareNetwork(n *Network, role string) error {
+	n.Role = role
 	n.setDefaults(role)
 	return writeErr(n.validate())
 }

@@ -126,6 +126,13 @@ func (l *Listener) Addr() net.Addr {
 	return l.listener.Addr()
 }
 
+// SetClientReply records real reply IPs for one logical remote tuple learned from PADDR.
+func (l *Listener) SetClientReply(addr net.Addr, ips []net.IP) {
+	if l.PacketConn != nil {
+		l.PacketConn.SetReply(addr, ips)
+	}
+}
+
 // SetClientTCPF delegates a peer flag-cycle update to the listener's shared packet encoder.
 func (l *Listener) SetClientTCPF(addr net.Addr, f []conf.TCPF) {
 	l.PacketConn.SetClientTCPF(addr, f)

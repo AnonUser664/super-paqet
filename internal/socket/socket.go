@@ -45,7 +45,8 @@ func New(cfg *conf.Network) (*PacketConn, error) {
 		return &PacketConn{cfg: cfg, raw: packet}, nil
 	}
 	if cfg.Port == 0 {
-		cfg.Port = 32768 + rand.Intn(32768)
+		lo, hi := conf.EphemeralRange()
+		cfg.Port = lo + rand.Intn(hi-lo+1)
 	}
 	if cfg.Backend == "packet" {
 		raw, err := newRawPacket(cfg)
@@ -66,6 +67,8 @@ func New(cfg *conf.Network) (*PacketConn, error) {
 		return nil, fmt.Errorf("failed to create receive handle on %s: %v", cfg.Interface.Name, err)
 	}
 
+	recvHandle.observe = sendHandle.handleIncoming
+	recvHandle.translate = sendHandle.translateIncoming
 	conn := &PacketConn{
 		cfg:        cfg,
 		sendHandle: sendHandle,
@@ -202,7 +205,24 @@ func (c *PacketConn) DeleteClientTCPF(addr net.Addr) {
 	}
 }
 
-// sendState returns the shared raw encoder, if the socket has one.
+// SetPeerAddress installs the logical client remote so source-spoofed server replies are
+// mapped back to the configured peer address before KCP sees them.
+func (c *PacketConn) SetPeerAddress(addr net.Addr) {
+	if h := c.sendState(); h != nil {
+		h.setPeerAddress(addr)
+	}
+}
+
+// SetReply installs real reply IPs for one logical remote tuple. The native UDP backend
+// has no raw encoder to translate, so aliasing is a no-op there.
+func (c *PacketConn) SetReply(addr net.Addr, ips []net.IP) {
+	if h := c.sendState(); h != nil {
+		h.setReply(addr, ips)
+	}
+}
+
+// sendState returns the encoder/flag owner behind either driver so session generation rules
+// stay consistent.
 func (c *PacketConn) sendState() *SendHandle {
 	if raw, ok := c.raw.(*rawPacket); ok {
 		return raw.send

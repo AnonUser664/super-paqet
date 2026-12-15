@@ -38,6 +38,7 @@ func NewSharedDialer(cfg *conf.KCP, network conf.Network, maximum int) (*SharedD
 // Dial creates an independent reliable lane and mux session on the shared
 // source. Cipher, FEC and endpoint identity remain immutable per generation.
 func (d *SharedDialer) Dial(remote net.Addr, cfg *conf.KCP) (*Conn, error) {
+	d.packet.SetPeerAddress(remote)
 	conn, err := d.lanes.DialConversation(remote)
 	if err != nil {
 		return nil, err

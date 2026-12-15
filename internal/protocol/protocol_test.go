@@ -44,8 +44,10 @@ func TestRoundTripAndMalformedControls(t *testing.T) {
 
 // TestUnsupportedControlLeavesBodyUnread keeps unknown controls out of dispatch
 // and verifies the decoder can reject them before any payload arrives.
+// TestUnsupportedControlLeavesBodyUnread keeps unknown control kinds rejected at the header,
+// before any declared body is read. PADDR (0x0e) is a supported kind, so start past it.
 func TestUnsupportedControlLeavesBodyUnread(t *testing.T) {
-	for _, kind := range []byte{0, PUDP3 + 1, 255} {
+	for _, kind := range []byte{0, PADDR + 1, 255} {
 		wire := bytes.NewReader([]byte{MAGIC, VERSION, kind, 0, 2, 0xff})
 		var request Proto
 		if err := request.Read(wire); err == nil || err.Error() != "protocol: unknown message type" {
