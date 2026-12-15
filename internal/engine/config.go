@@ -389,11 +389,8 @@ func (e *Endpoint) prepare(listener bool) error {
 			e.KCP.MTU = 1232
 		}
 	} else {
-		if e.KCP.MTU == 0 {
-			e.KCP.MTU = min(1350, e.Network.Interface.MTU-80)
-		}
-		if e.KCP.MTU > e.Network.Interface.MTU-80 {
-			return fmt.Errorf("KCP mtu must leave 80 bytes for outer IP/TCP headers within interface MTU %d", e.Network.Interface.MTU)
+		if err := e.prepareRawMTU(e.Network.Interface.MTU); err != nil {
+			return err
 		}
 	}
 	return conf.PrepareKCP(&e.KCP, role)
@@ -433,6 +430,25 @@ func (e *Endpoint) prepareSourcePorts(listener bool) error {
 	}
 	if e.Sessions > len(e.SourcePorts) || e.MaxSessions > len(e.SourcePorts) {
 		return fmt.Errorf("sessions and max_sessions must fit source_ports")
+	}
+	return nil
+}
+
+// prepareRawMTU reserves the maximum record overhead before selecting a default.
+func (e *Endpoint) prepareRawMTU(linkMTU int) error {
+	reserve := 80
+	if e.Network.TCP.Framing == "tls" {
+		reserve += 5
+	}
+	if padding := e.Network.TCP.PaddingValue; padding > 0 {
+		reserve += 2 + padding
+	}
+	limit := linkMTU - reserve
+	if limit < 50 || e.KCP.MTU > limit {
+		return fmt.Errorf("KCP mtu must leave %d bytes for headers and framing within interface MTU %d", reserve, linkMTU)
+	}
+	if e.KCP.MTU == 0 {
+		e.KCP.MTU = min(1350, limit)
 	}
 	return nil
 }

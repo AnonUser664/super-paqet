@@ -339,3 +339,17 @@ func TestPeerAckMustBelongToTransmittedRange(t *testing.T) {
 		t.Fatal("accepted a future acknowledgment")
 	}
 }
+
+func TestFlowCacheRetainsRecentlyUsedEntries(t *testing.T) {
+	h := new(SendHandle)
+	key := func(i int) netip.AddrPort { return netip.AddrPortFrom(netip.MustParseAddr("192.0.2.1"), uint16(i)) }
+	active := h.getFlow(key(1))
+	for i := 2; i <= maxTrackedFlows; i++ {
+		h.getFlow(key(i))
+	}
+	h.getFlow(key(1))
+	h.getFlow(key(maxTrackedFlows + 1))
+	if len(h.flows) != maxTrackedFlows || h.flowOrder.Len() != maxTrackedFlows || h.flows[key(2)] != nil || h.flows[key(1)] != active {
+		t.Fatal("capacity eviction lost active state or retained the oldest entry")
+	}
+}

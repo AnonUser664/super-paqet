@@ -1,6 +1,7 @@
 package socket
 
 import (
+	"container/list"
 	"crypto/rand"
 	"encoding/binary"
 	mathrand "math/rand/v2"
@@ -119,6 +120,7 @@ const (
 // tcpFlow holds per-remote outer TCP sequence, acknowledgment, timestamp and handshake state.
 // KCP remains responsible for retransmission; these fields only make the envelope coherent.
 type tcpFlow struct {
+	order     *list.Element // Protected by SendHandle.flowsMu.
 	mu        sync.Mutex
 	state     flowState
 	ready     chan struct{}
@@ -132,7 +134,6 @@ type tcpFlow struct {
 	tsBase    uint32
 	lastTS    uint32
 	created   time.Time
-	lastRecv  time.Time
 	ipID      uint16
 	flowLabel uint32
 	prng      uint64
@@ -165,7 +166,6 @@ func newTCPFlow() *tcpFlow {
 		tsBase:    randUint32(),
 		lastTS:    randUint32(),
 		created:   now,
-		lastRecv:  now,
 		ipID:      uint16(randUint32()),
 		flowLabel: randUint32() & 0xFFFFF,
 		prng:      binary.BigEndian.Uint64(seed[:]) | 1,
@@ -188,7 +188,6 @@ func (f *tcpFlow) resetLocked(now time.Time) {
 	f.tsBase = randUint32()
 	f.lastTS = randUint32()
 	f.created = now
-	f.lastRecv = now
 	f.ipID = uint16(randUint32())
 	f.flowLabel = randUint32() & 0xFFFFF
 	f.prng = binary.BigEndian.Uint64(seed[:])
@@ -225,6 +224,8 @@ func flowKey(ip net.IP, port uint16) netip.AddrPort {
 	return peerAddress(ip, port)
 }
 
+const maxTrackedFlows = 16384
+
 // getFlow returns the shared per-remote flow, creating it on first use.
 func (h *SendHandle) getFlow(key netip.AddrPort) *tcpFlow {
 	h.flowsMu.Lock()
@@ -233,24 +234,17 @@ func (h *SendHandle) getFlow(key netip.AddrPort) *tcpFlow {
 		h.flows = make(map[netip.AddrPort]*tcpFlow)
 	}
 	if f := h.flows[key]; f != nil {
+		h.flowOrder.MoveToFront(f.order)
 		return f
 	}
-	if len(h.flows) >= 8192 {
-		cutoff := time.Now().Add(-10 * time.Minute)
-		for k, f := range h.flows {
-			f.mu.Lock()
-			stale := f.lastRecv.Before(cutoff) && f.state != flowEstablished
-			f.mu.Unlock()
-			if stale {
-				delete(h.flows, k)
-			}
-		}
-		// Keep allocation bounded even under SYN bursts.
-		if len(h.flows) >= 16384 {
-			h.flows = make(map[netip.AddrPort]*tcpFlow)
-		}
+	// Evict a single least recently used entry at capacity. Never scan or
+	// lock individual flows while holding the shared map lock.
+	if len(h.flows) >= maxTrackedFlows {
+		oldest := h.flowOrder.Back()
+		delete(h.flows, h.flowOrder.Remove(oldest).(netip.AddrPort))
 	}
 	f := newTCPFlow()
+	f.order = h.flowOrder.PushFront(key)
 	h.flows[key] = f
 	return f
 }
@@ -454,7 +448,6 @@ func (h *SendHandle) prepareOutboundCore(addr *net.UDPAddr, f conf.TCPF, payload
 	ack := flow.localAck
 	flow.localNext += uint32(len(out))
 	spec := h.profileSpec(flow, f, seq, ack, f.SYN, len(out), now)
-	flow.lastRecv = now
 	flow.mu.Unlock()
 	return spec, out, nil
 }
@@ -571,7 +564,6 @@ func (h *SendHandle) handleIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool
 	flow := h.getFlow(src)
 	flow.mu.Lock()
 	now := time.Now()
-	flow.lastRecv = now
 	if m.hasTS {
 		flow.peerTS = m.tsVal
 		flow.hasPeerTS = true

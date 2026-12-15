@@ -47,3 +47,20 @@ func TestRejectBadForwardBeforeDiscovery(t *testing.T) {
 		}
 	}
 }
+
+func TestRawMTUBudget(t *testing.T) {
+	for _, tc := range []struct {
+		framing        string
+		padding, limit int
+	}{{"raw", 0, 1200}, {"tls", 0, 1195}, {"raw", 32, 1166}, {"tls", 32, 1161}} {
+		var e Endpoint
+		e.Network.TCP.Framing, e.Network.TCP.PaddingValue = tc.framing, tc.padding
+		if err := e.prepareRawMTU(1280); err != nil || e.KCP.MTU != tc.limit {
+			t.Fatalf("%+v: mtu %d err %v", tc, e.KCP.MTU, err)
+		}
+		e.KCP.MTU++
+		if e.prepareRawMTU(1280) == nil {
+			t.Fatal("accepted oversized record")
+		}
+	}
+}

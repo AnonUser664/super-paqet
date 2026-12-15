@@ -4,6 +4,7 @@
 package socket
 
 import (
+	"container/list"
 	"encoding/binary"
 	"fmt"
 	mathrand "math/rand/v2"
@@ -93,9 +94,10 @@ type SendHandle struct {
 	// Default/per-peer flag cycles and generation ownership shared by packet writers.
 	tcpF tcpF
 	// Prepared outer TCP wire profile and per-remote connection state.
-	wire    wireConfig
-	flowsMu sync.Mutex
-	flows   map[netip.AddrPort]*tcpFlow
+	wire      wireConfig
+	flowsMu   sync.Mutex
+	flowOrder list.List // Most recently used first, protected by flowsMu.
+	flows     map[netip.AddrPort]*tcpFlow
 	// Optional driver callback used to emit handshake/teardown frames.
 	ctrlSend func(addr *net.UDPAddr, spec frameSpec, payload []byte) error
 	// Asymmetric spoof address translation state.

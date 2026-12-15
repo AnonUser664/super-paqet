@@ -494,7 +494,7 @@ paqet defaults. Recovery configurations intentionally override many of them.
 | `nocongestion` | Manual integer 0; presets 1 | 0 native KCP congestion window enabled; 1 disabled. Enterprise adaptation is a separate controller. |
 | `wdelay` | Manual `false`; preset-specific | Allow batching writes until KCP update. |
 | `acknodelay` | Manual `false`; preset-specific | Immediate ACK behavior; adaptive bounded ACK scheduling also applies when enabled. |
-| `mtu` | `min(1350, interface MTU − 80)` | Maximum KCP transport datagram size before outer IP/TCP headers. 50–1500, and must leave 80 bytes within the NIC MTU. Crypto/FEC overhead also consumes this size. |
+| `mtu` | `min(1350, interface MTU − reserve)` | Maximum KCP transport datagram size before outer IP/TCP headers. 50–1500, and must reserve 80 bytes for headers, plus 5 bytes for TLS framing when selected and 2 bytes plus maximum padding when padding is enabled. Crypto/FEC overhead also consumes this size. |
 | `sndwnd` | 32768 | Send-window ceiling in **segments**, 1–32768. Actual send window adapts when enabled. |
 | `rcvwnd` | 32768 | Receive-window setting in segments, 1–32768. Not TCP's outer window. |
 | `dshard` | 0 | FEC data shards; zero with parity zero means disabled. |
