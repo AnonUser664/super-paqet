@@ -443,7 +443,10 @@ def main():
                     if role == 'client': client += 'limits: '+json.dumps(limits)+'\n'
                     else: server += 'limits: '+json.dumps(limits)+'\n'
             if a.conversation_listener and not a.shared_source:server=server.replace('  - address:', '  - shared_source: true\n    address:')
-            if a.packet_workers is not None:server=server.replace('    address:', f'    packet_workers: {a.packet_workers}\n    address:',1)
+            if a.packet_workers is not None:
+                # Every generated listener has a network field. Its address
+                # can start the YAML list item or follow another setting.
+                server = server.replace('    network: ', f'    packet_workers: {a.packet_workers}\n    network: ')
             client=client.replace('network: {', f'network: {{tcp: {{local_flag: [{a.client_flag}], remote_flag: [{a.server_flag}]}}, ',-1 if a.pinned_lanes else 1)
             server=server.replace('network: {', f'network: {{tcp: {{local_flag: [{a.server_flag}], remote_flag: [{a.client_flag}]}}, ',1)
         (out/'client.yaml').write_text(client); (out/'server.yaml').write_text(server)
