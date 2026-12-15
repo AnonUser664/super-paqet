@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"reflect"
 
 	"paqet/internal/conf"
 	"paqet/internal/tnet/kcp"
@@ -17,7 +18,8 @@ import (
 func (e *Endpoint) prepareNativeUDP(remote *net.UDPAddr, listener bool) error {
 	n := &e.Network
 	if n.Interface_ != "" || n.GUID != "" || n.IPv4.RouterMac_ != "" || n.IPv6.RouterMac_ != "" ||
-		n.PCAP.Sockbuf != 0 || len(n.TCP.LF_) != 0 || len(n.TCP.RF_) != 0 {
+		n.PCAP.Sockbuf != 0 || !reflect.ValueOf(n.TCP).IsZero() ||
+		!reflect.ValueOf(n.IPv4.Spoof).IsZero() || !reflect.ValueOf(n.IPv6.Spoof).IsZero() {
 		return fmt.Errorf("network.backend udp does not use Ethernet or raw TCP settings")
 	}
 	if e.PathRecovery.Enabled {

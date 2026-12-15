@@ -152,3 +152,17 @@ func TestConfigMaxReceiveBufferUpperBound(t *testing.T) {
 		t.Fatal("client should reject excessive MaxReceiveBuffer")
 	}
 }
+
+func TestJitterTimeoutBounds(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.KeepAliveInterval = math.MaxInt64/2 + 2
+	cfg.KeepAliveTimeout = math.MaxInt64
+	cfg.KeepAliveJitter = cfg.KeepAliveInterval - 1
+	if VerifyConfig(cfg) == nil {
+		t.Fatal("accepted overflowing interval")
+	}
+	cfg.KeepAliveJitter = 1
+	if err := VerifyConfig(cfg); err != nil {
+		t.Fatal(err)
+	}
+}

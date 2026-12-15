@@ -118,6 +118,9 @@ func VerifyConfig(config *Config) error {
 		if config.KeepAliveTimeout < config.KeepAliveInterval {
 			return fmt.Errorf("keep-alive timeout must be larger than keep-alive interval")
 		}
+		if config.KeepAliveJitter > 0 && config.KeepAliveJitter >= config.KeepAliveTimeout-config.KeepAliveInterval {
+			return errors.New("keep-alive timeout must exceed the longest jittered interval")
+		}
 	}
 	if config.MaxFrameSize <= 0 {
 		return errors.New("max frame size must be positive")

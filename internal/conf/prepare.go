@@ -52,6 +52,11 @@ func PrepareKCP(k *KCP, role string) error {
 	if k.Smuxkalive <= 0 || k.Smuxktimeout <= k.Smuxkalive {
 		return fmt.Errorf("keepalive timeout must exceed a positive interval")
 	}
+	// Compare before converting milliseconds to a duration to avoid overflow.
+	if k.SmuxkaliveJitterMS < 0 || int64(k.SmuxkaliveJitterMS) >= int64(k.Smuxkalive/time.Millisecond) ||
+		int64(k.SmuxkaliveJitterMS) >= int64((k.Smuxktimeout-k.Smuxkalive)/time.Millisecond) {
+		return fmt.Errorf("smux_keepalive_jitter_ms must be nonnegative and smaller than both the interval and timeout margin")
+	}
 	if k.Streambuf > k.Smuxbuf {
 		return fmt.Errorf("stream buffer cannot exceed session receive budget")
 	}

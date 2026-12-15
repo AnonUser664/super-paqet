@@ -37,3 +37,12 @@ func TestMTUIncludesEncryptionFECAndCoreMinimum(t *testing.T) {
 		}
 	}
 }
+
+func TestKeepaliveJitterBounds(t *testing.T) {
+	for _, ms := range []int{-1, 0, 999, 1000, 2000, int(^uint(0) >> 1)} {
+		cfg := KCP{Block_: "null", Smuxkalive_: 2, Smuxktimeout_: 3, SmuxkaliveJitterMS: ms}
+		if err := PrepareKCP(&cfg, "client"); (err == nil) != (ms >= 0 && ms < 1000) {
+			t.Fatalf("jitter=%d: %v", ms, err)
+		}
+	}
+}

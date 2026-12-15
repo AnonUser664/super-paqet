@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -106,5 +107,14 @@ forwards:
 				}
 			}
 		})
+	}
+}
+
+func TestNativeUDPRejectsRawOptions(t *testing.T) {
+	for _, option := range []string{"tcp: {ttl: 64}", "tcp: {padding: 0}", "ipv4: {spoof: {enabled: true}}", "ipv6: {spoof: {enabled: true}}"} {
+		_, err := parseConfig([]byte(fmt.Sprintf("listeners:\n  - address: 127.0.0.1:23456\n    key: local-test-only\n    network: {backend: udp, %s}\n", option)))
+		if err == nil || !strings.Contains(err.Error(), "does not use Ethernet") {
+			t.Errorf("%s: %v", option, err)
+		}
 	}
 }

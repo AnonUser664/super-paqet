@@ -665,31 +665,39 @@ func (s *Session) recvLoop() {
 
 // keepalive sends NOP frames periodically to keep the connection alive
 func (s *Session) keepalive() {
+	interval, jitter := s.config.KeepAliveInterval, s.config.KeepAliveJitter
 	nextInterval := func() time.Duration {
-		d := s.config.KeepAliveInterval
-		if j := s.config.KeepAliveJitter; j > 0 {
-			d += time.Duration(mathrand.Int64N(int64(2*j)+1)) - j
-			if d <= 0 {
-				d = time.Millisecond
-			}
-		}
-		return d
+		return interval + (time.Duration(mathrand.Int64N(int64(2*jitter)+1)) - jitter)
 	}
-	pingTimer := time.NewTimer(nextInterval())
+	var ping <-chan time.Time
+	var timer *time.Timer
+	if jitter == 0 {
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+		ping = ticker.C
+	} else {
+		timer = time.NewTimer(nextInterval())
+		defer timer.Stop()
+		ping = timer.C
+	}
 	tickerTimeout := time.NewTicker(s.config.KeepAliveTimeout)
-	defer pingTimer.Stop()
 	defer tickerTimeout.Stop()
 	for {
 		select {
-		case <-pingTimer.C:
+		case <-ping:
 			if s.checkRecoveryDeadline(time.Now()) {
 				return
 			}
-			deadline := time.NewTimer(s.config.KeepAliveInterval)
-			s.writeFrameInternal(newFrame(byte(s.config.Version), cmdNOP, 0), deadline.C, CLSCTRL)
-			deadline.Stop()
-			s.notifyBucket() // force a wakeup signal to the recvLoop
-			pingTimer.Reset(nextInterval())
+			// The next tick bounds a blocked write. With jitter, reuse the
+			// consumed timer for the deadline and then the next ping.
+			if timer != nil {
+				timer.Reset(interval)
+			}
+			s.writeFrameInternal(newFrame(byte(s.config.Version), cmdNOP, 0), ping, CLSCTRL)
+			if timer != nil {
+				timer.Reset(nextInterval())
+			}
+			s.notifyBucket()
 		case <-tickerTimeout.C:
 			if s.checkKeepaliveTimeout(time.Now()) {
 				return
