@@ -336,8 +336,8 @@ These limitations are relevant to the final feature review.
 | `network.ipv6.router_mac` | Discovered | IPv6 next-hop MAC from NDP; can differ from the IPv4 next hop. |
 | `network.ipv6.spoof.*` | Same as IPv4 | Independent IPv6 spoofing pool/settings. |
 | `network.pcap.sockbuf` | Client 4 MiB / server 8 MiB | Packet socket/capture buffer request in bytes, 1024–104857600. Used by both drivers. |
-| `network.tcp.local_flag` | `[PA]` | Local outer flag cycle, up to 64 combinations. |
-| `network.tcp.remote_flag` | `[PA]` | Requested outer flag cycle for the remote side, up to 64 combinations. |
+| `network.tcp.local_flag` | `[SA]` | Local outer flag cycle, up to 64 combinations. |
+| `network.tcp.remote_flag` | `[SA]` | Requested outer flag cycle for the remote side, up to 64 combinations. |
 | `network.tcp.profile` | `linux` | Outer header fingerprint: `linux`, `windows`, or `legacy` (original fabricated counters). |
 | `network.tcp.handshake` | `false` | Optional SYN/SYN-ACK/ACK outer lifecycle; off preserves the zero-handshake design. |
 | `network.tcp.handshake_timeout` | `2s` | Client-side outer SYN handshake deadline, 100ms–30s. |
@@ -349,9 +349,9 @@ These limitations are relevant to the final feature review.
 | `network.tcp.timestamps` | `true` | Advertise/use TCP timestamps with clock progression and peer echo. |
 | `network.tcp.sack` | `true` | Advertise SACK permitted in SYN frames. |
 | `network.tcp.df` | `true` | Set IPv4 DF; non-DF frames use a per-flow incrementing IP ID. |
-| `network.tcp.padding` | `0` | Random 0..N byte outer payload padding suffix, 0–256; uses a 2-byte length prefix and must match both ends. |
+| `network.tcp.padding` | `32` | Random 0..N byte outer payload padding suffix, 0–256; uses a 2-byte length prefix and must match both ends. `0` disables it. |
 | `network.tcp.jitter_ms` | `0` | Random 0..N ms delay before outgoing packet batches, 0–1000. |
-| `network.tcp.framing` | `raw` | `raw` payloads or `tls` (5-byte TLS-record-like outer frame); both ends must match. |
+| `network.tcp.framing` | `tls` | `raw` payloads or `tls` (5-byte TLS-record-like outer frame); both ends must match. |
 | `network.guid` | Empty | Legacy capture field; not required for this Linux deployment. |
 
 ### Native UDP
@@ -375,7 +375,8 @@ application-owned raw firewall rules.
 Flags use uppercase `F S R P A U E C N` for FIN/SYN/RST/PSH/ACK/URG/ECE/CWR/NS.
 Each string combines flags; list entries form a cycle. Changing flags changes
 observable raw packet behavior and needs deployment testing. It does not turn
-the carrier into normal TCP. Keep `[PA]` when reproducing the known baseline.
+the carrier into normal TCP. The shipped default is `[SA]`; keep `[PA]` only
+when reproducing the earlier baseline.
 
 The default `linux` profile emits stateful random initial sequence numbers that
 advance by actual TCP payload bytes, acknowledgments that reflect received
@@ -387,8 +388,10 @@ counter/options branch (`TOS 184`, fixed window 65535, shared packet counter).
 close) per remote tuple; it remains **disabled by default** because many
 filtering paths accept the original zero-handshake envelope. Both endpoints
 must use matching `profile`, `handshake`, `padding` and `framing` settings.
-`padding` and `framing: tls` are optional camouflage; they add outer bytes and
-CPU cost and are not required for the default profile.
+The shipped defaults carry the measured working envelope: `[SA]` flag cycles,
+`framing: tls` and `padding: 32`. Set `framing: raw` and `padding: 0` to return
+to the plain payload envelope; these camouflage knobs add outer bytes and CPU
+cost.
 
 The current three-country deployment uses client `[SA]` / requested return `[SA]`
 (see [current status](STATUS.md)). The earlier S/PA
@@ -458,8 +461,8 @@ network:
     addr: 192.0.2.10:0
     router_mac: aa:bb:cc:dd:ee:ff
   tcp:
-    local_flag: [PA]
-    remote_flag: [PA]
+    local_flag: [SA]
+    remote_flag: [SA]
 ```
 
 IPv6 example:

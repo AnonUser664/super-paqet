@@ -12,7 +12,7 @@ listeners:
     #     addr: 192.0.2.20:29999
     #     router_mac: aa:bb:cc:dd:ee:ff
     #   tcp:
-    #     local_flag: [PA]
+    #     local_flag: [SA]
 
 metrics: 127.0.0.1:9090
 

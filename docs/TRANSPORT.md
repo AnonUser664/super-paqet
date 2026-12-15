@@ -23,7 +23,7 @@ Preserve these properties while optimizing:
   profile carries a per-flow flow label.
 * Outer TCP source/destination ports identify tunnel endpoints. Client source
   port may be allocated automatically. One server port accepts multiple clients.
-* Configurable local and remote TCP flag cycles; default PSH+ACK.
+* Configurable local and remote TCP flag cycles; default SYN+ACK.
 * Default `linux` profile uses random initial sequence numbers, byte-counted
   sequence/ack progression, clock-driven peer-echoed timestamps, dynamic windows
   and realistic SYN options. `legacy` preserves the original window 65535,
@@ -97,8 +97,8 @@ progression, clock-driven peer-echoed timestamps, dynamic windows and realistic
 option headers. Set `network.tcp.profile: legacy` to reproduce the original
 fabricated counter/options branch exactly. `network.tcp.handshake: true` adds an
 optional SYN/SYN-ACK/ACK exchange and FIN teardown while remaining off by
-default; `padding`, `jitter_ms` and `framing: tls` provide optional additional
-camouflage.
+default; `framing: tls` and `padding: 32` are part of the shipped defaults, and
+`jitter_ms` adds optional additional camouflage.
 
 ## Baseline fabricated counters and limits of the rationale
 

@@ -92,7 +92,7 @@ func newWireConfig(cfg *conf.Network) wireConfig {
 		timestamps:  t.TimestampsValue,
 		sack:        t.SACKValue,
 		df:          t.DFValue,
-		padding:     t.Padding,
+		padding:     t.PaddingValue,
 		jitterMS:    t.JitterMS,
 		framing:     t.Framing,
 	}

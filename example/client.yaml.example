@@ -12,8 +12,10 @@ peers:
     #     addr: 192.0.2.10:0
     #     router_mac: aa:bb:cc:dd:ee:ff
     #   tcp:
-    #     local_flag: [PA]
-    #     remote_flag: [PA]
+    #     local_flag: [SA]
+    #     remote_flag: [SA]
+    #     framing: tls      # default; use raw to disable record framing
+    #     padding: 32       # default; use 0 to disable the padding suffix
     # kcp:
     #   mtu: 1350
     #   sndwnd: 32768       # adaptive send-window ceiling, segments

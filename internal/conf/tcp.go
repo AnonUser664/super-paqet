@@ -38,8 +38,9 @@ type TCP struct {
 	SACK          *bool `yaml:"sack"`
 	DF            *bool `yaml:"df"`
 	// Padding adds a random 0..Padding outer payload padding suffix in a length-framed
-	// payload; both endpoints must agree.
-	Padding int `yaml:"padding"`
+	// payload; both endpoints must agree. Omitted keeps the built-in default, and an
+	// explicit 0 disables the suffix.
+	Padding *int `yaml:"padding"`
 	// JitterMS adds random 0..JitterMS delay before outgoing packet emission.
 	JitterMS int `yaml:"jitter_ms"`
 	// Framing selects raw payloads or a 5-byte TLS-record-like outer frame ("raw" or "tls").
@@ -56,6 +57,7 @@ type TCP struct {
 	TimestampsValue  bool          `yaml:"-"`
 	SACKValue        bool          `yaml:"-"`
 	DFValue          bool          `yaml:"-"`
+	PaddingValue     int           `yaml:"-"`
 	HandshakeDur     time.Duration `yaml:"-"`
 }
 
@@ -67,14 +69,14 @@ type TCPF struct {
 	FIN, SYN, RST, PSH, ACK, URG, ECE, CWR, NS bool
 }
 
-// setDefaults retains PA flag cycles when none were provided so omitted knobs preserve the
-// baseline envelope.
+// setDefaults fills the measured baseline envelope: linux profile, SYN+ACK outer data
+// flags, TLS-record framing and bounded padding. Omitted knobs inherit these values.
 func (t *TCP) setDefaults() {
 	if len(t.LF_) == 0 {
-		t.LF_ = []string{"PA"}
+		t.LF_ = []string{"SA"}
 	}
 	if len(t.RF_) == 0 {
-		t.RF_ = []string{"PA"}
+		t.RF_ = []string{"SA"}
 	}
 	if t.Profile == "" {
 		t.Profile = "linux"
@@ -83,7 +85,11 @@ func (t *TCP) setDefaults() {
 		t.HandshakeTimeout = "2s"
 	}
 	if t.Framing == "" {
-		t.Framing = "raw"
+		t.Framing = "tls"
+	}
+	t.PaddingValue = 32
+	if t.Padding != nil {
+		t.PaddingValue = *t.Padding
 	}
 	// Profile defaults; explicit pointer fields override below in validate().
 	switch t.Profile {
@@ -190,7 +196,7 @@ func (t *TCP) validate() []error {
 	if t.MSS != nil && (*t.MSS < 1 || *t.MSS > 65535) {
 		errors = append(errors, fmt.Errorf("network.tcp.mss must be 1..65535"))
 	}
-	if t.Padding < 0 || t.Padding > 256 {
+	if t.Padding != nil && (*t.Padding < 0 || *t.Padding > 256) {
 		errors = append(errors, fmt.Errorf("network.tcp.padding must be 0..256"))
 	}
 	if t.JitterMS < 0 || t.JitterMS > 1000 {
