@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # Module purpose: Own disposable links/processes, emulate directional faults and verify
 # payload/resources/cleanup for one workload.
-"""Root-only, isolated raw TCP tunnel benchmark. Never changes host firewall/routes."""
+"""Root-only link benchmark with isolated namespaces and scoped cleanup."""
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import resource
 import signal
@@ -73,7 +74,7 @@ def main():
     p.add_argument('--trace-seconds', type=float, default=0, help='bounded diagnostic trace during iperf warmup; requires profile, at most two seconds')
     p.add_argument('--debug', action='store_true', help='structured transport diagnostics, sampled flow events')
     p.add_argument('--flow-sample',type=int,default=1000)
-    p.add_argument('--backend',choices=['packet','pcap'],default='packet')
+    p.add_argument('--backend',choices=['packet','pcap','udp'],default='packet')
     p.add_argument('--duplex-http',action='store_true',help='HTTP connection churn alongside simultaneous bulk transfers')
     p.add_argument('--mtu',type=int,default=1500)
     p.add_argument('--ipv6',action='store_true')
@@ -169,6 +170,9 @@ def main():
             if len(set(cpus)) != len(cpus) or not set(cpus) <= os.sched_getaffinity(0):
                 p.error('CPU affinity must contain distinct currently available CPU IDs')
     if a.packet_workers is not None and not 1<=a.packet_workers<=64:p.error('packet workers must be 1..64')
+    if a.backend == 'udp' and (not a.enterprise or a.path_recovery or any(a.fec) or
+                               a.socket_buffer_mib or a.packet_workers not in (None, 1) or a.capture):
+        p.error('UDP fixture requires enterprise, one socket worker, and no raw capture, recovery, FEC or socket-buffer overrides')
     if not math.isfinite(a.trace_seconds) or not 0<=a.trace_seconds<=2:p.error('trace-seconds must be finite and in 0..2')
     if a.trace_seconds and (not a.enterprise or not a.profile or not a.iperf or a.warmup<a.trace_seconds+1):p.error('tracing requires enterprise profile/iperf with enough omitted warmup')
     if a.duration < 1 or a.workers < 1 or a.sessions < 1: p.error('duration, workers and sessions must be positive')
@@ -447,8 +451,12 @@ def main():
                 # Every generated listener has a network field. Its address
                 # can start the YAML list item or follow another setting.
                 server = server.replace('    network: ', f'    packet_workers: {a.packet_workers}\n    network: ')
-            client=client.replace('network: {', f'network: {{tcp: {{local_flag: [{a.client_flag}], remote_flag: [{a.server_flag}]}}, ',-1 if a.pinned_lanes else 1)
-            server=server.replace('network: {', f'network: {{tcp: {{local_flag: [{a.server_flag}], remote_flag: [{a.client_flag}]}}, ',1)
+            if a.backend == 'udp':
+                client = re.sub(r'^    network: .*$', '    network: {backend: udp}', client, flags=re.MULTILINE)
+                server = re.sub(r'^    network: .*$', '    network: {backend: udp}', server, flags=re.MULTILINE)
+            else:
+                client=client.replace('network: {', f'network: {{tcp: {{local_flag: [{a.client_flag}], remote_flag: [{a.server_flag}]}}, ',-1 if a.pinned_lanes else 1)
+                server=server.replace('network: {', f'network: {{tcp: {{local_flag: [{a.server_flag}], remote_flag: [{a.client_flag}]}}, ',1)
         (out/'client.yaml').write_text(client); (out/'server.yaml').write_text(server)
         if a.socket_buffer_mib:
             client = client.replace('network: {',f'network: {{pcap: {{sockbuf: {a.socket_buffer_mib<<20}}}, ',1)
@@ -505,7 +513,8 @@ while not stop.is_set():
         reports = [first_transfer]
         if a.restart:
             expected_killed.add(sp.pid);sp.kill();sp.wait()
-            ns(s,sys.executable,'-c','from pathlib import Path; assert list(Path("/run/super-paqet").glob("*.json")), "missing crash journal"')
+            if a.backend != 'udp':
+                ns(s,sys.executable,'-c','from pathlib import Path; assert list(Path("/run/super-paqet").glob("*.json")), "missing crash journal"')
             sp = spawn(s,'restarted-server',binary,'run','-c',str(out/'server.yaml'))
             time.sleep(2)
             started = time.monotonic();attempts=0

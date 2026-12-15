@@ -112,7 +112,7 @@ func Run(ctx context.Context, cfg *Config) error { return run(ctx, cfg, nil) }
 func run(ctx context.Context, cfg *Config, watch func(*Engine)) (err error) {
 	d := newDiagnostics(cfg.Log, nil)
 	defer d.close()
-	if firewallEnabled(cfg) {
+	if firewallEnabled(cfg) && cfg.hasRawEndpoints() {
 		if err := RecoverFirewall(); err != nil {
 			return err
 		}

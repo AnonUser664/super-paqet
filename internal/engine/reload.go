@@ -18,6 +18,7 @@ import (
 	"syscall"
 
 	"golang.org/x/sys/unix"
+	"paqet/internal/conf"
 	"paqet/internal/tnet/kcp"
 )
 
@@ -109,11 +110,11 @@ func specifications(c *Config) map[string]resourceSpec {
 	out := make(map[string]resourceSpec)
 	for name, endpoint := range c.Peers {
 		key := "peer/" + name
-		out[key] = resourceSpec{kind: "peer", key: key, endpoint: endpoint, firewall: firewallEnabled(c)}
+		out[key] = resourceSpec{kind: "peer", key: key, endpoint: endpoint, firewall: firewallEnabled(c) && endpoint.Network.Backend != conf.UDPBackend}
 	}
 	for _, endpoint := range c.Listeners {
 		key := "listener/" + endpoint.Address
-		out[key] = resourceSpec{kind: "listener", key: key, endpoint: endpoint, firewall: firewallEnabled(c)}
+		out[key] = resourceSpec{kind: "listener", key: key, endpoint: endpoint, firewall: firewallEnabled(c) && endpoint.Network.Backend != conf.UDPBackend}
 	}
 	for _, f := range c.Forwards {
 		key := forwardKey(f)
@@ -212,17 +213,22 @@ func (e *Engine) prepareResource(spec resourceSpec) (_ *liveResource, err error)
 		}
 	case "listener":
 		r.settings.Store(&spec.endpoint)
-		guard, network, reserveErr := reserve(spec.endpoint.Network)
-		if reserveErr != nil {
-			return nil, reserveErr
-		}
-		r.fw = &firewall{}
-		r.release = func() { guard.Close() }
-		if spec.firewall {
-			if err = r.fw.add(&network); err != nil {
-				return nil, err
+		network := spec.endpoint.Network
+		if network.Backend != conf.UDPBackend {
+			guard, reserved, reserveErr := reserve(network)
+			if reserveErr != nil {
+				return nil, reserveErr
+			}
+			network = reserved
+			r.release = func() { guard.Close() }
+			if spec.firewall {
+				r.fw = &firewall{}
+				if err = r.fw.add(&network); err != nil {
+					return nil, err
+				}
 			}
 		}
+		releaseGuard := r.release
 		cfg := spec.endpoint.KCP
 		cfg.MaxSessions = int(e.current().Limits.Sessions)
 		listener, listenErr := kcp.Listen(&cfg, network)
@@ -234,7 +240,7 @@ func (e *Engine) prepareResource(spec resourceSpec) (_ *liveResource, err error)
 			cancel()
 			e.openings.retireListener(listener)
 			listener.Close()
-			guard.Close()
+			releaseGuard()
 		}
 		r.start = func() { e.launch(func() { e.serve(ctx, listener, r) }) }
 		// Listener packet observers are rebuilt from live resources at commit.
@@ -562,7 +568,7 @@ func specBinds(s resourceSpec) []localBind {
 				if addr != nil {
 					copy := *addr
 					copy.Port = port
-					out = append(out, localBind{"tcp", &copy})
+					out = append(out, localBind{tunnelBindProtocol(s.endpoint.Network), &copy})
 				}
 			}
 		}
@@ -579,6 +585,14 @@ func specBinds(s resourceSpec) []localBind {
 	return []localBind{{protocol, addr}}
 }
 
+// tunnelBindProtocol distinguishes kernel UDP sockets from raw TCP port guards.
+func tunnelBindProtocol(network conf.Network) string {
+	if network.Backend == conf.UDPBackend {
+		return "udp"
+	}
+	return "tcp"
+}
+
 // conflictsWithRetiring distinguishes an owned replacement from an externally
 // occupied new bind. An unrelated occupied addition never tears down live paths.
 func conflictsWithRetiring(want resourceSpec, retiring map[string]*liveResource) bool {
@@ -590,7 +604,7 @@ func conflictsWithRetiring(want resourceSpec, retiring map[string]*liveResource)
 				for _, slot := range old.peer.slots {
 					for _, addr := range []*net.UDPAddr{slot.network.IPv4.Addr, slot.network.IPv6.Addr} {
 						if addr != nil {
-							occupied = append(occupied, localBind{"tcp", addr})
+							occupied = append(occupied, localBind{tunnelBindProtocol(slot.network), addr})
 						}
 					}
 				}

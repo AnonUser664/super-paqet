@@ -29,7 +29,7 @@ func init() {
 // Cmd registers the run command, including its options and explicit error propagation.
 var Cmd = &cobra.Command{
 	Use:   "run",
-	Short: "Runs the Linux raw TCP tunnel and configured port forwards",
+	Short: "Runs the Linux KCP tunnel and configured port forwards",
 	Long:  `The 'run' command reads the specified YAML configuration file.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if check {

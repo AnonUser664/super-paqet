@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"paqet/internal/conf"
 	"paqet/internal/protocol"
 	"paqet/internal/tnet/kcp"
 )
@@ -17,11 +18,6 @@ import (
 // Ping opens a temporary peer control stream and waits for a pong within the configured
 // opening deadline.
 func Ping(ctx context.Context, cfg *Config, name string) (err error) {
-	if cfg.Firewall == nil || *cfg.Firewall {
-		if err := RecoverFirewall(); err != nil {
-			return err
-		}
-	}
 	if name == "" && len(cfg.Peers) == 1 {
 		for n := range cfg.Peers {
 			name = n
@@ -31,16 +27,25 @@ func Ping(ctx context.Context, cfg *Config, name string) (err error) {
 	if !ok {
 		return fmt.Errorf("select a configured peer with --peer")
 	}
-	guard, n, err := reserve(ep.Network)
-	if err != nil {
-		return err
-	}
-	defer guard.Close()
-	fw := &firewall{}
-	defer func() { err = errors.Join(err, fw.close()) }()
-	if cfg.Firewall == nil || *cfg.Firewall {
-		if err := fw.add(&n); err != nil {
+	n := ep.Network
+	if n.Backend != conf.UDPBackend {
+		if firewallEnabled(cfg) {
+			if err := RecoverFirewall(); err != nil {
+				return err
+			}
+		}
+		guard, reserved, err := reserve(n)
+		if err != nil {
 			return err
+		}
+		n = reserved
+		defer guard.Close()
+		if firewallEnabled(cfg) {
+			fw := &firewall{}
+			defer func() { err = errors.Join(err, fw.close()) }()
+			if err := fw.add(&n); err != nil {
+				return err
+			}
 		}
 	}
 	a, err := net.ResolveUDPAddr("udp", ep.Address)

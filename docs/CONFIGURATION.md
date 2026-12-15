@@ -322,7 +322,7 @@ These limitations are relevant to the final feature review.
 
 | Field | Default | Meaning |
 |---|---|---|
-| `network.backend` | `packet` | `packet`: Linux AF_PACKET batch I/O/fanout. `pcap`: capture/injection fallback. |
+| `network.backend` | `packet` | `packet`: Linux AF_PACKET batch I/O/fanout. `pcap`: capture/injection fallback. `udp`: native kernel UDP on compatible peers and listeners. |
 | `network.interface` | Discovered | Ethernet interface name, at most 15 characters, with a 6-byte MAC. |
 | `network.ipv4.addr` | Discovered | Local `IP:port`; peer port 0 requests automatic reservation. |
 | `network.ipv4.router_mac` | Discovered | Ethernet next-hop MAC, not the distant server's MAC on a routed path. |
@@ -332,6 +332,24 @@ These limitations are relevant to the final feature review.
 | `network.tcp.local_flag` | `[PA]` | Local outer flag cycle, up to 64 combinations. |
 | `network.tcp.remote_flag` | `[PA]` | Requested outer flag cycle for the remote side, up to 64 combinations. |
 | `network.guid` | Empty | Legacy capture field; not required for this Linux deployment. |
+
+### Native UDP
+
+Select `network: {backend: udp}` on both the listener and its corresponding
+peers to carry KCP and the existing forward streams over kernel UDP.
+Supply a listener address and matching peer address, key and KCP settings.
+The peer uses a kernel-assigned local port unless you configure a source port or
+`source_ports`. There is one socket per independent carrier, or one socket per
+pool with `shared_source: true`.
+
+Native UDP uses kernel routing and an ordinary UDP bind. It accepts an optional
+local `network.ipv4.addr` or `network.ipv6.addr` matching the endpoint family.
+Use `packet_workers: 1` when setting the worker count explicitly. The default
+KCP MTU is 1232 bytes. The native backend uses persistent KCP dispatchers
+with FEC disabled. Raw source-tuple recovery and raw packet settings are
+unavailable on these endpoints. The configured network must permit UDP to the
+listener port. Native endpoints require neither raw-socket privileges nor
+application-owned raw firewall rules.
 
 Flags use uppercase `F S R P A U E C N` for FIN/SYN/RST/PSH/ACK/URG/ECE/CWR/NS.
 Each string combines flags; list entries form a cycle. Changing flags changes

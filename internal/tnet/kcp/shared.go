@@ -54,6 +54,9 @@ func (d *SharedDialer) Dial(remote net.Addr, cfg *conf.KCP) (*Conn, error) {
 	return &Conn{PacketConn: d.packet, UDPSession: conn, Session: session, sharedPacket: true}, nil
 }
 
+// LocalAddr reports the bound packet socket endpoint, including an allocated port.
+func (d *SharedDialer) LocalAddr() net.Addr { return d.packet.LocalAddr() }
+
 // Close retires all lanes before releasing the physical capture/injection socket.
 func (d *SharedDialer) Close() { d.closeOnce.Do(func() { d.lanes.Close(); d.packet.Close() }) }
 

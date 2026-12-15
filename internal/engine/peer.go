@@ -171,10 +171,10 @@ func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
 	var conn tnet.Conn
 	if p.shared != nil {
 		conn, err = p.shared.Dial(a, &endpoint.KCP)
+	} else if s.transport != nil {
+		conn, err = s.transport.Dial(a, &endpoint.KCP)
 	} else if endpoint.PathRecovery.PreserveConnections {
-		if s.transport == nil {
-			s.transport, err = kcp.NewSharedDialer(&endpoint.KCP, s.network, 2)
-		}
+		s.transport, err = kcp.NewSharedDialer(&endpoint.KCP, s.network, 2)
 		if err == nil {
 			conn, err = s.transport.Dial(a, &endpoint.KCP)
 		}
@@ -185,28 +185,30 @@ func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
 		return nil, p.recordConnectFailure(ctx, s, endpoint.Address, "dial", err)
 	}
 	c := conn.(*kcp.Conn)
-	setupCtx, cancelSetup := context.WithTimeout(ctx, p.engine.current().Limits.OpenDuration)
-	stopSetup := context.AfterFunc(setupCtx, func() { c.Close() })
-	strm, err := c.OpenStrmContext(setupCtx)
-	if err == nil {
-		setupDeadline, _ := setupCtx.Deadline()
-		strm.SetDeadline(setupDeadline)
-		err = (&protocol.Proto{Type: protocol.PTCPF, TCPF: endpoint.Network.TCP.RF}).Write(strm)
-		// Setup owns an unpublished carrier: its context can close the carrier
-		// if this ordinary close stalls, without affecting other forwards.
-		strm.Close()
-	}
-	stopped := stopSetup()
-	if err == nil && !stopped {
-		err = setupCtx.Err()
+	if endpoint.Network.Backend != conf.UDPBackend {
+		setupCtx, cancelSetup := context.WithTimeout(ctx, p.engine.current().Limits.OpenDuration)
+		stopSetup := context.AfterFunc(setupCtx, func() { c.Close() })
+		strm, err := c.OpenStrmContext(setupCtx)
 		if err == nil {
-			err = context.Canceled
+			setupDeadline, _ := setupCtx.Deadline()
+			strm.SetDeadline(setupDeadline)
+			err = (&protocol.Proto{Type: protocol.PTCPF, TCPF: endpoint.Network.TCP.RF}).Write(strm)
+			// Setup owns an unpublished carrier: its context can close the carrier
+			// if this ordinary close stalls, without affecting other forwards.
+			strm.Close()
 		}
-	}
-	cancelSetup()
-	if err != nil {
-		c.Close()
-		return nil, p.recordConnectFailure(ctx, s, endpoint.Address, "setup", err)
+		stopped := stopSetup()
+		if err == nil && !stopped {
+			err = setupCtx.Err()
+			if err == nil {
+				err = context.Canceled
+			}
+		}
+		cancelSetup()
+		if err != nil {
+			c.Close()
+			return nil, p.recordConnectFailure(ctx, s, endpoint.Address, "setup", err)
+		}
 	}
 	// Publish only after control setup succeeded; other opens may now reuse this complete carrier generation.
 	s.conn.Store(c)
@@ -606,6 +608,9 @@ func (p *peer) selectSlot(ctx context.Context, exclusions ...map[*slot]bool) (*s
 	p.mu.Lock()
 	if p.closed || ctx.Err() != nil {
 		p.mu.Unlock()
+		if s.transport != nil {
+			s.transport.Close()
+		}
 		if s.guard != nil {
 			s.guard.Close()
 		}
@@ -642,6 +647,9 @@ func (p *peer) allocateSlot(ctx context.Context) (*slot, error) {
 			return nil, fmt.Errorf("peer source port list exhausted")
 		}
 		network.Port = endpoint.SourcePorts[index]
+	}
+	if network.Backend == conf.UDPBackend {
+		return p.allocateNativeUDPSlot(ctx, endpoint, network)
 	}
 	guard, n, err := reserve(network)
 	if err != nil {

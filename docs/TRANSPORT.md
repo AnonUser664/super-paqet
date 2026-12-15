@@ -2,6 +2,10 @@
 
 Baseline: b9fa0bd. Linux is the deployment target.
 
+Endpoints with `network.backend: udp` use kernel UDP datagrams with the same
+KCP and mux layers. Both ends select UDP for that path. The raw TCP backends
+follow the envelope below.
+
 The outer transport is **not a TCP connection**. Each Ethernet/IP/TCP frame
 carries one independent KCP datagram. There is no outer TCP handshake or kernel TCP data transport. The enterprise
 engine does reserve local kernel TCP listeners as port guards; they do not

@@ -261,8 +261,8 @@ func (e *Endpoint) prepare(listener bool) error {
 	if e.Network.Backend == "" {
 		e.Network.Backend = "packet"
 	}
-	if e.Network.Backend != "packet" && e.Network.Backend != "pcap" {
-		return fmt.Errorf("network.backend must be packet or pcap")
+	if e.Network.Backend != "packet" && e.Network.Backend != "pcap" && e.Network.Backend != conf.UDPBackend {
+		return fmt.Errorf("network.backend must be packet, pcap or udp")
 	}
 	if e.PacketWorkers == 0 {
 		e.PacketWorkers = 1
@@ -273,8 +273,8 @@ func (e *Endpoint) prepare(listener bool) error {
 	if e.PacketWorkers < 1 || e.PacketWorkers > 64 {
 		return fmt.Errorf("packet_workers must be between 1 and 64")
 	}
-	if e.Network.Backend == "pcap" && e.PacketWorkers != 1 {
-		return fmt.Errorf("pcap backend requires packet_workers: 1")
+	if e.Network.Backend != "packet" && e.PacketWorkers != 1 {
+		return fmt.Errorf("%s backend requires packet_workers: 1", e.Network.Backend)
 	}
 	e.KCP.PacketWorkers = e.PacketWorkers
 	e.KCP.SharedSource = e.SharedSource
@@ -350,11 +350,17 @@ func (e *Endpoint) prepare(listener bool) error {
 	if listener {
 		role = "server"
 	}
-	if err := discover(&e.Network, a, listener); err != nil {
-		return err
-	}
-	if err := conf.PrepareNetwork(&e.Network, role); err != nil {
-		return err
+	if e.Network.Backend == conf.UDPBackend {
+		if err := e.prepareNativeUDP(a, listener); err != nil {
+			return err
+		}
+	} else {
+		if err := discover(&e.Network, a, listener); err != nil {
+			return err
+		}
+		if err := conf.PrepareNetwork(&e.Network, role); err != nil {
+			return err
+		}
 	}
 	if e.MaxSessions == 0 {
 		e.MaxSessions = min(256, max(e.Sessions, runtime.GOMAXPROCS(0)*2))
@@ -377,11 +383,18 @@ func (e *Endpoint) prepare(listener bool) error {
 	if !listener && e.Network.Port != 0 && !e.SharedSource && e.MaxSessions != 1 {
 		return fmt.Errorf("a fixed source port requires max_sessions: 1")
 	}
-	if e.KCP.MTU == 0 {
-		e.KCP.MTU = min(1350, e.Network.Interface.MTU-80)
-	}
-	if e.KCP.MTU > e.Network.Interface.MTU-80 {
-		return fmt.Errorf("KCP mtu must leave 80 bytes for outer IP/TCP headers within interface MTU %d", e.Network.Interface.MTU)
+	if e.Network.Backend == conf.UDPBackend {
+		if e.KCP.MTU == 0 {
+			// 1280-byte IPv6 minimum MTU minus UDP and IPv6 headers.
+			e.KCP.MTU = 1232
+		}
+	} else {
+		if e.KCP.MTU == 0 {
+			e.KCP.MTU = min(1350, e.Network.Interface.MTU-80)
+		}
+		if e.KCP.MTU > e.Network.Interface.MTU-80 {
+			return fmt.Errorf("KCP mtu must leave 80 bytes for outer IP/TCP headers within interface MTU %d", e.Network.Interface.MTU)
+		}
 	}
 	return conf.PrepareKCP(&e.KCP, role)
 }

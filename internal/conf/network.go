@@ -9,6 +9,9 @@ import (
 	"runtime"
 )
 
+// UDPBackend carries KCP datagrams in ordinary kernel UDP packets.
+const UDPBackend = "udp"
+
 // Addr keeps the configured source/next-hop strings and their parsed raw-network address/MAC
 // values.
 type Addr struct {
@@ -31,7 +34,7 @@ type Network struct {
 	FanoutUnique bool `yaml:"-"`
 	// Distinguishes enabled fanout from an unset or numerically zero group ID.
 	FanoutEnabled bool `yaml:"-"`
-	// Selected packet driver; both choices retain fabricated raw TCP frames.
+	// Selected packet driver. UDPBackend uses ordinary kernel datagrams.
 	Backend string `yaml:"backend"`
 	// Configured physical Ethernet interface name before discovery/lookup.
 	Interface_ string `yaml:"interface"`

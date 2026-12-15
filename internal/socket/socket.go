@@ -37,6 +37,13 @@ type PacketConn struct {
 // New constructs the configured packet driver while keeping UDP-shaped library addresses
 // separate from physical raw TCP frames.
 func New(cfg *conf.Network) (*PacketConn, error) {
+	if cfg.Backend == conf.UDPBackend {
+		packet, err := newNativeUDP(cfg)
+		if err != nil {
+			return nil, err
+		}
+		return &PacketConn{cfg: cfg, raw: packet}, nil
+	}
 	if cfg.Port == 0 {
 		cfg.Port = 32768 + rand.Intn(32768)
 	}
@@ -183,27 +190,22 @@ func (c *PacketConn) SetDSCP(dscp int) error {
 
 // SetClientTCPF delegates the compatibility peer flag override to the active encoder.
 func (c *PacketConn) SetClientTCPF(addr net.Addr, f []conf.TCPF) {
-	if c.raw != nil {
-		c.raw.(*rawPacket).send.setClientTCPF(addr, f)
-		return
+	if h := c.sendState(); h != nil {
+		h.setClientTCPF(addr, f)
 	}
-	c.sendHandle.setClientTCPF(addr, f)
 }
 
 // DeleteClientTCPF delegates removal of a compatibility peer flag override.
 func (c *PacketConn) DeleteClientTCPF(addr net.Addr) {
-	if c.raw != nil {
-		c.raw.(*rawPacket).send.deleteClientTCPF(addr)
-		return
+	if h := c.sendState(); h != nil {
+		h.deleteClientTCPF(addr)
 	}
-	c.sendHandle.deleteClientTCPF(addr)
 }
 
-// sendState returns the encoder/flag owner behind either driver so session generation rules
-// stay consistent.
+// sendState returns the shared raw encoder, if the socket has one.
 func (c *PacketConn) sendState() *SendHandle {
-	if c.raw != nil {
-		return c.raw.(*rawPacket).send
+	if raw, ok := c.raw.(*rawPacket); ok {
+		return raw.send
 	}
 	return c.sendHandle
 }
@@ -211,21 +213,29 @@ func (c *PacketConn) sendState() *SendHandle {
 // RegisterClient delegates generation ownership to the encoder shared by this packet
 // connection.
 func (c *PacketConn) RegisterClient(addr net.Addr, owner uint32) {
-	c.sendState().registerClient(addr, owner)
+	if h := c.sendState(); h != nil {
+		h.registerClient(addr, owner)
+	}
 }
 
 // SetClientTCPFSession delegates a generation-checked outer flag update to the active driver.
 func (c *PacketConn) SetClientTCPFSession(addr net.Addr, owner uint32, f []conf.TCPF) {
-	c.sendState().setClientTCPFSession(addr, owner, f)
+	if h := c.sendState(); h != nil {
+		h.setClientTCPFSession(addr, owner, f)
+	}
 }
 
 // DeleteClientSession delegates teardown without letting an older conversation alter a
 // replacement.
 func (c *PacketConn) DeleteClientSession(addr net.Addr, owner uint32) {
-	c.sendState().deleteClientSession(addr, owner)
+	if h := c.sendState(); h != nil {
+		h.deleteClientSession(addr, owner)
+	}
 }
 
 // RegisterClientGroup retains per-tuple flags until all shared lanes retire.
 func (c *PacketConn) RegisterClientGroup(addr net.Addr, owner uint32) {
-	c.sendState().registerClientGroup(addr, owner)
+	if h := c.sendState(); h != nil {
+		h.registerClientGroup(addr, owner)
+	}
 }
