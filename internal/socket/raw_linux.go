@@ -140,20 +140,24 @@ func newRawPacket(cfg *conf.Network) (*rawPacket, error) {
 	if err != nil {
 		return fail(err)
 	}
-	send := &SendHandle{srcPort: uint16(cfg.Port), time: uint32(time.Now().UnixNano() / int64(time.Millisecond)), tcpF: tcpF{tcpF: iterator.Iterator[conf.TCPF]{Items: cfg.TCP.LF}, clientTCPF: make(map[netip.AddrPort]*iterator.Iterator[conf.TCPF])}}
+	send := &SendHandle{srcPort: uint16(cfg.Port), time: uint32(time.Now().UnixNano() / int64(time.Millisecond)), tcpF: tcpF{tcpF: iterator.Iterator[conf.TCPF]{Items: cfg.TCP.LF}, clientTCPF: make(map[netip.AddrPort]*iterator.Iterator[conf.TCPF])}, wire: newWireConfig(cfg), flows: make(map[netip.AddrPort]*tcpFlow)}
 	if cfg.IPv4.Addr != nil {
-		send.srcIPv4 = cfg.IPv4.Addr.IP
+		send.srcIPv4 = cfg.IPv4.SendIP()
 		send.srcIPv4RHWA = cfg.IPv4.Router
 	}
 	if cfg.IPv6.Addr != nil {
-		send.srcIPv6 = cfg.IPv6.Addr.IP
+		send.srcIPv6 = cfg.IPv6.SendIP()
 		send.srcIPv6RHWA = cfg.IPv6.Router
 	}
+	send.installStaticReplies(cfg)
 	local := cfg.IPv4.Addr
 	if local == nil {
 		local = cfg.IPv6.Addr
 	}
 	p := &rawPacket{file: f, raw: raw, send: send, mac: cfg.Interface.HardwareAddr, local: local, cache: make(map[netip.AddrPort]*net.UDPAddr)}
+	send.ctrlSend = func(addr *net.UDPAddr, spec frameSpec, payload []byte) error {
+		return p.writeControl(addr, spec, payload)
+	}
 	for i := range p.rxHdr {
 		p.rxVec[i].Base = &p.rxFrames[i][0]
 		p.rxVec[i].SetLen(len(p.rxFrames[i]))
@@ -173,12 +177,12 @@ func (p *rawPacket) WriteBatch(ms []ipv4.Message, flags int) (int, error) {
 // writeBatchWithDrops retains injection/retry semantics and returns losses from
 // this exact batch. Shared socket totals cannot attribute loss to a carrier.
 func (p *rawPacket) writeBatchWithDrops(ms []ipv4.Message, flags int) (int, int, error) {
-	p.txMu.Lock()
-	defer p.txMu.Unlock()
 	n := min(len(ms), rawBatchSize)
 	if n == 0 {
 		return 0, 0, nil
 	}
+	// Handshake setup emits control frames through the same driver; complete it before
+	// taking txMu so the control callback cannot deadlock on this batch.
 	for i := 0; i < n; i++ {
 		addr, ok := ms[i].Addr.(*net.UDPAddr)
 		if !ok {
@@ -187,22 +191,34 @@ func (p *rawPacket) writeBatchWithDrops(ms []ipv4.Message, flags int) (int, int,
 		if len(ms[i].Buffers) != 1 {
 			return 0, 0, fmt.Errorf("expected one KCP payload buffer")
 		}
+		if err := p.send.ensureHandshake(addr); err != nil {
+			return 0, 0, err
+		}
+	}
+	p.send.jitterDelay()
+	p.txMu.Lock()
+	defer p.txMu.Unlock()
+	var wrapped [rawBatchSize][]byte
+	for i := 0; i < n; i++ {
+		addr := ms[i].Addr.(*net.UDPAddr)
 		payload := ms[i].Buffers[0]
-		length, err := p.send.encodeHeader(p.txHeaders[i][:], payload, addr, p.mac, &p.encoder)
+		length, out, err := p.send.encodeHeaderWithPayload(p.txHeaders[i][:], payload, addr, p.mac, &p.encoder)
 		if err != nil {
 			return 0, 0, err
 		}
+		wrapped[i] = out
 		p.txVec[i][0].Base = &p.txHeaders[i][0]
 		p.txVec[i][0].SetLen(length)
 		p.txVec[i][1].Base = nil
-		if len(payload) > 0 {
-			p.txVec[i][1].Base = &payload[0]
+		if len(out) > 0 {
+			p.txVec[i][1].Base = &out[0]
 		}
-		p.txVec[i][1].SetLen(len(payload))
+		p.txVec[i][1].SetLen(len(out))
 		p.txHdr[i] = mmsg{}
 		p.txHdr[i].Hdr.Iov = &p.txVec[i][0]
 		p.txHdr[i].Hdr.SetIovlen(2)
 	}
+	runtime.KeepAlive(wrapped)
 	var sent int
 	var opErr error
 	err := p.raw.Write(func(fd uintptr) bool {
@@ -293,11 +309,14 @@ func (p *rawPacket) ReadBatch(ms []ipv4.Message, flags int) (int, error) {
 			if length > len(p.rxFrames[i]) || p.rxHdr[i].Hdr.Flags&unix.MSG_TRUNC != 0 {
 				continue
 			}
-			payload, addr, ok := decodeFrame(p.rxFrames[i][:length], p.send.srcPort)
+			meta, ok := decodeFrameMeta(p.rxFrames[i][:length], p.send.srcPort)
 			if !ok {
 				continue
 			}
-			if len(payload) > len(ms[count].Buffers[0]) {
+			wireAddr := netip.AddrPortFrom(meta.src, meta.srcPort)
+			addr := p.send.translateIncoming(wireAddr)
+			payload, deliver := p.send.handleIncoming(addr, meta)
+			if !deliver || len(payload) > len(ms[count].Buffers[0]) {
 				continue
 			}
 			a := p.cache[addr]
@@ -336,9 +355,50 @@ func (p *rawPacket) WriteTo(b []byte, a net.Addr) (int, error) {
 	return len(b), nil
 }
 
-// Close releases this object's owned resources or signals its lifecycle once; shared listener
-// ownership is handled by its wrapper.
-func (p *rawPacket) Close() error { return p.file.Close() }
+// writeControl serializes one handshake/teardown frame through the raw packet socket.
+func (p *rawPacket) writeControl(addr *net.UDPAddr, spec frameSpec, payload []byte) error {
+	p.txMu.Lock()
+	defer p.txMu.Unlock()
+	length, err := p.send.encodeControlHeader(p.txHeaders[0][:], payload, addr, p.mac, spec)
+	if err != nil {
+		return err
+	}
+	p.txVec[0][0].Base = &p.txHeaders[0][0]
+	p.txVec[0][0].SetLen(length)
+	p.txVec[0][1].Base = nil
+	if len(payload) > 0 {
+		p.txVec[0][1].Base = &payload[0]
+	}
+	p.txVec[0][1].SetLen(len(payload))
+	p.txHdr[0] = mmsg{}
+	p.txHdr[0].Hdr.Iov = &p.txVec[0][0]
+	p.txHdr[0].Hdr.SetIovlen(2)
+	var opErr error
+	err = p.raw.Write(func(fd uintptr) bool {
+		_, errno, _ := sendWithQueueRetry(func() (int, unix.Errno) {
+			r, _, errno := unix.Syscall6(unix.SYS_SENDMMSG, fd, uintptr(unsafe.Pointer(&p.txHdr[0])), 1, uintptr(unix.MSG_DONTWAIT), 0, 0)
+			return int(r), errno
+		}, waitTXQueue)
+		if errno == unix.EAGAIN || errno == unix.EINTR {
+			return false
+		}
+		if errno != 0 {
+			opErr = errno
+		}
+		return true
+	})
+	p.txVec[0][1].Base = nil
+	if err != nil {
+		return err
+	}
+	return opErr
+}
+
+// Close releases this object's owned resources after a best-effort FIN.
+func (p *rawPacket) Close() error {
+	p.send.closeFlows()
+	return p.file.Close()
+}
 
 // LocalAddr reports this object's local endpoint without transferring packet socket ownership.
 func (p *rawPacket) LocalAddr() net.Addr { return p.local }

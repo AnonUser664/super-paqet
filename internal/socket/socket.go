@@ -38,7 +38,8 @@ type PacketConn struct {
 // separate from physical raw TCP frames.
 func New(cfg *conf.Network) (*PacketConn, error) {
 	if cfg.Port == 0 {
-		cfg.Port = 32768 + rand.Intn(32768)
+		lo, hi := conf.EphemeralRange()
+		cfg.Port = lo + rand.Intn(hi-lo+1)
 	}
 	if cfg.Backend == "packet" {
 		raw, err := newRawPacket(cfg)
@@ -59,6 +60,8 @@ func New(cfg *conf.Network) (*PacketConn, error) {
 		return nil, fmt.Errorf("failed to create receive handle on %s: %v", cfg.Interface.Name, err)
 	}
 
+	recvHandle.observe = sendHandle.handleIncoming
+	recvHandle.translate = sendHandle.translateIncoming
 	conn := &PacketConn{
 		cfg:        cfg,
 		sendHandle: sendHandle,
@@ -197,6 +200,17 @@ func (c *PacketConn) DeleteClientTCPF(addr net.Addr) {
 		return
 	}
 	c.sendHandle.deleteClientTCPF(addr)
+}
+
+// SetPeerAddress installs the logical client remote so source-spoofed server replies are
+// mapped back to the configured peer address before KCP sees them.
+func (c *PacketConn) SetPeerAddress(addr net.Addr) {
+	c.sendState().setPeerAddress(addr)
+}
+
+// SetReply installs real reply IPs for one logical remote tuple.
+func (c *PacketConn) SetReply(addr net.Addr, ips []net.IP) {
+	c.sendState().setReply(addr, ips)
 }
 
 // sendState returns the encoder/flag owner behind either driver so session generation rules

@@ -323,17 +323,51 @@ These limitations are relevant to the final feature review.
 | `network.interface` | Discovered | Ethernet interface name, at most 15 characters, with a 6-byte MAC. |
 | `network.ipv4.addr` | Discovered | Local `IP:port`; peer port 0 requests automatic reservation. |
 | `network.ipv4.router_mac` | Discovered | Ethernet next-hop MAC, not the distant server's MAC on a routed path. |
+| `network.ipv4.spoof.enabled` | `false` | Enable source-IP spoofing for this endpoint family. |
+| `network.ipv4.spoof.addresses` | Empty | Outgoing source-IP spoof pool; empty uses the configured family `addr` IP. Max 1024 entries. On a listener a pool selects one outgoing response source IP. |
+| `network.ipv4.spoof.mode` | `static` (one IP) / `random` (pool) | How each peer carrier (or listener resource) selects from the pool: `static`, `round_robin` or `random`. |
+| `network.ipv4.spoof.assign` | `true` | Automatically add configured/selected addresses to the interface while active and remove those it added on clean shutdown. |
+| `network.ipv4.spoof.reply_addr` | Configured `addr` IP | Real local address advertised to the peer for replies when outgoing source is spoofed. |
+| `network.ipv4.spoof.peer_replies` | Empty | Static `spoofed_source_ip: real_reply_ip` map for replies, useful before PADDR negotiation (for example with `handshake: true`). |
 | `network.ipv6.addr` | Discovered for IPv6 endpoint | Local `[IPv6]:port`. |
 | `network.ipv6.router_mac` | Discovered | IPv6 next-hop MAC from NDP; can differ from the IPv4 next hop. |
+| `network.ipv6.spoof.*` | Same as IPv4 | Independent IPv6 spoofing pool/settings. |
 | `network.pcap.sockbuf` | Client 4 MiB / server 8 MiB | Packet socket/capture buffer request in bytes, 1024–104857600. Used by both drivers. |
 | `network.tcp.local_flag` | `[PA]` | Local outer flag cycle, up to 64 combinations. |
 | `network.tcp.remote_flag` | `[PA]` | Requested outer flag cycle for the remote side, up to 64 combinations. |
+| `network.tcp.profile` | `linux` | Outer header fingerprint: `linux`, `windows`, or `legacy` (original fabricated counters). |
+| `network.tcp.handshake` | `false` | Optional SYN/SYN-ACK/ACK outer lifecycle; off preserves the zero-handshake design. |
+| `network.tcp.handshake_timeout` | `2s` | Client-side outer SYN handshake deadline, 100ms–30s. |
+| `network.tcp.tos` | Profile default (`0`; legacy `184`) | IPv4 TOS / IPv6 traffic class override, 0–255. |
+| `network.tcp.ttl` | Profile default (`64`; Windows `128`) | IPv4 TTL / IPv6 hop-limit override, 1–255. |
+| `network.tcp.window` | `64240` (legacy `65535`) | Advertised outer TCP window field, 1–65535. |
+| `network.tcp.window_scale` | `7` (Windows/legacy `8`) | SYN window-scale option value, 0–14. |
+| `network.tcp.mss` | `1460` | SYN MSS option value, 1–65535. |
+| `network.tcp.timestamps` | `true` | Advertise/use TCP timestamps with clock progression and peer echo. |
+| `network.tcp.sack` | `true` | Advertise SACK permitted in SYN frames. |
+| `network.tcp.df` | `true` | Set IPv4 DF; non-DF frames use a per-flow incrementing IP ID. |
+| `network.tcp.padding` | `0` | Random 0..N byte outer payload padding suffix, 0–256; uses a 2-byte length prefix and must match both ends. |
+| `network.tcp.jitter_ms` | `0` | Random 0..N ms delay before outgoing packet batches, 0–1000. |
+| `network.tcp.framing` | `raw` | `raw` payloads or `tls` (5-byte TLS-record-like outer frame); both ends must match. |
 | `network.guid` | Empty | Legacy capture field; not required for this Linux deployment. |
 
 Flags use uppercase `F S R P A U E C N` for FIN/SYN/RST/PSH/ACK/URG/ECE/CWR/NS.
 Each string combines flags; list entries form a cycle. Changing flags changes
 observable raw packet behavior and needs deployment testing. It does not turn
 the carrier into normal TCP. Keep `[PA]` when reproducing the known baseline.
+
+The default `linux` profile emits stateful random initial sequence numbers that
+advance by actual TCP payload bytes, acknowledgments that reflect received
+bytes, clock-driven timestamps that echo the peer, dynamic advertised window
+accounting, realistic option lengths/order and zero DSCP/TOS. `windows` changes
+default TTL/window-scale; `legacy` preserves the original fabricated
+counter/options branch (`TOS 184`, fixed window 65535, shared packet counter).
+`handshake: true` adds a bounded SYN/SYN-ACK/ACK outer exchange (plus FIN on
+close) per remote tuple; it remains **disabled by default** because many
+filtering paths accept the original zero-handshake envelope. Both endpoints
+must use matching `profile`, `handshake`, `padding` and `framing` settings.
+`padding` and `framing: tls` are optional camouflage; they add outer bytes and
+CPU cost and are not required for the default profile.
 
 The current three-country deployment uses client `[SA]` / requested return `[SA]`
 (see [current status](STATUS.md)). The earlier S/PA
@@ -342,6 +376,49 @@ generic default. SYN also selects the encoder’s
 original SYN sequence/options branch. Flags are static choices: the application
 does not rotate profiles automatically in response to loss. Structural flag edits
 replace the affected endpoint; coordinate both ends and verify full transfers.
+
+Source-IP spoofing is asymmetric and does not require the spoofed address to
+be routable back. The configured `network.*.addr` remains the real local
+receive/reply address; `spoof.addresses` supplies outgoing fake source IPs.
+When the client spoofs its source, the client sends a small inner `PADDR`
+control record during carrier setup advertising its real reply address, and
+the server sends replies to that real address. Alternatively configure
+`spoof.peer_replies` on the listener (`fake_source_ip: real_reply_ip`). When
+the server spoofs its source, the client transparently maps incoming packets
+from the spoofed source back to its configured peer address, so no client
+configuration of the fake server IP is required. With both sides spoofing,
+both mechanisms combine. `handshake: true` happens before the inner `PADDR`
+exchange, so client-source spoofing with outer handshake needs a static
+server `spoof.peer_replies` entry.
+
+When spoofing is enabled, the application autonomously configures the host:
+it enables `ip_nonlocal_bind` sysctl (IPv4/IPv6), adds configured/selected
+addresses to the configured interface when `assign` is true (using `ip addr
+replace` with `/32` or `/128 nodad`), reserves the tunnel port with
+`IP_FREEBIND`/`IPV6_FREEBIND`, and scopes the ordinary owned iptables rules
+to the real local address/port. It removes addresses it added and restores
+sysctl values on normal shutdown; SIGKILL recovery is not journaled for
+interface/sysctl state. `assign: false` leaves interface setup to the
+operator but still configures nonlocal bind and firewall ownership. A pool
+with `round_robin` or `random` assigns one chosen source IP per carrier/socket
+(or one for a listener), keeping each outer flow tuple stable.
+
+```yaml
+peers:
+  primary:
+    address: 203.0.113.20:29999
+    key_env: PAQET_KEY
+    network:
+      interface: eth0
+      ipv4:
+        addr: 192.0.2.10:0
+        router_mac: aa:bb:cc:dd:ee:ff
+        spoof:
+          enabled: true
+          addresses: [203.0.113.50, 203.0.113.51]
+          mode: round_robin
+          assign: true
+```
 
 Discovery uses `ip route get` for peers and the first applicable default route
 for listeners. It fills missing interface, source and gateway MAC. It may emit
@@ -406,6 +483,7 @@ paqet defaults. Recovery configurations intentionally override many of them.
 | `smuxkalive` | 2 | Keepalive interval, **integer seconds**. |
 | `smuxktimeout` | 30 | Idle/no-inbound-traffic keepalive timeout, integer seconds. |
 | `smux_recovery_grace` | 0 | Extra negotiated carrier recovery budget, **integer seconds**, 0–120. Disabled by default; requirements and costs below. |
+| `smux_keepalive_jitter_ms` | 0 | Optional +/- millisecond jitter on each smux keepalive interval; must be smaller than `smuxkalive` in milliseconds. |
 | `small_write_flush` | 0 | Immediate-flush exception for logical KCP writes at or below this byte threshold, 0–65535. Keeps the selected preset's bulk batching and ACK policy. Zero disables it. May be reloaded in place. |
 | `write_batch_ms` | 20 | Paced data-frame batching-time ceiling, effective 1–1000 ms. |
 | `ack_delay_max_ms` | 20 | Adaptive ACK delay ceiling, effective 1–20 ms. |

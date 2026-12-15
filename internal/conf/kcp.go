@@ -87,6 +87,8 @@ type KCP struct {
 	Smuxktimeout_ int `yaml:"smuxktimeout"`
 	// Optional extra recovery seconds after ordinary mux expiry; negotiated only.
 	SmuxRecoveryGrace int `yaml:"smux_recovery_grace"`
+	// Optional +/- millisecond jitter added to each smux keepalive interval.
+	SmuxkaliveJitterMS int `yaml:"smux_keepalive_jitter_ms"`
 
 	// Prepared keepalive duration used when the mux session is constructed.
 	Smuxkalive time.Duration `yaml:"-"`

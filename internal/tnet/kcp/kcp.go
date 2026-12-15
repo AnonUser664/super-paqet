@@ -39,6 +39,7 @@ func smuxConf(cfg *conf.KCP, conn *kcp.UDPSession) *smux.Config {
 	sconf.TransportRTT = func() time.Duration { return time.Duration(conn.GetSRTT()) * time.Millisecond }
 	sconf.Version = 2
 	sconf.KeepAliveInterval = cfg.Smuxkalive
+	sconf.KeepAliveJitter = time.Duration(cfg.SmuxkaliveJitterMS) * time.Millisecond
 	sconf.KeepAliveTimeout = cfg.Smuxktimeout
 	sconf.RecoveryGrace = time.Duration(cfg.SmuxRecoveryGrace) * time.Second
 	sconf.MaxFrameSize = 65535

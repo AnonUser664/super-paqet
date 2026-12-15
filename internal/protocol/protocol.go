@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 
 	"paqet/internal/conf"
 	"paqet/internal/tnet"
@@ -49,6 +50,8 @@ const (
 	// PTCP3/PUDP3 retain a bounded opening identity across carrier retries.
 	PTCP3 PType = 0x0c
 	PUDP3 PType = 0x0d
+	// PADDR communicates real reply addresses from a spoofing endpoint to its peer.
+	PADDR PType = 0x0e
 )
 
 const (
@@ -102,6 +105,8 @@ type Proto struct {
 	Epoch uint64
 	// Status is zero for success and one for an unavailable/invalid migration.
 	Status byte
+	// ReplyIPs lists real local reply addresses for PADDR; empty PADDR is an acknowledgement.
+	ReplyIPs []net.IP
 }
 
 // encodeTCPF packs configured TCP flag bits into the bounded inner setup message.
@@ -204,6 +209,25 @@ func (p *Proto) Write(w io.Writer) error {
 			body = binary.BigEndian.AppendUint16(body, encodeTCPF(f))
 		}
 
+	case PADDR:
+		if len(p.ReplyIPs) > 4 {
+			return fmt.Errorf("protocol: too many reply addresses")
+		}
+		body = append(body, byte(len(p.ReplyIPs)))
+		for _, ip := range p.ReplyIPs {
+			var raw []byte
+			family := byte(0)
+			if v4 := ip.To4(); v4 != nil {
+				raw, family = v4, 4
+			} else if v6 := ip.To16(); v6 != nil {
+				raw, family = v6, 6
+			} else {
+				return fmt.Errorf("protocol: invalid reply address")
+			}
+			body = append(body, family)
+			body = append(body, raw...)
+		}
+
 	default:
 		return errors.New("protocol: unknown message type")
 	}
@@ -245,6 +269,7 @@ func (p *Proto) Read(r io.Reader) error {
 	}
 	p.Type = hdr[2]
 	p.Addr, p.TCPF = nil, nil
+	p.ReplyIPs = nil
 	p.RequestID = [16]byte{}
 	p.Capability, p.Epoch, p.Status = [32]byte{}, 0, 0
 
@@ -315,6 +340,43 @@ func (p *Proto) Read(r io.Reader) error {
 		p.TCPF = make([]conf.TCPF, c)
 		for i := range p.TCPF {
 			p.TCPF[i] = decodeTCPF(binary.BigEndian.Uint16(body[1+i*2:]))
+		}
+		return nil
+
+	case PADDR:
+		if len(body) < 1 {
+			return errors.New("protocol: truncated address body")
+		}
+		c := int(body[0])
+		if c > 4 {
+			return fmt.Errorf("protocol: too many reply addresses %d", c)
+		}
+		off := 1
+		for i := 0; i < c; i++ {
+			if off >= len(body) {
+				return errors.New("protocol: truncated reply address")
+			}
+			fam := body[off]
+			off++
+			var n int
+			switch fam {
+			case 4:
+				n = 4
+			case 6:
+				n = 16
+			default:
+				return fmt.Errorf("protocol: invalid reply address family %d", fam)
+			}
+			if off+n > len(body) {
+				return errors.New("protocol: truncated reply address")
+			}
+			ip := make(net.IP, n)
+			copy(ip, body[off:off+n])
+			off += n
+			p.ReplyIPs = append(p.ReplyIPs, ip)
+		}
+		if off != len(body) {
+			return errors.New("protocol: trailing address body")
 		}
 		return nil
 

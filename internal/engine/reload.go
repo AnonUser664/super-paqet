@@ -212,7 +212,7 @@ func (e *Engine) prepareResource(spec resourceSpec) (_ *liveResource, err error)
 		}
 	case "listener":
 		r.settings.Store(&spec.endpoint)
-		guard, network, reserveErr := reserve(spec.endpoint.Network)
+		guard, network, reserveErr := reserve(selectSpoofNetwork(spec.endpoint.Network, 0))
 		if reserveErr != nil {
 			return nil, reserveErr
 		}

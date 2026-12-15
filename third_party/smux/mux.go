@@ -63,6 +63,10 @@ type Config struct {
 	// KeepAliveInterval is how often to send a NOP command to the remote
 	KeepAliveInterval time.Duration
 
+	// KeepAliveJitter adds +/- random jitter to each keepalive interval; zero
+	// preserves the fixed-interval baseline.
+	KeepAliveJitter time.Duration
+
 	// KeepAliveTimeout is how long the session
 	// will be closed if no data has arrived
 	KeepAliveTimeout time.Duration
@@ -107,6 +111,9 @@ func VerifyConfig(config *Config) error {
 	if !config.KeepAliveDisabled {
 		if config.KeepAliveInterval == 0 {
 			return errors.New("keep-alive interval must be positive")
+		}
+		if config.KeepAliveJitter < 0 || config.KeepAliveJitter >= config.KeepAliveInterval {
+			return errors.New("keep-alive jitter must be non-negative and smaller than the interval")
 		}
 		if config.KeepAliveTimeout < config.KeepAliveInterval {
 			return fmt.Errorf("keep-alive timeout must be larger than keep-alive interval")

@@ -6,6 +6,7 @@ package socket
 import (
 	"encoding/binary"
 	"fmt"
+	mathrand "math/rand/v2"
 	"net"
 	"net/netip"
 	"runtime"
@@ -91,6 +92,14 @@ type SendHandle struct {
 	tsCounter atomic.Uint32
 	// Default/per-peer flag cycles and generation ownership shared by packet writers.
 	tcpF tcpF
+	// Prepared outer TCP wire profile and per-remote connection state.
+	wire    wireConfig
+	flowsMu sync.Mutex
+	flows   map[netip.AddrPort]*tcpFlow
+	// Optional driver callback used to emit handshake/teardown frames.
+	ctrlSend func(addr *net.UDPAddr, spec frameSpec, payload []byte) error
+	// Asymmetric spoof address translation state.
+	aliases aliases
 	// Reuses complete serializer state; each borrowed encoder is returned after injection.
 	ePool sync.Pool
 }
@@ -125,6 +134,8 @@ func NewSendHandle(cfg *conf.Network) (*SendHandle, error) {
 		srcPort: uint16(cfg.Port),
 		tcpF:    tcpF{tcpF: iterator.Iterator[conf.TCPF]{Items: cfg.TCP.LF}, clientTCPF: make(map[netip.AddrPort]*iterator.Iterator[conf.TCPF])},
 		time:    uint32(time.Now().UnixNano() / int64(time.Millisecond)),
+		wire:    newWireConfig(cfg),
+		flows:   make(map[netip.AddrPort]*tcpFlow),
 		ePool: sync.Pool{
 			New: func() any {
 				return &encoder{
@@ -136,125 +147,152 @@ func NewSendHandle(cfg *conf.Network) (*SendHandle, error) {
 			},
 		},
 	}
+	sh.ctrlSend = sh.writeControlPcap
 	if cfg.IPv4.Addr != nil {
-		sh.srcIPv4 = cfg.IPv4.Addr.IP
+		sh.srcIPv4 = cfg.IPv4.SendIP()
 		sh.srcIPv4RHWA = cfg.IPv4.Router
 	}
 	if cfg.IPv6.Addr != nil {
-		sh.srcIPv6 = cfg.IPv6.Addr.IP
+		sh.srcIPv6 = cfg.IPv6.SendIP()
 		sh.srcIPv6RHWA = cfg.IPv6.Router
 	}
+	sh.installStaticReplies(cfg)
 	ready = true
 	return sh, nil
 }
 
-// buildIPv4Header fills the retained IPv4 TCP/TTL/TOS/DF envelope; this is raw framing rather
-// than kernel routing.
-func (h *SendHandle) buildIPv4Header(e *encoder, dstIP net.IP) {
+// buildIPv4HeaderSpec fills the IPv4 envelope from the resolved wire plan.
+func (h *SendHandle) buildIPv4HeaderSpec(e *encoder, dstIP net.IP, spec frameSpec) {
+	var flags layers.IPv4Flag
+	if spec.df {
+		flags = layers.IPv4DontFragment
+	}
 	e.ip4 = layers.IPv4{
 		Version:  4,
 		IHL:      5,
-		TOS:      184,
-		TTL:      64,
-		Flags:    layers.IPv4DontFragment,
+		TOS:      uint8(spec.tos),
+		TTL:      uint8(spec.ttl),
+		Id:       spec.ipID,
+		Flags:    flags,
 		Protocol: layers.IPProtocolTCP,
 		SrcIP:    h.srcIPv4,
 		DstIP:    dstIP,
 	}
 }
 
-// buildIPv6Header fills the corresponding IPv6 TCP/hop-limit/traffic-class envelope.
-func (h *SendHandle) buildIPv6Header(e *encoder, dstIP net.IP) {
+// buildIPv6HeaderSpec fills the IPv6 envelope from the resolved wire plan.
+func (h *SendHandle) buildIPv6HeaderSpec(e *encoder, dstIP net.IP, spec frameSpec) {
 	e.ip6 = layers.IPv6{
 		Version:      6,
-		TrafficClass: 184,
-		HopLimit:     64,
+		TrafficClass: uint8(spec.tos),
+		FlowLabel:    spec.flowLabel,
+		HopLimit:     uint8(spec.ttl),
 		NextHeader:   layers.IPProtocolTCP,
 		SrcIP:        h.srcIPv6,
 		DstIP:        dstIP,
 	}
 }
 
-// buildTCPHeader fills fabricated flags, options and number fields; KCP reliability must not
-// depend on outer TCP sequence semantics.
-func (h *SendHandle) buildTCPHeader(e *encoder, dstPort uint16, f conf.TCPF) {
+// buildIPv4Header preserves the baseline helper for tests/reference fixtures.
+func (h *SendHandle) buildIPv4Header(e *encoder, dstIP net.IP) {
+	h.buildIPv4HeaderSpec(e, dstIP, frameSpec{tos: 184, ttl: 64, df: true})
+}
+
+// buildIPv6Header preserves the baseline helper for tests/reference fixtures.
+func (h *SendHandle) buildIPv6Header(e *encoder, dstIP net.IP) {
+	h.buildIPv6HeaderSpec(e, dstIP, frameSpec{tos: 184, ttl: 64})
+}
+
+// applySpecTCP fills the gopacket TCP layer and option list from a resolved frame spec.
+func (h *SendHandle) applySpecTCP(e *encoder, dstPort uint16, spec frameSpec) {
+	f := spec.flags
 	e.tcp = layers.TCP{
 		SrcPort: layers.TCPPort(h.srcPort),
 		DstPort: layers.TCPPort(dstPort),
+		Seq:     spec.seq,
+		Ack:     spec.ack,
+		Window:  uint16(spec.window),
 		FIN:     f.FIN, SYN: f.SYN, RST: f.RST, PSH: f.PSH, ACK: f.ACK, URG: f.URG, ECE: f.ECE, CWR: f.CWR, NS: f.NS,
-		Window: 65535,
 	}
-
-	// These retained counters imitate outer TCP fields; their increments are not delivered application byte counts. Changing them needs wire/detectability qualification.
-	counter := h.tsCounter.Add(1)
-	tsVal := h.time + (counter >> 3)
 	opts := e.opts[:0]
-	if f.SYN {
-		binary.BigEndian.PutUint32(e.ts[0:4], tsVal)
-		binary.BigEndian.PutUint32(e.ts[4:8], 0)
-		opts = append(opts,
-			layers.TCPOption{OptionType: layers.TCPOptionKindMSS, OptionLength: 4, OptionData: e.mss[:]},
-			layers.TCPOption{OptionType: layers.TCPOptionKindSACKPermitted, OptionLength: 2},
-			layers.TCPOption{OptionType: layers.TCPOptionKindTimestamps, OptionLength: 10, OptionData: e.ts[:]},
-			layers.TCPOption{OptionType: layers.TCPOptionKindNop},
-			layers.TCPOption{OptionType: layers.TCPOptionKindWindowScale, OptionLength: 3, OptionData: e.ws[:]},
-		)
-		e.tcp.Seq = 1 + (counter & 0x7)
-		e.tcp.Ack = 0
-		if f.ACK {
-			e.tcp.Ack = e.tcp.Seq + 1
+	if spec.synOptions {
+		opts = append(opts, layers.TCPOption{OptionType: layers.TCPOptionKindMSS, OptionLength: 4, OptionData: []byte{byte(spec.mss >> 8), byte(spec.mss)}})
+		if spec.synSACK {
+			opts = append(opts, layers.TCPOption{OptionType: layers.TCPOptionKindSACKPermitted, OptionLength: 2})
 		}
-	} else {
-		tsEcr := tsVal - (counter%200 + 50)
-		binary.BigEndian.PutUint32(e.ts[0:4], tsVal)
-		binary.BigEndian.PutUint32(e.ts[4:8], tsEcr)
+		if spec.includeTS {
+			binary.BigEndian.PutUint32(e.ts[0:4], spec.tsVal)
+			binary.BigEndian.PutUint32(e.ts[4:8], spec.tsEcr)
+			opts = append(opts, layers.TCPOption{OptionType: layers.TCPOptionKindTimestamps, OptionLength: 10, OptionData: e.ts[:]})
+		}
+		opts = append(opts, layers.TCPOption{OptionType: layers.TCPOptionKindNop})
+		opts = append(opts, layers.TCPOption{OptionType: layers.TCPOptionKindWindowScale, OptionLength: 3, OptionData: []byte{spec.windowScale}})
+		// Pad to a 4-byte TCP option boundary with NOPs.
+		total := 0
+		for _, o := range opts {
+			l := int(o.OptionLength)
+			if l == 0 {
+				l = 1
+			}
+			total += l
+		}
+		for total%4 != 0 {
+			opts = append(opts, layers.TCPOption{OptionType: layers.TCPOptionKindNop})
+			total++
+		}
+	} else if spec.includeTS {
+		binary.BigEndian.PutUint32(e.ts[0:4], spec.tsVal)
+		binary.BigEndian.PutUint32(e.ts[4:8], spec.tsEcr)
 		opts = append(opts,
 			layers.TCPOption{OptionType: layers.TCPOptionKindNop},
 			layers.TCPOption{OptionType: layers.TCPOptionKindNop},
 			layers.TCPOption{OptionType: layers.TCPOptionKindTimestamps, OptionLength: 10, OptionData: e.ts[:]},
 		)
-		seq := h.time + (counter << 7)
-		e.tcp.Seq = seq
-		e.tcp.Ack = seq - (counter & 0x3FF) + 1400
 	}
 	e.tcp.Options = opts
 }
 
-// Write serializes an outer frame and injects it under the writer lock; recognized queue
-// pressure is counted as recoverable loss.
-func (h *SendHandle) Write(payload []byte, addr *net.UDPAddr) error {
+// buildTCPHeader preserves the original legacy fixture helper.
+func (h *SendHandle) buildTCPHeader(e *encoder, dstPort uint16, f conf.TCPF) {
+	h.applySpecTCP(e, dstPort, h.legacySpec(f, 0))
+}
+
+// jitterDelay applies optional bounded transmit jitter for the stealth profile.
+func (h *SendHandle) jitterDelay() {
+	if h.wire.jitterMS <= 0 {
+		return
+	}
+	time.Sleep(time.Duration(mathrand.IntN(h.wire.jitterMS+1)) * time.Millisecond)
+}
+
+// writeSpec serializes one resolved frame through the pcap handle.
+func (h *SendHandle) writeSpec(addr *net.UDPAddr, spec frameSpec, payload []byte) error {
 	e := h.ePool.Get().(*encoder)
 	defer func() {
 		e.buf.Clear()
 		h.ePool.Put(e)
 	}()
-
 	dstIP := addr.IP
 	dstPort := uint16(addr.Port)
-
-	h.buildTCPHeader(e, dstPort, h.getClientTCPF(dstIP, dstPort))
-
+	h.applySpecTCP(e, dstPort, spec)
 	var ipLayer gopacket.SerializableLayer
 	if dstIP.To4() != nil {
-		h.buildIPv4Header(e, dstIP)
+		h.buildIPv4HeaderSpec(e, dstIP, spec)
 		ipLayer = &e.ip4
 		e.tcp.SetNetworkLayerForChecksum(&e.ip4)
 		e.eth.DstMAC = h.srcIPv4RHWA
 		e.eth.EthernetType = layers.EthernetTypeIPv4
 	} else {
-		h.buildIPv6Header(e, dstIP)
+		h.buildIPv6HeaderSpec(e, dstIP, spec)
 		ipLayer = &e.ip6
 		e.tcp.SetNetworkLayerForChecksum(&e.ip6)
 		e.eth.DstMAC = h.srcIPv6RHWA
 		e.eth.EthernetType = layers.EthernetTypeIPv6
 	}
-
 	opts := gopacket.SerializeOptions{FixLengths: true, ComputeChecksums: true}
 	if err := gopacket.SerializeLayers(e.buf, opts, &e.eth, ipLayer, &e.tcp, gopacket.Payload(payload)); err != nil {
 		return err
 	}
-
-	// pcap_sendpacket is not guaranteed thread-safe.
 	h.writeMu.Lock()
 	if h.handle == nil {
 		h.writeMu.Unlock()
@@ -267,6 +305,24 @@ func (h *SendHandle) Write(payload []byte, addr *net.UDPAddr) error {
 	}
 	h.writeMu.Unlock()
 	return err
+}
+
+// writeControlPcap is the pcap driver's handshake/teardown callback.
+func (h *SendHandle) writeControlPcap(addr *net.UDPAddr, spec frameSpec, payload []byte) error {
+	return h.writeSpec(addr, spec, payload)
+}
+
+// Write serializes an outer frame and injects it under the writer lock; recognized queue
+// pressure is counted as recoverable loss.
+func (h *SendHandle) Write(payload []byte, addr *net.UDPAddr) error {
+	dstIP := addr.IP
+	dstPort := uint16(addr.Port)
+	spec, out, err := h.prepareOutbound(addr, h.getClientTCPF(dstIP, dstPort), payload)
+	if err != nil {
+		return err
+	}
+	h.jitterDelay()
+	return h.writeSpec(h.wireDestination(addr), spec, out)
 }
 
 // getClientTCPF selects the peer cycle or default cycle while protecting concurrent flag
@@ -385,6 +441,9 @@ func (h *SendHandle) deleteClientTCPF(addr net.Addr) {
 // Close serializes injection-handle closure with writers; raw callers may have no pcap handle
 // to release.
 func (h *SendHandle) Close() {
+	if h.wire.handshake {
+		h.closeFlows()
+	}
 	h.writeMu.Lock()
 	defer h.writeMu.Unlock()
 	if h.handle != nil {

@@ -31,7 +31,7 @@ func Ping(ctx context.Context, cfg *Config, name string) (err error) {
 	if !ok {
 		return fmt.Errorf("select a configured peer with --peer")
 	}
-	guard, n, err := reserve(ep.Network)
+	guard, n, err := reserve(selectSpoofNetwork(ep.Network, 0))
 	if err != nil {
 		return err
 	}
@@ -52,6 +52,11 @@ func Ping(ctx context.Context, cfg *Config, name string) (err error) {
 		return err
 	}
 	defer c.Close()
+	if ips := spoofReplyIPs(ep.Network); len(ips) > 0 {
+		if err := addressSetup(ctx, c.(*kcp.Conn), ips); err != nil {
+			return err
+		}
+	}
 	stop := context.AfterFunc(ctx, func() { c.Close() })
 	defer stop()
 	s, err := c.OpenStrm()

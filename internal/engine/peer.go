@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	mathrand "math/rand/v2"
 	"net"
 	"paqet/internal/conf"
 	"paqet/internal/protocol"
@@ -179,8 +180,13 @@ func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
 		} else {
 			s.backoff = min(5*time.Second, s.backoff*2)
 		}
-		s.retry = time.Now().Add(s.backoff)
-		p.engine.log().Debug("session.connect_failed", "remote", p.configuration().Address, "retry_ms", s.backoff.Milliseconds(), "error", err)
+		jitter := time.Duration(0)
+		if s.backoff > 0 {
+			jitter = time.Duration(mathrand.Int64N(int64(s.backoff/4) + 1))
+		}
+		retryDelay := s.backoff + jitter
+		s.retry = time.Now().Add(retryDelay)
+		p.engine.log().Debug("session.connect_failed", "remote", p.configuration().Address, "retry_ms", retryDelay.Milliseconds(), "error", err)
 		return nil, err
 	}
 	c := conn.(*kcp.Conn)
@@ -194,6 +200,11 @@ func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
 		// Setup owns an unpublished carrier: its context can close the carrier
 		// if this ordinary close stalls, without affecting other forwards.
 		strm.Close()
+	}
+	if err == nil {
+		if ips := spoofReplyIPs(p.configuration().Network); len(ips) > 0 {
+			err = addressSetup(setupCtx, c, ips)
+		}
 	}
 	stopped := stopSetup()
 	if err == nil && !stopped {
@@ -617,7 +628,7 @@ func (p *peer) allocateSlot(ctx context.Context) (*slot, error) {
 	if endpoint.SharedSource && p.shared != nil {
 		return newSlot(p.sharedNetwork, nil, nil), nil
 	}
-	network := endpoint.Network
+	network := selectSpoofNetwork(endpoint.Network, index)
 	if len(endpoint.SourcePorts) > 0 {
 		if index >= len(endpoint.SourcePorts) {
 			return nil, fmt.Errorf("peer source port list exhausted")

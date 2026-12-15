@@ -4,8 +4,11 @@
 package socket
 
 import (
+	"encoding/binary"
 	"fmt"
+	"io"
 	"net"
+	"net/netip"
 	"runtime"
 	"slices"
 	"sync"
@@ -44,6 +47,10 @@ type RecvHandle struct {
 	dPool sync.Pool
 	// Serializes capture reads and close so borrowed frame memory cannot be reused concurrently.
 	mu sync.Mutex
+	// Optional outer TCP state observer for handshake/profile processing.
+	observe func(netip.AddrPort, tcpMeta) ([]byte, bool)
+	// Optional incoming source translation for asymmetric spoofing.
+	translate func(netip.AddrPort) netip.AddrPort
 }
 
 // NewRecvHandle activates incoming-only pcap capture and installs the endpoint filter before
@@ -85,7 +92,7 @@ func NewRecvHandle(cfg *conf.Network) (*RecvHandle, error) {
 }
 
 // Read holds the capture lock while decoding/copying borrowed packet bytes so the next read
-// cannot overwrite them.
+// cannot overwrite them. Control-only handshake frames are consumed by the wire observer.
 func (h *RecvHandle) Read(data []byte) (int, net.Addr, error) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -93,37 +100,78 @@ func (h *RecvHandle) Read(data []byte) (int, net.Addr, error) {
 		return 0, nil, net.ErrClosed
 	}
 
-	zdata, _, err := h.handle.ZeroCopyReadPacketData()
-	if err != nil {
-		return 0, nil, err
-	}
-
 	d := h.dPool.Get().(*decoder)
 	defer h.dPool.Put(d)
 
-	if err := d.parser.DecodeLayers(zdata, &d.decoded); err != nil {
-		return 0, nil, errNoPayload
-	}
-
-	addr := &net.UDPAddr{}
-	var payload []byte
-	for _, t := range d.decoded {
-		switch t {
-		case layers.LayerTypeIPv4:
-			addr.IP = slices.Clone(d.ip4.SrcIP)
-		case layers.LayerTypeIPv6:
-			addr.IP = slices.Clone(d.ip6.SrcIP)
-		case layers.LayerTypeTCP:
-			addr.Port = int(d.tcp.SrcPort)
-			payload = d.tcp.Payload
+	for {
+		zdata, _, err := h.handle.ZeroCopyReadPacketData()
+		if err != nil {
+			return 0, nil, err
 		}
+		if err := d.parser.DecodeLayers(zdata, &d.decoded); err != nil {
+			continue
+		}
+		addr := &net.UDPAddr{}
+		var payload []byte
+		var meta tcpMeta
+		var srcIP net.IP
+		for _, t := range d.decoded {
+			switch t {
+			case layers.LayerTypeIPv4:
+				addr.IP = slices.Clone(d.ip4.SrcIP)
+				srcIP = d.ip4.SrcIP
+			case layers.LayerTypeIPv6:
+				addr.IP = slices.Clone(d.ip6.SrcIP)
+				srcIP = d.ip6.SrcIP
+			case layers.LayerTypeTCP:
+				addr.Port = int(d.tcp.SrcPort)
+				payload = d.tcp.Payload
+				meta.srcPort = uint16(d.tcp.SrcPort)
+				meta.dstPort = uint16(d.tcp.DstPort)
+				meta.seq = d.tcp.Seq
+				meta.ack = d.tcp.Ack
+				meta.window = uint16(d.tcp.Window)
+				meta.flags = conf.TCPF{
+					FIN: d.tcp.FIN, SYN: d.tcp.SYN, RST: d.tcp.RST, PSH: d.tcp.PSH,
+					ACK: d.tcp.ACK, URG: d.tcp.URG, ECE: d.tcp.ECE, CWR: d.tcp.CWR, NS: d.tcp.NS,
+				}
+				for _, opt := range d.tcp.Options {
+					if opt.OptionType == layers.TCPOptionKindTimestamps && len(opt.OptionData) == 8 {
+						meta.hasTS = true
+						meta.tsVal = binary.BigEndian.Uint32(opt.OptionData[0:4])
+						meta.tsEcr = binary.BigEndian.Uint32(opt.OptionData[4:8])
+					}
+				}
+			}
+		}
+		if addr.IP == nil {
+			continue
+		}
+		ipAddr, ok := netip.AddrFromSlice(srcIP)
+		if !ok {
+			continue
+		}
+		meta.src = ipAddr.Unmap()
+		meta.payload = payload
+		addrPort := netip.AddrPortFrom(meta.src, meta.srcPort)
+		if h.translate != nil {
+			addrPort = h.translate(addrPort)
+		}
+		if h.observe != nil {
+			out, deliver := h.observe(addrPort, meta)
+			if !deliver {
+				continue
+			}
+			payload = out
+		} else if len(payload) == 0 {
+			continue
+		}
+		if len(payload) > len(data) {
+			return 0, nil, io.ErrShortBuffer
+		}
+		addr = &net.UDPAddr{IP: net.IP(addrPort.Addr().AsSlice()), Port: int(addrPort.Port())}
+		return copy(data, payload), addr, nil
 	}
-
-	if addr.IP == nil || len(payload) == 0 {
-		return 0, nil, errNoPayload
-	}
-
-	return copy(data, payload), addr, nil
 }
 
 // Close serializes handle destruction with reads so shutdown cannot free a borrowed capture
