@@ -121,7 +121,10 @@ type slot struct {
 	migrationSetup migrationNegotiationState
 }
 
-var errPeerReconnectBackoff = errors.New("peer reconnect backoff")
+var (
+	errPeerReconnectBackoff  = errors.New("peer reconnect backoff")
+	errPeerCarriersExhausted = errors.New("all peer carriers failed this opening attempt")
+)
 
 // connection lazily creates or reuses a slot carrier, sends its flag setup and preserves
 // reconnect backoff.
@@ -277,6 +280,9 @@ func (p *peer) open(ctx context.Context, kind byte, target string, initialTCP ..
 		}
 		s, err := p.selectSlot(ctx, excluded)
 		if err != nil {
+			if last != nil && err == errPeerCarriersExhausted {
+				return nil, fmt.Errorf("peer unavailable: %w", last)
+			}
 			return nil, err
 		}
 		if transportRetry {
@@ -285,7 +291,9 @@ func (p *peer) open(ctx context.Context, kind byte, target string, initialTCP ..
 		}
 		c, err := p.connection(ctx, s)
 		if err != nil {
-			last = err
+			if last == nil || err != errPeerReconnectBackoff {
+				last = err
+			}
 			if excluded == nil {
 				excluded = make(map[*slot]bool)
 			}
@@ -550,7 +558,7 @@ func (p *peer) selectSlot(ctx context.Context, exclusions ...map[*slot]bool) (*s
 	best := p.bestSlotLocked(excluded)
 	if best == nil {
 		p.mu.RUnlock()
-		return nil, fmt.Errorf("all peer carriers failed this opening attempt")
+		return nil, errPeerCarriersExhausted
 	}
 	grow := best.score.Load() >= busyCarrier && len(p.slots) < p.configuration().MaxSessions
 	p.mu.RUnlock()
@@ -573,7 +581,7 @@ func (p *peer) selectSlot(ctx context.Context, exclusions ...map[*slot]bool) (*s
 	best = p.bestSlotLocked(excluded)
 	if best == nil {
 		p.mu.RUnlock()
-		return nil, fmt.Errorf("all peer carriers failed this opening attempt")
+		return nil, errPeerCarriersExhausted
 	}
 	grow = best.score.Load() >= busyCarrier && len(p.slots) < p.configuration().MaxSessions
 	p.mu.RUnlock()

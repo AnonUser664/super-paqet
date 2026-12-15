@@ -9,6 +9,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"paqet/internal/protocol"
 )
 
 // TestPeerAddressMatchesUDPResolution preserves address selection and zones.
@@ -101,5 +103,21 @@ func TestPeerReconnectThrottlesResolutionFailure(t *testing.T) {
 	}
 	if s.retry != retry {
 		t.Fatal("canceled setup delayed other openers")
+	}
+}
+
+// TestOpeningReportsReconnectCause preserves a real failure when the next
+// carrier is cooling down and the pool has no more eligible carriers.
+func TestOpeningReportsReconnectCause(t *testing.T) {
+	e := reloadFixture(t)
+	p := &peer{
+		engine:   e,
+		endpoint: Endpoint{Address: "invalid-no-port", MaxSessions: 2},
+		slots:    []*slot{{}, {retry: time.Now().Add(time.Minute)}},
+	}
+	_, err := p.open(e.ctx, protocol.PTCP2, "127.0.0.1:80")
+	var addressErr *net.AddrError
+	if !errors.As(err, &addressErr) {
+		t.Fatalf("opening lost its resolution failure: %v", err)
 	}
 }
