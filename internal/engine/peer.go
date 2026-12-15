@@ -121,6 +121,8 @@ type slot struct {
 	migrationSetup migrationNegotiationState
 }
 
+var errPeerReconnectBackoff = errors.New("peer reconnect backoff")
+
 // connection lazily creates or reuses a slot carrier, sends its flag setup and preserves
 // reconnect backoff.
 func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
@@ -153,13 +155,16 @@ func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
 		s.score.Store(0)
 	}
 	if time.Now().Before(s.retry) {
-		return nil, fmt.Errorf("peer reconnect backoff")
-	}
-	a, err := net.ResolveUDPAddr("udp", p.configuration().Address)
-	if err != nil {
-		return nil, err
+		return nil, errPeerReconnectBackoff
 	}
 	endpoint := p.configuration()
+	a, err := resolvePeerAddress(ctx, net.DefaultResolver, endpoint.Address)
+	if err != nil {
+		return nil, p.recordConnectFailure(ctx, s, endpoint.Address, "resolve", err)
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	var conn tnet.Conn
 	if p.shared != nil {
 		conn, err = p.shared.Dial(a, &endpoint.KCP)
@@ -174,14 +179,7 @@ func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
 		conn, err = kcp.Dial(a, &endpoint.KCP, s.network)
 	}
 	if err != nil {
-		if s.backoff == 0 {
-			s.backoff = 100 * time.Millisecond
-		} else {
-			s.backoff = min(5*time.Second, s.backoff*2)
-		}
-		s.retry = time.Now().Add(s.backoff)
-		p.engine.log().Debug("session.connect_failed", "remote", p.configuration().Address, "retry_ms", s.backoff.Milliseconds(), "error", err)
-		return nil, err
+		return nil, p.recordConnectFailure(ctx, s, endpoint.Address, "dial", err)
 	}
 	c := conn.(*kcp.Conn)
 	setupCtx, cancelSetup := context.WithTimeout(ctx, p.engine.current().Limits.OpenDuration)
@@ -190,7 +188,7 @@ func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
 	if err == nil {
 		setupDeadline, _ := setupCtx.Deadline()
 		strm.SetDeadline(setupDeadline)
-		err = (&protocol.Proto{Type: protocol.PTCPF, TCPF: p.configuration().Network.TCP.RF}).Write(strm)
+		err = (&protocol.Proto{Type: protocol.PTCPF, TCPF: endpoint.Network.TCP.RF}).Write(strm)
 		// Setup owns an unpublished carrier: its context can close the carrier
 		// if this ordinary close stalls, without affecting other forwards.
 		strm.Close()
@@ -205,7 +203,7 @@ func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
 	cancelSetup()
 	if err != nil {
 		c.Close()
-		return nil, err
+		return nil, p.recordConnectFailure(ctx, s, endpoint.Address, "setup", err)
 	}
 	// Publish only after control setup succeeded; other opens may now reuse this complete carrier generation.
 	s.conn.Store(c)
@@ -223,6 +221,19 @@ func (p *peer) connection(ctx context.Context, s *slot) (*kcp.Conn, error) {
 	s.backoff = 0
 	s.retry = time.Time{}
 	return c, nil
+}
+
+// recordConnectFailure bounds repeated cold-path work. A canceled caller
+// provides no evidence of a failed peer and must not penalize the next opener.
+// The caller holds s.mu and has not published a new carrier.
+func (p *peer) recordConnectFailure(ctx context.Context, s *slot, address, phase string, err error) error {
+	if canceled := ctx.Err(); canceled != nil {
+		return canceled
+	}
+	s.backoff = min(5*time.Second, max(100*time.Millisecond, s.backoff*2))
+	s.retry = time.Now().Add(s.backoff)
+	p.engine.log().Debug("session.connect_failed", "remote", address, "phase", phase, "retry_ms", s.backoff.Milliseconds(), "error", err)
+	return err
 }
 
 // open opens one target stream, separates transport receipt from target failure and bounds
