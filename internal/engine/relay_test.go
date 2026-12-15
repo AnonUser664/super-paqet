@@ -108,6 +108,7 @@ func TestTCPHalfClose(t *testing.T) {
 // TestDatagramBoundaries checks Datagram Boundaries so a change cannot silently weaken the
 // recorded regression contract.
 func TestDatagramBoundaries(t *testing.T) {
+	var reader datagramReader
 	packets := [][]byte{nil, []byte("hello"), bytes.Repeat([]byte{0x89}, 65507), []byte("last")}
 	var wire bytes.Buffer
 	for _, p := range packets {
@@ -116,7 +117,7 @@ func TestDatagramBoundaries(t *testing.T) {
 		}
 	}
 	for _, want := range packets {
-		p, err := readDatagram(&wire)
+		p, err := reader.readDatagram(&wire)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -126,7 +127,7 @@ func TestDatagramBoundaries(t *testing.T) {
 			t.Fatalf("datagram length %d != %d", len(got), len(want))
 		}
 	}
-	if _, err := readDatagram(&wire); err != io.EOF {
+	if _, err := reader.readDatagram(&wire); err != io.EOF {
 		t.Fatal(err)
 	}
 	if err := writeDatagram(io.Discard, make([]byte, 65508)); err == nil {
@@ -138,7 +139,7 @@ func TestDatagramBoundaries(t *testing.T) {
 // weaken the recorded regression contract.
 func TestRejectTruncatedDatagram(t *testing.T) {
 	for _, b := range [][]byte{{0}, {0, 4, 1, 2}, {255, 255}} {
-		if _, err := readDatagram(bytes.NewReader(b)); err == nil {
+		if _, err := new(datagramReader).readDatagram(bytes.NewReader(b)); err == nil {
 			t.Fatalf("accepted malformed %x", b)
 		}
 	}

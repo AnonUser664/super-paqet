@@ -43,7 +43,7 @@ func TestCombinedDatagramWrites(t *testing.T) {
 		if w.calls != wantCalls {
 			t.Fatalf("size=%d writes=%d", size, w.calls)
 		}
-		got, err := readDatagram(&w.Buffer)
+		got, err := new(datagramReader).readDatagram(&w.Buffer)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -70,6 +70,29 @@ func BenchmarkCombinedDatagramWrite(b *testing.B) {
 				if err := writeDatagram(io.Discard, p); err != nil {
 					b.Fatal(err)
 				}
+			}
+		})
+	}
+}
+
+func BenchmarkDatagramRead(b *testing.B) {
+	for _, size := range []int{0, 64, 1400, 65507} {
+		b.Run(fmt.Sprint(size), func(b *testing.B) {
+			var wire bytes.Buffer
+			if err := writeDatagram(&wire, make([]byte, size)); err != nil {
+				b.Fatal(err)
+			}
+			var stream bytes.Reader
+			var reader datagramReader
+			b.SetBytes(int64(size))
+			b.ReportAllocs()
+			for b.Loop() {
+				stream.Reset(wire.Bytes())
+				p, err := reader.readDatagram(&stream)
+				if err != nil {
+					b.Fatal(err)
+				}
+				copyPools[p.class].Put(p.b)
 			}
 		})
 	}

@@ -84,14 +84,17 @@ func writeDatagram(w io.Writer, b []byte) error {
 	return nil
 }
 
+// One reader per stream keeps the length header out of the per-record
+// allocation path without retaining a payload buffer while idle.
+type datagramReader struct{ hdr [2]byte }
+
 // readDatagram reads exactly one bounded record into pooled storage and recycles the
 // allocation on truncated input.
-func readDatagram(r io.Reader) (packet, error) {
-	var hdr [2]byte
-	if _, err := io.ReadFull(r, hdr[:]); err != nil {
+func (d *datagramReader) readDatagram(r io.Reader) (packet, error) {
+	if _, err := io.ReadFull(r, d.hdr[:]); err != nil {
 		return packet{}, err
 	}
-	n := int(binary.BigEndian.Uint16(hdr[:]))
+	n := int(binary.BigEndian.Uint16(d.hdr[:]))
 	if n > 65507 {
 		return packet{}, errors.New("invalid UDP datagram size")
 	}
@@ -130,9 +133,10 @@ func (e *Engine) relayUDP(conn *net.UDPConn, strm tnet.Strm) {
 			e.stats.Sent.Add(int64(n))
 		}
 	}()
+	var reader datagramReader
 	for {
 		strm.SetReadDeadline(time.Now().Add(e.current().Limits.UDPDuration))
-		p, err := readDatagram(strm)
+		p, err := reader.readDatagram(strm)
 		if err != nil {
 			break
 		}
@@ -255,9 +259,10 @@ func (e *Engine) serveUDP(ctx context.Context, conn *net.UDPConn, key string) {
 					go func() {
 						defer close(readDone)
 						defer v.close()
+						var reader datagramReader
 						for {
 							strm.SetReadDeadline(time.Now().Add(e.current().Limits.UDPDuration))
-							p, err := readDatagram(strm)
+							p, err := reader.readDatagram(strm)
 							if err != nil {
 								return
 							}
