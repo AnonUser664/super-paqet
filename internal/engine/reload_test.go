@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -356,6 +357,15 @@ func TestWatcherDebounceRenameInvalidAndRecovery(t *testing.T) {
 	if e.revision.Load() != 1 || e.view.Load().peers["a"] != old {
 		t.Fatal("invalid edit changed live endpoint")
 	}
+	rejected := e.reloadRejected.Load()
+	unsupported := strings.Replace(initial, "ipv4: {addr:", "ipv4: {spoof: {enabled: false}, addr:", 1)
+	if err := os.WriteFile(path, []byte(unsupported), 0600); err != nil {
+		t.Fatal(err)
+	}
+	waitReload(t, func() bool { return e.reloadRejected.Load() > rejected })
+	if e.revision.Load() != 1 || e.view.Load().peers["a"] != old {
+		t.Fatal("unsupported transport settings changed live endpoint")
+	}
 	next := initial + "limits: {connections: 1234}\n"
 	tmp := path + ".tmp"
 	os.WriteFile(tmp, []byte(next), 0600)
@@ -366,8 +376,9 @@ func TestWatcherDebounceRenameInvalidAndRecovery(t *testing.T) {
 	if e.current().Limits.Connections != 1234 || e.view.Load().peers["a"] != old {
 		t.Fatal("rename did not preserve unchanged pool")
 	}
+	rejected = e.reloadRejected.Load()
 	os.Remove(path)
-	waitReload(t, func() bool { return e.reloadRejected.Load() > 1 })
+	waitReload(t, func() bool { return e.reloadRejected.Load() > rejected })
 	os.WriteFile(path, []byte(initial), 0600)
 	waitReload(t, func() bool { return e.revision.Load() == 3 })
 	// Debounce suppresses a short-lived valid intermediate configuration.

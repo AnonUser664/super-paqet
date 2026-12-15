@@ -73,8 +73,12 @@ func TestPacketShapeMatchesBaseline(t *testing.T) {
 						t.Fatalf("packet shape mismatch: ip=%s flags=%+v length=%d packet=%d\ngot %x\nwant %x", ip, flags, length, i, got, want)
 					}
 					decoded, source, ok := decodeFrame(got, 32001)
-					if !ok || !bytes.Equal(decoded, payload) || int(source.Port()) != 29999 {
-						t.Fatal("packet decoder disagrees")
+					sourceIP := baseline.srcIPv6
+					if ip.To4() != nil {
+						sourceIP = baseline.srcIPv4
+					}
+					if !ok || !bytes.Equal(decoded, payload) || source != peerAddress(sourceIP, 29999) {
+						t.Fatalf("packet decode returned source %v, ok=%v", source, ok)
 					}
 				}
 			}

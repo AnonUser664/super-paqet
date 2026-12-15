@@ -248,6 +248,12 @@ func (p *Proto) Read(r io.Reader) error {
 	p.RequestID = [16]byte{}
 	p.Capability, p.Epoch, p.Status = [32]byte{}, 0, 0
 
+	// Version 1 control kinds are contiguous. Reject unknown kinds while
+	// reading the header so an unrecognized request cannot hold a stream
+	// open by declaring a body and then withholding it.
+	if p.Type < PPING || p.Type > PUDP3 {
+		return errors.New("protocol: unknown message type")
+	}
 	n := int(binary.BigEndian.Uint16(hdr[3:]))
 	if n > maxBodyLen {
 		return fmt.Errorf("protocol: body length %d exceeds max %d", n, maxBodyLen)
