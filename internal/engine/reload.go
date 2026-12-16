@@ -9,7 +9,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"math"
 	"net"
 	"reflect"
 	"runtime/debug"
@@ -473,10 +472,14 @@ func (e *Engine) apply(c *Config) (err error) {
 	if e.diagnostics != nil {
 		e.diagnostics.configure(c.Log)
 	}
-	if c.Limits.MemoryMiB == 0 {
-		debug.SetMemoryLimit(math.MaxInt64)
-	} else {
-		debug.SetMemoryLimit(c.Limits.MemoryMiB << 20)
+	if c.Limits.MemoryMiB > 0 {
+		prior := debug.SetMemoryLimit(c.Limits.MemoryMiB << 20)
+		if e.priorMemoryLimit == nil {
+			e.priorMemoryLimit = &prior
+		}
+	} else if e.priorMemoryLimit != nil {
+		debug.SetMemoryLimit(*e.priorMemoryLimit)
+		e.priorMemoryLimit = nil
 	}
 	select {
 	case e.observeChanged <- struct{}{}:

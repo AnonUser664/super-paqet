@@ -593,3 +593,23 @@ func TestWatcherSymlinkRotationAndPreservedMtime(t *testing.T) {
 	}
 	waitReload(t, func() bool { return e.current().Limits.Connections == 5678 })
 }
+
+func TestReloadRestoresProcessMemoryBudget(t *testing.T) {
+	e := reloadFixture(t)
+	const inherited = 768 << 20
+	debug.SetMemoryLimit(inherited)
+	for _, limit := range []int64{0, 512, 640, 0, 0} {
+		c := fixtureConfig(e.cfg)
+		c.Limits.MemoryMiB = limit
+		if err := e.apply(c); err != nil {
+			t.Fatal(err)
+		}
+		want := limit << 20
+		if limit == 0 {
+			want = inherited
+		}
+		if got := debug.SetMemoryLimit(-1); got != want {
+			t.Fatalf("setting %d MiB left %d bytes, want %d", limit, got, want)
+		}
+	}
+}

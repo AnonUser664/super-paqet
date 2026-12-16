@@ -50,6 +50,9 @@ type Stats struct {
 // Engine owns one process runtime and its resource lifetimes; carrier and flow state remain
 // separate objects.
 type Engine struct {
+	// Non-nil only while a configured runtime budget overrides the process limit.
+	// Protected by the reload lock.
+	priorMemoryLimit *int64
 	// Capability ownership is separate from per-packet dispatch and reload state.
 	migrations migrationRegistry
 	// Bounded unfinished dials and replay tombstones, independent of physical carriers.
