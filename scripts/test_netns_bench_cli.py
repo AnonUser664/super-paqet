@@ -20,6 +20,10 @@ class HoldVerification(unittest.TestCase):
                     for mode in ('http', 'bulk'))
         verify_hold_reports(rows, 100, True)
         verify_hold_reports(rows[:3], 100, False)
+        verify_hold_reports(rows + [dict(sweep_verified=100)], 100, True, True)
+        for sweep in ([], [dict(sweep_verified=99)], [dict(sweep_verified=100)] * 2):
+            with self.assertRaises(RuntimeError):
+                verify_hold_reports(rows + sweep, 100, True, True)
         for i in range(len(rows)):
             with self.subTest(missing=i), self.assertRaises(RuntimeError):
                 verify_hold_reports(rows[:i] + rows[i+1:], 100, True)

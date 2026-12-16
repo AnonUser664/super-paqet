@@ -33,6 +33,7 @@ func main() {
 	workers := flag.Int("workers", 32, "concurrent requests/connection ramp workers")
 	duration := flag.Duration("duration", 10*time.Second, "measurement duration")
 	warmup := flag.Duration("warmup", 0, "HTTP load before measurement; startup errors are still reported")
+	sweep := flag.Bool("hold-sweep", false, "verify every socket once during the hold as well as after it")
 	count := flag.Int("connections", 1000, "hold connection count")
 	verifySize := flag.Int("verify-size", 16777216, "integrity-check payload bytes")
 	proxy := flag.String("proxy", "", "optional HTTP proxy for authenticated application-path load")
@@ -40,6 +41,9 @@ func main() {
 	expectedBytes := flag.Int64("response-bytes", 0, "required response length for a custom load URL")
 	requestGap := flag.Duration("request-gap", 0, "optional pause between requests per worker; zero saturates the path")
 	flag.Parse()
+	if *sweep && (*mode != "hold" || *duration < 20*time.Second) {
+		panic("hold-sweep requires hold mode and at least 20 seconds")
+	}
 	if *workers < 1 || *duration <= 0 || *count < 1 || *requestGap < 0 || *warmup < 0 {
 		panic("workers, duration and connections must be positive")
 	}
@@ -177,7 +181,7 @@ func main() {
 			panic(err)
 		}
 	case "hold":
-		hold(ctx, strings.Split(*addr, ","), *workers, *count, *duration)
+		hold(ctx, strings.Split(*addr, ","), *workers, *count, *duration, *sweep)
 	case "http", "http-churn", "bulk":
 		load(ctx, *mode, *addr, *workers, *duration, *proxy, *requestURL, *expectedBytes, *requestGap, *warmup)
 	case "verify":
@@ -254,7 +258,14 @@ func serveHoldConn(conn net.Conn, bulk []byte) {
 			}
 			n += k
 		}
-		if bytes.HasPrefix(buf[:n], []byte("GET /bulk")) {
+		if bytes.HasPrefix(buf[:n], []byte("GET /check/")) {
+			if n < 28 || buf[27] != ' ' {
+				return
+			}
+			if _, err := io.WriteString(conn, checkHeader+string(buf[11:27])); err != nil {
+				return
+			}
+		} else if bytes.HasPrefix(buf[:n], []byte("GET /bulk")) {
 			// Match the normal HTTP target's requested verification size. The
 			// idle target must not turn a valid short integrity check into a
 			// misleading "truncated transfer" failure after sending 16 MiB.
@@ -473,7 +484,7 @@ func waitForLoad(ctx context.Context, duration time.Duration) bool {
 
 // hold ramps and retains TCP forwards, then verifies every held socket instead of counting
 // possibly dead descriptors.
-func hold(parent context.Context, addresses []string, workers, count int, duration time.Duration) {
+func hold(parent context.Context, addresses []string, workers, count int, duration time.Duration, sweep bool) {
 	var conns []net.Conn
 	var mu sync.Mutex
 	var next, failed atomic.Int64
@@ -522,7 +533,14 @@ func hold(parent context.Context, addresses []string, workers, count int, durati
 	}
 	wg.Wait()
 	emit(map[string]any{"phase": "established", "connections": len(conns), "errors": failed.Load(), "ramp_seconds": time.Since(start).Seconds()})
-	timer := time.NewTimer(duration)
+	end := time.Now().Add(duration)
+	if sweep {
+		// Keep the final verification independent. Never extend the measured
+		// hold to turn late probes into in-window successes.
+		checked := sweepHeld(parent, conns, workers, end.Add(-2*time.Second), duration)
+		emit(map[string]any{"sweep_verified": checked, "errors": count - checked})
+	}
+	timer := time.NewTimer(time.Until(end))
 	select {
 	case <-timer.C:
 	case <-parent.Done():

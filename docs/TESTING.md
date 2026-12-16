@@ -139,3 +139,20 @@ The load generator, target, kernel socket state and tunnel processes
 consume additional memory. A swap-heavy fixture can demonstrate successful
 verification while missing a latency target. Retain memory and swap peaks,
 process limits, CPU placement and pressure data with the results.
+
+### Exercising held sockets during mixed load
+
+Add `--hold-sweep` to an enterprise `--mixed --hold N` run of at least 20 seconds
+using a current helper. Each ramp worker becomes a probe worker during the hold.
+Probe assignments start 10% into the hold and span 75% of its duration. A
+distinct 16-character identifier must come back on the same socket before
+the last two seconds. No worker reconnects a failed socket. The harness
+requires one `sweep_verified` count equal to N and independently checks the
+normal final verification. A pass demonstrates one additional round trip per
+socket distributed across the load interval. It cannot exclude shorter stalls
+between probes or establish continuous traffic capacity on every stream.
+
+For the 200,000-connection experiment the relevant arguments were
+`--hold 200000 --connection-limit 210000 --workers 64 --duration 180 --mixed --hold-sweep --rtt-pairs 3 --ramp-timeout 360`.
+Allow enough time for the ramp, complete hold and final verification. Record
+swap activity and the actual tunnel and helper hashes when comparing runs.

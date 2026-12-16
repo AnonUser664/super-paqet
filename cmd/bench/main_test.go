@@ -178,3 +178,34 @@ func TestHoldTargetHonorsIntegritySize(t *testing.T) {
 		}
 	}
 }
+
+func TestHeldProbeIdentity(t *testing.T) {
+	c, server := net.Pipe()
+	defer c.Close()
+	go serveHoldConn(server, nil)
+	for _, i := range []int{0, 1, 200000} {
+		if err := checkHeld(c, i, time.Now().Add(time.Second)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Use a second endpoint which returns the previous socket's token.
+	stale, s := net.Pipe()
+	defer stale.Close()
+	go func() {
+		defer s.Close()
+		r := bufio.NewReader(s)
+		for {
+			line, err := r.ReadString('\n')
+			if err != nil {
+				return
+			}
+			if line == "\r\n" {
+				break
+			}
+		}
+		io.WriteString(s, checkHeader+"0000000000000000")
+	}()
+	if err := checkHeld(stale, 1, time.Now().Add(time.Second)); err == nil {
+		t.Fatal("accepted stale response")
+	}
+}

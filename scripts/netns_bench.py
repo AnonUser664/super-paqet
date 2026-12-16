@@ -23,13 +23,15 @@ ROOT = Path(__file__).resolve().parents[1]
 def run(*args, **kwargs):
     return subprocess.run(args, check=True, text=True, **kwargs)
 
-def verify_hold_reports(reports, expected, mixed):
+def verify_hold_reports(reports, expected, mixed, sweep=False):
     """Require every requested forward and both concurrent workloads."""
     phases = [row for row in reports if 'phase' in row]
     if ([row['phase'] for row in phases] != ['established', 'verified', 'closed']
             or any(row.get('connections') != expected or row.get('errors') != 0 for row in phases)
             or phases[1].get('verified') != expected):
         raise RuntimeError('incomplete hold verification; inspect results.json')
+    if sweep and [row['sweep_verified'] for row in reports if 'sweep_verified' in row] != [expected]:
+        raise RuntimeError('incomplete in-window hold sweep; inspect results.json')
     if mixed:
         loads = [row for row in reports if 'mixed_workload' in row]
         if (sorted(row['mixed_workload'] for row in loads) != ['bulk', 'http']
@@ -78,6 +80,7 @@ def main():
     p.add_argument('--rtt-pairs', type=int, default=0,
                    help='persistent paired direct and tunnel probes beside the workload')
     p.add_argument('--connection-limit', type=int, help='explicit admission ceiling for both enterprise endpoints')
+    p.add_argument('--hold-sweep', action='store_true', help='check every held forward during mixed traffic as well as after it')
     p.add_argument('--hold', type=int, default=0)
     fixture = p.add_mutually_exclusive_group()
     fixture.add_argument('--enterprise', dest='enterprise', action='store_true', help='enterprise configuration fixture (default)')
@@ -128,6 +131,8 @@ def main():
     # workload binary before creating namespaces or measuring an empty run.
     if a.connection_limit is not None and (not a.enterprise or a.connection_limit < 1):
         p.error('--connection-limit requires a positive enterprise admission ceiling')
+    if a.hold_sweep and (not a.mixed or not a.hold or a.duration < 20):
+        p.error('--hold-sweep requires --mixed, --hold and at least 20 seconds')
     if a.hold < 0 or (a.hold and a.iperf):
         p.error("--hold requires a positive connection count and a non-iperf fixture")
     if a.mixed_bulk_gap_ms < 0 or (a.mixed_bulk_gap_ms and not (a.mixed and a.hold > 0 and not a.iperf)):
@@ -591,6 +596,7 @@ while not stop.is_set():
             args = [str(bench),'-mode',mode,'-duration',f'{a.duration}s','-workers',str(a.workers),'-addr','127.0.0.1:28080']
             if a.http_warmup: args += ['-warmup',f'{a.http_warmup}s']
             if a.hold: args[-1] = ','.join(f'127.0.0.1:{28080+i}' for i in range(8)); args += ['-connections',str(a.hold)]
+            if a.hold_sweep: args.append('-hold-sweep')
             proc = spawn(c,'load-'+mode,*args)
             start_epochs(mode)
             probes = start_probes(mode) if a.rtt_pairs and not a.hold else None
@@ -765,7 +771,7 @@ while not stop.is_set():
         (out/'results.json').write_text(json.dumps(report,indent=2)+'\n')
         print(json.dumps(report,indent=2),flush=True)
         if a.hold:
-            verify_hold_reports(reports, a.hold, a.mixed)
+            verify_hold_reports(reports, a.hold, a.mixed, a.hold_sweep)
         if any(row.get('errors',0) or row.get('warmup_errors',0) for row in reports):raise RuntimeError('workload reported errors; inspect results.json')
     finally:
         if host_settings:
