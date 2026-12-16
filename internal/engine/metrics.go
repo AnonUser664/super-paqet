@@ -18,17 +18,18 @@ import (
 
 // heapMetrics samples only the runtime counters exported by /metrics.
 // Objects plus unused span space, free spans and released spans comprise HeapSys.
-func heapMetrics() (objects, heapSys, collections uint64) {
+func heapMetrics() (objects, heapSys, collections, stacks uint64) {
 	samples := [...]metrics.Sample{
 		{Name: "/memory/classes/heap/objects:bytes"},
 		{Name: "/memory/classes/heap/unused:bytes"},
 		{Name: "/memory/classes/heap/free:bytes"},
 		{Name: "/memory/classes/heap/released:bytes"},
 		{Name: "/gc/cycles/total:gc-cycles"},
+		{Name: "/memory/classes/heap/stacks:bytes"},
 	}
 	metrics.Read(samples[:])
 	objects = samples[0].Value.Uint64()
-	return objects, objects + samples[1].Value.Uint64() + samples[2].Value.Uint64() + samples[3].Value.Uint64(), samples[4].Value.Uint64()
+	return objects, objects + samples[1].Value.Uint64() + samples[2].Value.Uint64() + samples[3].Value.Uint64(), samples[4].Value.Uint64(), samples[5].Value.Uint64()
 }
 
 // metrics exports process and carrier snapshots; expensive stream scans are bounded separately
@@ -60,7 +61,8 @@ func (e *Engine) metrics(w http.ResponseWriter, r *http.Request) {
 		degraded = 1
 	}
 	fmt.Fprintf(w, "super_paqet_config_degraded %d\n", degraded)
-	objects, heapSys, collections := heapMetrics()
+	objects, heapSys, collections, stacks := heapMetrics()
+	fmt.Fprintf(w, "super_paqet_stack_bytes %d\n", stacks)
 	fmt.Fprintf(w, "super_paqet_heap_bytes %d\nsuper_paqet_heap_sys_bytes %d\nsuper_paqet_gc_total %d\n", objects, heapSys, collections)
 	for _, outcome := range []struct {
 		reason string

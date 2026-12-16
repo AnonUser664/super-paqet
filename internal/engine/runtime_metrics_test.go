@@ -8,12 +8,15 @@ import (
 )
 
 func TestHeapMetrics(t *testing.T) {
-	before, total, gc := heapMetrics()
+	before, total, gc, stacks := heapMetrics()
+	if stacks == 0 {
+		t.Fatal("missing goroutine stack measurement")
+	}
 	if before == 0 || before > total {
 		t.Fatalf("invalid initial heap sample: %d of %d bytes", before, total)
 	}
 	runtime.GC()
-	_, _, nextGC := heapMetrics()
+	_, _, nextGC, _ := heapMetrics()
 	if nextGC <= gc {
 		t.Fatalf("GC counter failed to advance: %d to %d", gc, nextGC)
 	}

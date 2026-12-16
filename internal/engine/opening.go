@@ -299,15 +299,15 @@ func (e *Engine) sweepOpenings() {
 // handleOpening confirms receipt, reuses one target dial and waits for a commit
 // before starting any target reads. This preserves banners and early data when
 // the client discards a full carrier and retries on a healthy sibling.
-func (e *Engine) handleOpening(ctx context.Context, listener tnet.Listener, strm tnet.Strm, p protocol.Proto, trace uint64) {
+func (e *Engine) handleOpening(ctx context.Context, listener tnet.Listener, strm tnet.Strm, p protocol.Proto) net.Conn {
 	if err := writeOpeningAck(strm, 2); err != nil {
-		return
+		return nil
 	}
 	t, fresh, err := e.openings.reserve(ctx, listener, p, 2*e.current().Limits.Connections, time.Now().Add(e.current().Limits.OpenDuration))
 	if err != nil {
 		writeOpeningAck(strm, 1)
 		e.log().Debug("opening.identity_rejected", "error", err)
-		return
+		return nil
 	}
 	if !fresh {
 		e.stats.OpenReused.Add(1)
@@ -336,7 +336,7 @@ func (e *Engine) handleOpening(ctx context.Context, listener tnet.Listener, strm
 			select {
 			case <-ready:
 			case <-ctx.Done():
-				return
+				return nil
 			}
 		}
 	}
@@ -345,26 +345,20 @@ func (e *Engine) handleOpening(ctx context.Context, listener tnet.Listener, strm
 		if fresh {
 			e.report(fmt.Errorf("dial %s: %w", t.target, err))
 		}
-		return
+		return nil
 	}
 	if err := writeOpeningAck(strm, 0); err != nil {
-		return
+		return nil
 	}
 	var commit [1]byte
 	if _, err := io.ReadFull(strm, commit[:]); err != nil || commit[0] != 0 {
-		return
+		return nil
 	}
 	c, err := e.openings.claim(t)
 	if err != nil {
-		return
+		return nil
 	}
-	defer c.Close()
-	strm.SetDeadline(time.Time{})
-	if p.Type == protocol.PTCP3 {
-		e.relayContext(ctx, c.(*net.TCPConn), strm, trace)
-	} else {
-		e.relayUDP(c.(*net.UDPConn), strm)
-	}
+	return c
 }
 
 // counts publishes bounded registry occupancy without scanning retained IDs.

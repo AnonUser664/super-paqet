@@ -408,15 +408,34 @@ func (e *Engine) serve(ctx context.Context, listener tnet.Listener, resource *li
 	}
 }
 
-// handle validates one inner request, acknowledges transport receipt, dials the target and
-// reports its actual opening outcome.
+// handle discards the control parser and dial stack before parking in a
+// long-lived relay. Only a successfully committed target reaches this point.
 func (e *Engine) handle(ctx context.Context, listener tnet.Listener, strm tnet.Strm, owner uint32, carrier ...*kcp.Conn) {
 	trace := e.flowTrace()
+	conn := e.acceptTarget(ctx, listener, strm, owner, trace, carrier...)
+	if conn == nil {
+		return
+	}
+	strm.SetDeadline(time.Time{})
+	switch c := conn.(type) {
+	case *net.TCPConn:
+		e.relayContext(ctx, c, strm, trace)
+	case *net.UDPConn:
+		e.relayUDP(c, strm)
+	default:
+		conn.Close()
+		e.stats.Errors.Add(1)
+	}
+}
+
+// acceptTarget handles control-only requests in place. A non-nil result
+// transfers ownership of the target socket to the caller.
+func (e *Engine) acceptTarget(ctx context.Context, listener tnet.Listener, strm tnet.Strm, owner uint32, trace uint64, carrier ...*kcp.Conn) net.Conn {
 	strm.SetDeadline(time.Now().Add(e.current().Limits.OpenDuration))
 	var p protocol.Proto
 	if err := p.Read(strm); err != nil {
 		e.report(fmt.Errorf("read stream control: %w", err))
-		return
+		return nil
 	}
 	if e.traceFlow(trace) {
 		e.log().Debug("flow.control", "flow_id", trace, "conv", owner, "stream_id", strm.SID(), "protocol", p.Type, "source", strm.RemoteAddr().String())
@@ -429,10 +448,10 @@ func (e *Engine) handle(ctx context.Context, listener tnet.Listener, strm tnet.S
 		}
 		reply := e.migrationControl(listener, via, p)
 		reply.Write(strm)
-		return
+		return nil
 	case protocol.PTCPF:
 		listener.SetClientTCPFSession(strm.RemoteAddr(), owner, p.TCPF)
-		return
+		return nil
 	case protocol.PADDR:
 		if len(p.ReplyIPs) > 0 {
 			if rc, ok := listener.(interface {
@@ -442,24 +461,23 @@ func (e *Engine) handle(ctx context.Context, listener tnet.Listener, strm tnet.S
 			}
 		}
 		(&protocol.Proto{Type: protocol.PADDR}).Write(strm)
-		return
+		return nil
 	case protocol.PPING:
 		(&protocol.Proto{Type: protocol.PPONG}).Write(strm)
-		return
+		return nil
 	case protocol.PTCP3, protocol.PUDP3:
-		e.handleOpening(ctx, listener, strm, p, trace)
-		return
+		return e.handleOpening(ctx, listener, strm, p)
 	case protocol.PTCP2, protocol.PUDP2:
 	default:
 		e.stats.Errors.Add(1)
-		return
+		return nil
 	}
 	// Confirm transport delivery before the potentially slow target dial. This
 	// lets the client recover a stale KCP slot without disrupting healthy slots
 	// merely because a destination is slow or unreachable.
 	// The receipt status proves this carrier delivered the request before a potentially slow target dial.
 	if err := writeOpeningAck(strm, 2); err != nil {
-		return
+		return nil
 	}
 	dialCtx, cancel := context.WithTimeout(ctx, e.current().Limits.DialDuration)
 	proto := "tcp"
@@ -473,18 +491,13 @@ func (e *Engine) handle(ctx context.Context, listener tnet.Listener, strm tnet.S
 		e.log().Debug("flow.target_failed", "flow_id", trace, "conv", owner, "stream_id", strm.SID(), "target", p.Addr.String(), "error", err)
 		writeOpeningAck(strm, 1)
 		e.report(fmt.Errorf("dial %s: %w", p.Addr.String(), err))
-		return
+		return nil
 	}
-	defer conn.Close()
 	if err = writeOpeningAck(strm, 0); err != nil {
-		return
+		conn.Close()
+		return nil
 	}
-	strm.SetDeadline(time.Time{})
-	if proto == "tcp" {
-		e.relayContext(ctx, conn.(*net.TCPConn), strm, trace)
-	} else {
-		e.relayUDP(conn.(*net.UDPConn), strm)
-	}
+	return conn
 }
 
 // writeOpeningAck sends the one-byte receipt/success/failure status with control priority and

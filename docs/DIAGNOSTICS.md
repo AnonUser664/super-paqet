@@ -459,3 +459,11 @@ ten seconds per saturated peer. These rejections also increment the existing
 process rejection counter, but do not report network failure or rotate a source
 port. The guard covers local TCP and UDP forwards together. It adds no debug or
 packet-path sampling requirement. See the [rollout](history/FLEET-ISOLATION1-2026-11-02.md).
+
+## Memory at high connection counts
+
+`super_paqet_stack_bytes` reports runtime memory reserved for goroutine stacks.
+Compare it with `super_paqet_heap_bytes` and active connections during ramp,
+steady load and teardown. Heap objects alone exclude stacks, kernel socket
+memory and packet buffers. Sample RSS, swap and host memory pressure alongside
+these counters when sizing a deployment.
