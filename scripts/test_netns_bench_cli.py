@@ -8,6 +8,28 @@ import subprocess
 import sys
 import unittest
 
+from netns_bench import verify_hold_reports
+
+
+class HoldVerification(unittest.TestCase):
+    def test_requires_every_phase_and_workload(self):
+        rows = [dict(phase=phase, connections=100, errors=0)
+                for phase in ('established', 'verified', 'closed')]
+        rows[1]['verified'] = 100
+        rows.extend(dict(mixed_workload=mode, requests=12, errors=0)
+                    for mode in ('http', 'bulk'))
+        verify_hold_reports(rows, 100, True)
+        verify_hold_reports(rows[:3], 100, False)
+        for i in range(len(rows)):
+            with self.subTest(missing=i), self.assertRaises(RuntimeError):
+                verify_hold_reports(rows[:i] + rows[i+1:], 100, True)
+        for i, field, value in [(0, 'connections', 99), (1, 'verified', 99),
+                                (2, 'errors', 1), (3, 'requests', 0), (4, 'errors', 1)]:
+            changed = [row.copy() for row in rows]
+            changed[i][field] = value
+            with self.subTest(field=field), self.assertRaises(RuntimeError):
+                verify_hold_reports(changed, 100, True)
+
 
 class MetricsObserverPreflight(unittest.TestCase):
     """A malformed diagnostic cadence must not create an uncontrolled observer."""

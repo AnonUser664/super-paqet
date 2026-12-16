@@ -23,6 +23,20 @@ ROOT = Path(__file__).resolve().parents[1]
 def run(*args, **kwargs):
     return subprocess.run(args, check=True, text=True, **kwargs)
 
+def verify_hold_reports(reports, expected, mixed):
+    """Require every requested forward and both concurrent workloads."""
+    phases = [row for row in reports if 'phase' in row]
+    if ([row['phase'] for row in phases] != ['established', 'verified', 'closed']
+            or any(row.get('connections') != expected or row.get('errors') != 0 for row in phases)
+            or phases[1].get('verified') != expected):
+        raise RuntimeError('incomplete hold verification; inspect results.json')
+    if mixed:
+        loads = [row for row in reports if 'mixed_workload' in row]
+        if (sorted(row['mixed_workload'] for row in loads) != ['bulk', 'http']
+                or any(row.get('requests', 0) <= 0 or row.get('errors') != 0 for row in loads)):
+            raise RuntimeError('incomplete mixed workload; inspect results.json')
+
+
 # main: Own disposable links/processes, emulate directional faults and verify
 # payload/resources/cleanup for one workload.
 def main():
@@ -111,10 +125,14 @@ def main():
     a = p.parse_args()
     # Worktrees do not inherit ignored build dependencies. Reject a missing
     # workload binary before creating namespaces or measuring an empty run.
+    if a.hold < 0 or (a.hold and a.iperf):
+        p.error("--hold requires a positive connection count and a non-iperf fixture")
     if a.mixed_bulk_gap_ms < 0 or (a.mixed_bulk_gap_ms and not (a.mixed and a.hold > 0 and not a.iperf)):
         p.error('mixed-bulk-gap-ms requires a mixed hold and a nonnegative interval')
     if not 0 <= a.rtt_pairs <= 32:
         p.error('rtt-pairs must be 0..32')
+    if a.mixed and not a.hold:
+        p.error("--mixed requires --hold")
     if a.rtt_pairs and (a.iperf or a.ipv6 or a.duration < 5 or a.http_warmup or not a.enterprise):
         p.error('rtt-pairs requires an enterprise IPv4 HTTP, bulk or hold run of at least 5 seconds without warmup')
     if a.iperf:
@@ -735,6 +753,8 @@ while not stop.is_set():
             (out/(n.split('-')[1]+'-qdisc.json')).write_text(ns(n,'tc','-s','-j','qdisc','show').stdout)
         (out/'results.json').write_text(json.dumps(report,indent=2)+'\n')
         print(json.dumps(report,indent=2),flush=True)
+        if a.hold:
+            verify_hold_reports(reports, a.hold, a.mixed)
         if any(row.get('errors',0) or row.get('warmup_errors',0) for row in reports):raise RuntimeError('workload reported errors; inspect results.json')
     finally:
         if host_settings:
