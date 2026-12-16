@@ -326,7 +326,7 @@ func (e *Engine) handleOpening(ctx context.Context, listener tnet.Listener, strm
 		if e.openingDial != nil {
 			c, err = e.openingDial(dialCtx, proto, t.target)
 		} else {
-			c, err = (&net.Dialer{KeepAlive: 30 * time.Second}).DialContext(dialCtx, proto, t.target)
+			c, err = targetDialer().DialContext(dialCtx, proto, t.target)
 		}
 		cancel()
 		e.openings.finish(t, c, err)

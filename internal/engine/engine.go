@@ -339,6 +339,8 @@ func (e *Engine) forward(listener *net.TCPListener, key string) {
 			continue
 		}
 		e.launch(func() {
+			// AcceptTCP already enabled keepalive. Tuning is best effort.
+			_ = conn.SetKeepAliveConfig(relayKeepAlive(16))
 			trace := e.flowTrace()
 			if e.traceFlow(trace) {
 				e.log().Debug("flow.open", "flow_id", trace, "role", "forward", "peer", f.Peer, "target", f.Target, "source", conn.RemoteAddr().String())
@@ -502,7 +504,7 @@ func (e *Engine) acceptTarget(ctx context.Context, listener tnet.Listener, strm 
 	if p.Type == protocol.PUDP2 {
 		proto = "udp"
 	}
-	dialer := net.Dialer{KeepAlive: 30 * time.Second}
+	dialer := targetDialer()
 	conn, err := dialer.DialContext(dialCtx, proto, p.Addr.String())
 	cancel()
 	if err != nil {
