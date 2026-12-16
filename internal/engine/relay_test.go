@@ -428,3 +428,24 @@ func TestTCPToStreamVaryingBursts(t *testing.T) {
 		t.Fatalf("adaptive read lost or changed bytes: accepted=%d got=%d want=%d", n, got.Len(), want.Len())
 	}
 }
+
+func TestRelayHandoffOwnsAdmissionUntilCompletion(t *testing.T) {
+	e := &Engine{}
+	e.stats.Active.Store(1)
+	entered, release := make(chan struct{}), make(chan struct{})
+	e.launch(func() {
+		e.launchRelay(func() {
+			close(entered)
+			<-release
+		})
+	})
+	<-entered
+	if got := e.stats.Active.Load(); got != 1 {
+		t.Errorf("active during relay = %d", got)
+	}
+	close(release)
+	e.wg.Wait()
+	if got := e.stats.Active.Load(); got != 0 {
+		t.Errorf("active after shutdown = %d", got)
+	}
+}

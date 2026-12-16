@@ -349,7 +349,9 @@ func acknowledgedOpeningEscapesLateReceiveBlock(t *testing.T, preface bool) {
 				return
 			}
 			defer stream.Abort()
-			e.handle(e.ctx, nil, &kcp.Strm{Stream: stream}, 0)
+			if relay := e.handle(e.ctx, nil, &kcp.Strm{Stream: stream}, 0); relay != nil {
+				relay()
+			}
 			handlers <- nil
 		}(server)
 	}
@@ -614,7 +616,9 @@ func TestAcknowledgedSlowTargetKeepsBudget(t *testing.T) {
 			return
 		}
 		defer strm.Abort()
-		e.handle(e.ctx, nil, &kcp.Strm{Stream: strm}, 0)
+		if relay := e.handle(e.ctx, nil, &kcp.Strm{Stream: strm}, 0); relay != nil {
+			relay()
+		}
 	}()
 	p := &peer{engine: e, endpoint: Endpoint{MaxSessions: 2}, slots: []*slot{s, sibling}}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)

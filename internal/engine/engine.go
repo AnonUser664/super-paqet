@@ -343,8 +343,6 @@ func (e *Engine) forward(listener *net.TCPListener, key string) {
 			if e.traceFlow(trace) {
 				e.log().Debug("flow.open", "flow_id", trace, "role", "forward", "peer", f.Peer, "target", f.Target, "source", conn.RemoteAddr().String())
 			}
-			defer e.stats.Active.Add(-1)
-			defer conn.Close()
 			ctx, cancel := context.WithTimeout(p.lifecycle(), e.current().Limits.OpenDuration)
 			// After target readiness, the commit can share its frame with
 			// already queued client bytes; it never waits for application data.
@@ -352,11 +350,13 @@ func (e *Engine) forward(listener *net.TCPListener, key string) {
 			cancel()
 			p.pendingOpenings.Add(-1)
 			if err != nil {
+				conn.Close()
+				e.stats.Active.Add(-1)
 				e.log().Debug("flow.open_failed", "flow_id", trace, "peer", f.Peer, "target", f.Target, "error", err)
 				e.report(fmt.Errorf("open %s via %s: %w", f.Target, f.Peer, err))
 				return
 			}
-			e.relayContext(p.lifecycle(), conn, strm, trace)
+			e.launchRelay(func() { e.relayContext(p.lifecycle(), conn, strm, trace) })
 		})
 	}
 }
@@ -402,32 +402,47 @@ func (e *Engine) serve(ctx context.Context, listener tnet.Listener, resource *li
 					continue
 				}
 				e.launch(func() {
-					defer e.stats.Active.Add(-1)
-					defer strm.Close()
-					e.handle(ctx, listener, strm, owner, conn.(*kcp.Conn))
+					relay := e.handle(ctx, listener, strm, owner, conn.(*kcp.Conn))
+					if relay == nil {
+						strm.Close()
+						e.stats.Active.Add(-1)
+						return
+					}
+					e.launchRelay(relay)
 				})
 			}
 		})
 	}
 }
 
-// handle discards the control parser and dial stack before parking in a
-// long-lived relay. Only a successfully committed target reaches this point.
-func (e *Engine) handle(ctx context.Context, listener tnet.Listener, strm tnet.Strm, owner uint32, carrier ...*kcp.Conn) {
+// launchRelay transfers one existing admission to a fresh, tracked goroutine.
+// Returning the opening goroutine releases its enlarged stack immediately.
+// The relay owns both sockets and finishes before the admission is returned.
+func (e *Engine) launchRelay(relay func()) {
+	e.launch(func() {
+		defer e.stats.Active.Add(-1)
+		relay()
+	})
+}
+
+// handle returns the relay owning a successful opening. For control requests
+// and failed opens the caller retains the stream and releases admission.
+func (e *Engine) handle(ctx context.Context, listener tnet.Listener, strm tnet.Strm, owner uint32, carrier ...*kcp.Conn) func() {
 	trace := e.flowTrace()
 	conn := e.acceptTarget(ctx, listener, strm, owner, trace, carrier...)
 	if conn == nil {
-		return
+		return nil
 	}
 	strm.SetDeadline(time.Time{})
 	switch c := conn.(type) {
 	case *net.TCPConn:
-		e.relayContext(ctx, c, strm, trace)
+		return func() { e.relayContext(ctx, c, strm, trace) }
 	case *net.UDPConn:
-		e.relayUDP(c, strm)
+		return func() { e.relayUDP(c, strm) }
 	default:
 		conn.Close()
 		e.stats.Errors.Add(1)
+		return nil
 	}
 }
 

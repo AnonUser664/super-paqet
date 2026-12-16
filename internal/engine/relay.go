@@ -54,8 +54,15 @@ func tcpToStream(dst io.Writer, src *net.TCPConn) (int64, error) {
 			// Read directly: ioctl plus read costs two syscalls even when the
 			// socket is empty. Scratch remains borrowed only for this attempt.
 			b, class = getBuffer(readSize)
-			n, readErr = unix.Read(int(fd), *b)
-			if errors.Is(readErr, unix.EAGAIN) || errors.Is(readErr, unix.EINTR) {
+			// An interrupted read has not drained the readiness edge.
+			// Only EAGAIN should return control to the poller.
+			for {
+				n, readErr = unix.Read(int(fd), *b)
+				if readErr != unix.EINTR {
+					break
+				}
+			}
+			if readErr == unix.EAGAIN {
 				copyPools[class].Put(b)
 				b = nil
 				return false
