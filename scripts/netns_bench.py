@@ -590,7 +590,14 @@ while not stop.is_set():
                 time.sleep(.25)
             return time.monotonic()-idle_started
 
+        def capture_tcp_counters(stage):
+            for side, namespace in (('client', c), ('server', s)):
+                stats = ns(namespace, 'cat', '/proc/net/netstat', '/proc/net/snmp', '/proc/net/dev').stdout
+                (out / f'{side}-tcp-{stage}.txt').write_text(stats)
+
         for mode in modes:
+            if a.hold:
+                capture_tcp_counters('initial')
             sample()
             cpu_before = {name:v.get('cpu_seconds',0) for name,v in peaks.items()}
             args = [str(bench),'-mode',mode,'-duration',f'{a.duration}s','-workers',str(a.workers),'-addr','127.0.0.1:28080']
@@ -614,6 +621,7 @@ while not stop.is_set():
                     for name, namespace in (('client',c),('server',s)):
                         metrics = ns(namespace, sys.executable, '-c', 'import urllib.request; print(urllib.request.urlopen("http://127.0.0.1:29090/metrics",timeout=10).read().decode())').stdout
                         (out/(name+'-hold-established-metrics.txt')).write_text(metrics)
+                    capture_tcp_counters("established")
                     hold_sampled = True
                     if a.rtt_pairs:
                         probes = start_probes(mode)
@@ -626,6 +634,8 @@ while not stop.is_set():
                             mixed_procs.append(spawn(c, 'mixed-'+workload, *mixed_args))
                 if time.monotonic() > deadline: raise TimeoutError('benchmark timed out')
                 time.sleep(.25)
+            if a.hold:
+                capture_tcp_counters('final')
             if proc.returncode: raise RuntimeError('load generator failed')
             if a.rtt_pairs:
                 if probes is None or probes.poll() is None:

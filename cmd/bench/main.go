@@ -549,6 +549,7 @@ func hold(parent context.Context, addresses []string, workers, count int, durati
 	// Verify every held connection, including the complete response body.
 	// Sampling can miss isolated local TCP timeouts at this scale.
 	var checked, verified atomic.Int64
+	verificationErrors := make(map[string]int)
 	for i := 0; i < workers; i++ {
 		wg.Add(1)
 		go func() {
@@ -572,6 +573,14 @@ func hold(parent context.Context, addresses []string, workers, count int, durati
 					}
 				}
 				if err != nil {
+					// Aggregate errno without retaining a distinct address per failure.
+					var op *net.OpError
+					if errors.As(err, &op) {
+						err = op.Err
+					}
+					mu.Lock()
+					verificationErrors[err.Error()]++
+					mu.Unlock()
 					failed.Add(1)
 				} else {
 					verified.Add(1)
@@ -580,7 +589,7 @@ func hold(parent context.Context, addresses []string, workers, count int, durati
 		}()
 	}
 	wg.Wait()
-	emit(map[string]any{"phase": "verified", "connections": len(conns), "verified": verified.Load(), "errors": failed.Load()})
+	emit(map[string]any{"phase": "verified", "connections": len(conns), "verified": verified.Load(), "errors": failed.Load(), "verification_errors": verificationErrors})
 	for _, c := range conns {
 		c.Close()
 	}
