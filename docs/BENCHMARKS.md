@@ -5,6 +5,10 @@ are not Internet capacity guarantees. Use [STATUS.md](STATUS.md) for deployment
 identity, [TESTING.md](TESTING.md) for reproduction and [EXPERIMENTS.md](EXPERIMENTS.md)
 for decisions. Earlier measurements remain in [history](history/README.md).
 
+## Local capacity review — 16 December 2026
+
+The [candidate measurements and open release gates](history/SCALE-2026-12-16.md) cover 200,000 held forwards, directional throughput, memory pressure and mixed-version recovery.
+
 ## Latest clean bulk comparison — 24 October
 
 Exact old final.1 and deployed stalls.1 executables, reused without rebuilding:
