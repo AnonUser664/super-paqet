@@ -103,19 +103,23 @@ type stream struct {
 // partially consumed, so one offset serves the entire ring.
 type bufferRing struct {
 	frames     []*[]byte
+	inline     [2]*[]byte
 	head, size int
 	offset     int
 }
 
 func (r *bufferRing) len() int { return r.size }
 
-// push grows the zero-value ring on the first frame. Capacities are powers of
-// two, so wraparound needs only a mask. Growth preserves the oldest offset.
+// The first two queued frames use inline slots. Larger queues grow in
+// powers of two so wraparound needs only a mask.
 func (r *bufferRing) push(frame *[]byte) {
-	if r.size == len(r.frames) {
-		frames := make([]*[]byte, max(2, 2*r.size))
+	if r.frames == nil {
+		r.frames = r.inline[:]
+	} else if r.size == len(r.frames) {
+		frames := make([]*[]byte, 2*r.size)
 		n := copy(frames, r.frames[r.head:])
 		copy(frames[n:], r.frames[:r.head])
+		clear(r.inline[:])
 		r.frames = frames
 		r.head = 0
 	}
@@ -333,56 +337,40 @@ func (s *stream) writeToV1(w io.Writer) (n int64, err error) {
 // check comments in WriteTo
 func (s *stream) writeToV2(w io.Writer) (n int64, err error) {
 	for {
-		var notifyConsumed uint32
-		var notify bool
-		var buf []byte
-		var head *[]byte
-
-		// get the next buffer to write
 		s.bufferLock.Lock()
-		if s.bufferRing.len() > 0 {
-			buf, head, _ = s.bufferRing.pop()
+		buf, head, ok := s.bufferRing.pop()
+		if !ok {
+			s.bufferLock.Unlock()
+			if err := s.waitRead(); err != nil {
+				return n, err
+			}
+			continue
 		}
 
-		// in v2, we need to track the number of bytes read
-		var bufLen uint32
-		if buf != nil {
-			bufLen = uint32(len(buf))
-		}
+		bufLen := uint32(len(buf))
 		s.numRead += bufLen
 		s.incr += bufLen
-		windowChanged := s.consumeWindow(int(bufLen), time.Now())
-
-		// send window update if the increased bytes exceed half of the buffer size
-		if windowChanged || s.incr >= s.windowUpdateThreshold() || s.numRead == bufLen {
-			notify = true
-			notifyConsumed = s.numRead
+		windowChanged := s.sess.config.AdaptiveReceive && s.consumeWindow(len(buf), time.Now())
+		notify := windowChanged || s.incr >= s.windowUpdateThreshold() || s.numRead == bufLen
+		notifyConsumed := s.numRead
+		if notify {
 			s.incr = 0
 		}
 		s.bufferLock.Unlock()
 
-		// same as v1, write the buffer to w
-		if buf != nil {
-			nw, ew := w.Write(buf)
-			// NOTE: WriteTo is a reader, so we need to return tokens here
-			s.sess.returnTokens(len(buf))
-			defaultAllocator.Put(head)
-			if nw > 0 {
-				n += int64(nw)
+		nw, err := w.Write(buf)
+		s.sess.returnTokens(len(buf))
+		defaultAllocator.Put(head)
+		if nw > 0 {
+			n += int64(nw)
+		}
+		if err != nil {
+			return n, err
+		}
+		if notify {
+			if err := s.sendWindowUpdate(notifyConsumed); err != nil {
+				return n, err
 			}
-
-			if ew != nil {
-				return n, ew
-			}
-
-			// send window update
-			if notify {
-				if err := s.sendWindowUpdate(notifyConsumed); err != nil {
-					return n, err
-				}
-			}
-		} else if ew := s.waitRead(); ew != nil {
-			return n, ew
 		}
 	}
 }
