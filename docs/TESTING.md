@@ -116,3 +116,26 @@ removed by cleanup. [Artifact recovery](ARTIFACTS.md) maps those paths to privat
 retained objects. Restored scripts/configs are historical source, not safe current
 deployment instructions. Packet-prefix derivatives do not certify full payload
 integrity or allow complete checksum/ACK accounting to be rerun.
+
+## Verifying large held populations
+
+Use `--connection-limit` to set the admission ceiling on both fixture endpoints.
+Reserve space above the held population for simultaneous load, probes and control
+streams. A 200,000 hold with the default 200,000 admission limit leaves no room
+for the mixed workload. The December capacity run used 210,000 for this fixture.
+This option does not change application defaults.
+
+The hold runner verifies every requested connection before and after the hold.
+Inspect the establishment, verification and closure reports in `results.json`.
+Enterprise hold runs also retain immediate endpoint counters in
+`{client,server}-hold-metrics.txt`. After the load generator exits, the harness
+allows 30 seconds for both endpoints to reach zero active connections and at
+most two pending segments per carrier. Inspect `hold_drain_seconds` and
+`{client,server}-hold-drained-metrics.txt` together with the process logs.
+A drain timeout fails the run. Compare abort and error counters before and
+after shutdown even when the generator verifies all sockets.
+
+The load generator, target, kernel socket state and tunnel processes
+consume additional memory. A swap-heavy fixture can demonstrate successful
+verification while missing a latency target. Retain memory and swap peaks,
+process limits, CPU placement and pressure data with the results.

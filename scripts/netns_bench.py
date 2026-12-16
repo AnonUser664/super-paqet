@@ -77,6 +77,7 @@ def main():
     p.add_argument('--source-ports', type=int, nargs='+', help='fixed distinct initial client source ports for matched capture fanout')
     p.add_argument('--rtt-pairs', type=int, default=0,
                    help='persistent paired direct and tunnel probes beside the workload')
+    p.add_argument('--connection-limit', type=int, help='explicit admission ceiling for both enterprise endpoints')
     p.add_argument('--hold', type=int, default=0)
     fixture = p.add_mutually_exclusive_group()
     fixture.add_argument('--enterprise', dest='enterprise', action='store_true', help='enterprise configuration fixture (default)')
@@ -125,6 +126,8 @@ def main():
     a = p.parse_args()
     # Worktrees do not inherit ignored build dependencies. Reject a missing
     # workload binary before creating namespaces or measuring an empty run.
+    if a.connection_limit is not None and (not a.enterprise or a.connection_limit < 1):
+        p.error('--connection-limit requires a positive enterprise admission ceiling')
     if a.hold < 0 or (a.hold and a.iperf):
         p.error("--hold requires a positive connection count and a non-iperf fixture")
     if a.mixed_bulk_gap_ms < 0 or (a.mixed_bulk_gap_ms and not (a.mixed and a.hold > 0 and not a.iperf)):
@@ -458,6 +461,8 @@ def main():
             # fixture defaults. JSON quoting prevents duration text injecting YAML.
             for role, memory in (('client', a.client_memory_mib), ('server', a.server_memory_mib)):
                 limits = {}
+                if a.connection_limit is not None:
+                    limits['connections'] = a.connection_limit
                 if a.open_timeout is not None: limits['open_timeout'] = a.open_timeout
                 if a.dial_timeout is not None: limits['dial_timeout'] = a.dial_timeout
                 if memory: limits['memory_mib'] = memory
@@ -563,6 +568,23 @@ while not stop.is_set():
             return spawn(c, 'rtt-'+mode, sys.executable, str(ROOT/'scripts/paired_rtt.py'),
                          str(a.rtt_pairs), str(a.duration))
 
+        def wait_for_idle(label):
+            idle_started = time.monotonic()
+            # A finished load generator does not imply its buffered
+            # tunnel data has drained, especially on asymmetric links.
+            while True:
+                idle = True
+                for side, namespace in (('client',c),('server',s)):
+                    metrics = ns(namespace, sys.executable, '-c', 'import urllib.request; print(urllib.request.urlopen("http://127.0.0.1:29090/metrics",timeout=10).read().decode())').stdout
+                    (out/(side+'-'+label+'-metrics.txt')).write_text(metrics)
+                    values = [int(line.rsplit(' ',1)[1]) for line in metrics.splitlines() if line.startswith('super_paqet_session_pending{')]
+                    active = next(int(line.split()[1]) for line in metrics.splitlines() if line.startswith('super_paqet_active_connections '))
+                    idle = idle and active==0 and all(value<=2 for value in values)
+                if idle: break
+                if time.monotonic()-idle_started>30: raise TimeoutError('previous tunnel workload did not drain')
+                time.sleep(.25)
+            return time.monotonic()-idle_started
+
         for mode in modes:
             sample()
             cpu_before = {name:v.get('cpu_seconds',0) for name,v in peaks.items()}
@@ -624,28 +646,17 @@ while not stop.is_set():
                 for name, namespace in (('client',c),('server',s)):
                     metrics = ns(namespace, sys.executable, '-c', 'import urllib.request; print(urllib.request.urlopen("http://127.0.0.1:29090/metrics",timeout=5).read().decode())').stdout
                     (out/(name+'-'+mode+'-metrics.txt')).write_text(metrics)
+                if a.hold:
+                    # Preserve the immediate sample above and require both endpoints
+                    # to drain before terminating either tunnel process.
+                    reports.append({'hold_drain_seconds': wait_for_idle('hold-drained')})
         if a.iperf:
             iperf = str(ROOT/'build/iperf-local/bin/iperf3')
             cases = [(name,flags,False) for name,flags in [('upload',[]),('download',['-R']),('bidirectional',[])] if name in a.iperf_directions]
             if a.direct_iperf:
                 cases += [('direct-upload',[],True),('direct-download',['-R'],True),('direct-udp',['-u','-b',f'{a.rate_mbit or 1000}M','-l','1400'],True)]
             for name,flags,direct in cases:
-                idle_started = time.monotonic()
-                if a.enterprise:
-                    # A finished load generator does not imply its buffered
-                    # tunnel data has drained, especially on asymmetric links.
-                    while True:
-                        idle = True
-                        for side, namespace in (('client',c),('server',s)):
-                            metrics = ns(namespace, sys.executable, '-c', 'import urllib.request; print(urllib.request.urlopen("http://127.0.0.1:29090/metrics",timeout=10).read().decode())').stdout
-                            (out/(side+'-iperf-'+name+'-ready-metrics.txt')).write_text(metrics)
-                            values = [int(line.rsplit(' ',1)[1]) for line in metrics.splitlines() if line.startswith('super_paqet_session_pending{')]
-                            active = next(int(line.split()[1]) for line in metrics.splitlines() if line.startswith('super_paqet_active_connections '))
-                            idle = idle and active==0 and all(value<=2 for value in values)
-                        if idle: break
-                        if time.monotonic()-idle_started>30: raise TimeoutError('previous tunnel workload did not drain')
-                        time.sleep(.25)
-                idle_wait = time.monotonic()-idle_started
+                idle_wait = wait_for_idle('iperf-'+name+'-ready') if a.enterprise else 0
                 # iperf3 --bidir chooses roles by accept order, which independent
                 # proxied TCP opens cannot guarantee. Two concurrent one-way
                 # tests on separate targets identify direction unambiguously.
