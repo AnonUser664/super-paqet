@@ -304,7 +304,7 @@ func TestScaledWindowSurvivesLargeInFlightBurst(t *testing.T) {
 	payload := make([]byte, 1350)
 	var lastWindow uint16
 	for i := 0; i < 64; i++ {
-		spec, _, err := h.prepareOutboundCore(addr, conf.TCPF{PSH: true, ACK: true}, payload)
+		spec, _, err := h.prepareOutboundCore(addr, conf.TCPF{PSH: true, ACK: true}, payload, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -317,7 +317,7 @@ func TestScaledWindowSurvivesLargeInFlightBurst(t *testing.T) {
 	flow.mu.Lock()
 	flow.peerAck = flow.localNext
 	flow.mu.Unlock()
-	spec, _, err := h.prepareOutboundCore(addr, conf.TCPF{PSH: true, ACK: true}, payload)
+	spec, _, err := h.prepareOutboundCore(addr, conf.TCPF{PSH: true, ACK: true}, payload, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -74,8 +74,8 @@ type rawPacket struct {
 	txHdr [rawBatchSize]mmsg
 	// Header/payload iovecs consumed before the corresponding buffers can be reused.
 	txVec [rawBatchSize][2]unix.Iovec
-	// Reusable header representation for the serialized batch encoder.
-	encoder encoder
+	// A distinct lazy scratch buffer per slot, owned until sendmmsg returns.
+	txScratch [rawBatchSize][]byte
 	// Canonical remote address objects reused by the raw receive path.
 	cache map[netip.AddrPort]*net.UDPAddr
 }
@@ -198,15 +198,16 @@ func (p *rawPacket) writeBatchWithDrops(ms []ipv4.Message, flags int) (int, int,
 	p.send.jitterDelay()
 	p.txMu.Lock()
 	defer p.txMu.Unlock()
-	var wrapped [rawBatchSize][]byte
 	for i := 0; i < n; i++ {
 		addr := ms[i].Addr.(*net.UDPAddr)
 		payload := ms[i].Buffers[0]
-		length, out, err := p.send.encodeHeaderWithPayload(p.txHeaders[i][:], payload, addr, p.mac, &p.encoder)
+		length, out, err := p.send.encodeHeaderWithPayload(p.txHeaders[i][:], payload, addr, p.mac, &p.txScratch[i])
 		if err != nil {
+			for j := 0; j < i; j++ {
+				p.txVec[j][1].Base = nil
+			}
 			return 0, 0, err
 		}
-		wrapped[i] = out
 		p.txVec[i][0].Base = &p.txHeaders[i][0]
 		p.txVec[i][0].SetLen(length)
 		p.txVec[i][1].Base = nil
@@ -218,7 +219,6 @@ func (p *rawPacket) writeBatchWithDrops(ms []ipv4.Message, flags int) (int, int,
 		p.txHdr[i].Hdr.Iov = &p.txVec[i][0]
 		p.txHdr[i].Hdr.SetIovlen(2)
 	}
-	runtime.KeepAlive(wrapped)
 	var sent int
 	var opErr error
 	err := p.raw.Write(func(fd uintptr) bool {

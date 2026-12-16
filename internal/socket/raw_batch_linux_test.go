@@ -86,39 +86,84 @@ func TestRawBatchPayloadAndPermanentFailure(t *testing.T) {
 // and without the captured loss scalar. Receiver work is allocation-free after
 // startup; measurements are per batch, not per packet or tunnel goodput.
 func BenchmarkRawBatchHealthy(b *testing.B) {
-	for _, count := range []int{1, 32} {
-		b.Run(fmt.Sprintf("packets=%d", count), func(b *testing.B) {
-			p, sender, receiver := rawBatchPair(b)
-			done := make(chan struct{})
-			go func() {
-				defer close(done)
-				buffer := make([]byte, 2048)
-				for {
-					if _, err := receiver.Read(buffer); err != nil {
-						return
+	for _, wrapped := range []bool{false, true} {
+		for _, count := range []int{1, 32} {
+			b.Run(fmt.Sprintf("wrapped=%t/packets=%d", wrapped, count), func(b *testing.B) {
+				p, sender, receiver := rawBatchPair(b)
+				p.send.wire.framing = "raw"
+				if wrapped {
+					p.send.wire.framing = "tls"
+					p.send.wire.padding = 32
+				}
+				done := make(chan struct{})
+				go func() {
+					defer close(done)
+					buffer := make([]byte, 2048)
+					for {
+						if _, err := receiver.Read(buffer); err != nil {
+							return
+						}
+					}
+				}()
+				defer func() { b.StopTimer(); sender.Close(); receiver.Close(); <-done }()
+				payload := make([]byte, 1316)
+				addr := &net.UDPAddr{IP: net.IPv4(198, 18, 0, 1), Port: 49999}
+				ms := make([]ipv4.Message, count)
+				for i := range ms {
+					ms[i] = ipv4.Message{Buffers: [][]byte{payload}, Addr: addr}
+				}
+				b.ReportAllocs()
+				b.SetBytes(int64(count * len(payload)))
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					remaining := ms
+					for len(remaining) != 0 {
+						n, dropped, err := p.writeBatchWithDrops(remaining, 0)
+						if err != nil || dropped != 0 || n == 0 {
+							b.Fatalf("healthy batch: %d/%d/%v", n, dropped, err)
+						}
+						remaining = remaining[n:]
 					}
 				}
-			}()
-			defer func() { b.StopTimer(); sender.Close(); receiver.Close(); <-done }()
-			payload := make([]byte, 1316)
+			})
+		}
+	}
+
+}
+
+func TestBatchRecordReuse(t *testing.T) {
+	for _, framing := range []string{"tls", "raw"} {
+		for _, padding := range []int{0, 32} {
+			p, _, receiver := rawBatchPair(t)
+			p.send.wire.framing = framing
+			p.send.wire.padding = padding
 			addr := &net.UDPAddr{IP: net.IPv4(198, 18, 0, 1), Port: 49999}
-			ms := make([]ipv4.Message, count)
-			for i := range ms {
-				ms[i] = ipv4.Message{Buffers: [][]byte{payload}, Addr: addr}
-			}
-			b.ReportAllocs()
-			b.SetBytes(int64(count * len(payload)))
-			b.ResetTimer()
-			for i := 0; i < b.N; i++ {
-				remaining := ms
-				for len(remaining) != 0 {
-					n, dropped, err := p.writeBatchWithDrops(remaining, 0)
-					if err != nil || dropped != 0 || n == 0 {
-						b.Fatalf("healthy batch: %d/%d/%v", n, dropped, err)
+			for round := 0; round < 3; round++ {
+				ms := make([]ipv4.Message, 4)
+				for i := range ms {
+					data := bytes.Repeat([]byte{byte(4*round + i + 1)}, []int{1350, 7, 100, 500}[(round+i)%4])
+					ms[i] = ipv4.Message{Buffers: [][]byte{data}, Addr: addr}
+				}
+				if n, dropped, err := p.writeBatchWithDrops(ms, 0); err != nil || n != len(ms) || dropped != 0 {
+					t.Fatalf("batch %d: %d, %d, %v", round, n, dropped, err)
+				}
+				receiver.SetReadDeadline(time.Now().Add(time.Second))
+				var buf [2048]byte
+				for i, m := range ms {
+					n, err := receiver.Read(buf[:])
+					if err != nil {
+						t.Fatal(err)
 					}
-					remaining = remaining[n:]
+					record, _, ok := decodeFrame(buf[:n], uint16(addr.Port))
+					if !ok {
+						t.Fatal("invalid frame")
+					}
+					data, ok := p.send.unwrapPayload(record)
+					if !ok || !bytes.Equal(data, m.Buffers[0]) {
+						t.Fatalf("corrupt slot %d after round %d, framing=%s padding=%d", i, round, framing, padding)
+					}
 				}
 			}
-		})
+		}
 	}
 }

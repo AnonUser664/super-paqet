@@ -116,13 +116,13 @@ func encodeTCPOptions(dst []byte, spec frameSpec) int {
 // encodeHeader preserves the legacy helper signature; raw batches use
 // encodeHeaderWithPayload so wrapped payloads are emitted consistently.
 func (h *SendHandle) encodeHeader(dst []byte, payload []byte, addr *net.UDPAddr, srcMAC net.HardwareAddr, e *encoder) (int, error) {
-	n, _, err := h.encodeHeaderWithPayload(dst, payload, addr, srcMAC, e)
+	n, _, err := h.encodeHeaderWithPayload(dst, payload, addr, srcMAC, nil)
 	return n, err
 }
 
 // encodeHeaderWithPayload plans stateful/wrapped output and serializes one frame header.
-func (h *SendHandle) encodeHeaderWithPayload(dst []byte, payload []byte, addr *net.UDPAddr, srcMAC net.HardwareAddr, e *encoder) (int, []byte, error) {
-	spec, out, err := h.prepareOutboundCore(addr, h.getClientTCPF(addr.IP, uint16(addr.Port)), payload)
+func (h *SendHandle) encodeHeaderWithPayload(dst []byte, payload []byte, addr *net.UDPAddr, srcMAC net.HardwareAddr, scratch *[]byte) (int, []byte, error) {
+	spec, out, err := h.prepareOutboundCore(addr, h.getClientTCPF(addr.IP, uint16(addr.Port)), payload, scratch)
 	if err != nil {
 		return 0, nil, err
 	}
@@ -130,7 +130,6 @@ func (h *SendHandle) encodeHeaderWithPayload(dst []byte, payload []byte, addr *n
 	if err != nil {
 		return 0, nil, err
 	}
-	_ = e
 	return n, out, nil
 }
 

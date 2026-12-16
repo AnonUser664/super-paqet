@@ -345,9 +345,9 @@ func (h *SendHandle) legacySpec(f conf.TCPF, payloadLen int) frameSpec {
 }
 
 // wrapPayload adds optional TLS-record framing and random padding to a data payload.
-func (h *SendHandle) wrapPayload(f *tcpFlow, payload []byte) []byte {
+func (h *SendHandle) wrapPayload(f *tcpFlow, payload []byte, scratch *[]byte) []byte {
 	w := &h.wire
-	if w.framing == "raw" && w.padding == 0 {
+	if w.framing != "tls" && w.padding == 0 {
 		return payload
 	}
 	padLen := 0
@@ -358,9 +358,27 @@ func (h *SendHandle) wrapPayload(f *tcpFlow, payload []byte) []byte {
 			padLen = mathrand.IntN(w.padding + 1)
 		}
 	}
-	body := payload
+	// Allocate one contiguous record. Pcap callers own their result, while
+	// the synchronous batch path can reuse its slot across complete sends.
+	prefix, size := 0, len(payload)
+	if w.framing == "tls" {
+		prefix = 5
+	}
 	if w.padding > 0 {
-		body = make([]byte, 2+len(payload)+padLen)
+		size += 2 + padLen
+	}
+	total := prefix + size
+	var out []byte
+	if scratch != nil && total <= 2048 {
+		if cap(*scratch) < total {
+			*scratch = make([]byte, 2048)
+		}
+		out = (*scratch)[:total]
+	} else {
+		out = make([]byte, total)
+	}
+	body := out[prefix:]
+	if w.padding > 0 {
 		binary.BigEndian.PutUint16(body[:2], uint16(len(payload)))
 		copy(body[2:], payload)
 		if padLen > 0 {
@@ -378,15 +396,14 @@ func (h *SendHandle) wrapPayload(f *tcpFlow, payload []byte) []byte {
 				body[2+len(payload)+i] = byte(r)
 			}
 		}
+	} else {
+		copy(body, payload)
 	}
-	if w.framing == "tls" {
-		out := make([]byte, 5+len(body))
+	if prefix != 0 {
 		out[0], out[1], out[2] = 0x17, 0x03, 0x03
 		binary.BigEndian.PutUint16(out[3:5], uint16(len(body)))
-		copy(out[5:], body)
-		return out
 	}
-	return body
+	return out
 }
 
 func (h *SendHandle) unwrapPayload(payload []byte) ([]byte, bool) {
@@ -419,15 +436,15 @@ func (h *SendHandle) prepareOutbound(addr *net.UDPAddr, f conf.TCPF, payload []b
 	if err := h.ensureHandshake(addr); err != nil {
 		return frameSpec{}, nil, err
 	}
-	return h.prepareOutboundCore(addr, f, payload)
+	return h.prepareOutboundCore(addr, f, payload, nil)
 }
 
 // prepareOutboundCore plans one data packet without invoking handshake I/O; callers that
 // already completed ensureHandshake use this to avoid re-entering the transmit lock.
-func (h *SendHandle) prepareOutboundCore(addr *net.UDPAddr, f conf.TCPF, payload []byte) (frameSpec, []byte, error) {
+func (h *SendHandle) prepareOutboundCore(addr *net.UDPAddr, f conf.TCPF, payload []byte, scratch *[]byte) (frameSpec, []byte, error) {
 	w := &h.wire
 	if !w.stateful() {
-		out := h.wrapPayload(nil, payload)
+		out := h.wrapPayload(nil, payload, scratch)
 		return h.legacySpec(f, len(out)), out, nil
 	}
 	key := flowKey(addr.IP, uint16(addr.Port))
@@ -443,7 +460,7 @@ func (h *SendHandle) prepareOutboundCore(addr *net.UDPAddr, f conf.TCPF, payload
 		f.SYN, f.FIN, f.RST = false, false, false
 		f.ACK = true
 	}
-	out := h.wrapPayload(flow, payload)
+	out := h.wrapPayload(flow, payload, scratch)
 	seq := flow.localNext
 	ack := flow.localAck
 	flow.localNext += uint32(len(out))
