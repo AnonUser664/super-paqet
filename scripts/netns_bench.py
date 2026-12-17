@@ -220,8 +220,10 @@ def main():
     if any(not 0<=x<=100 for x in [a.loss,a.reorder,*(a.burst_loss or [])]): p.error('percentages must be within 0..100')
     if (a.jitter_ms or a.reorder) and not a.delay_ms: p.error('jitter and reordering require delay')
     if a.burst_loss and a.loss: p.error('choose random or burst loss')
-    if a.direct_carriers < 0 or a.direct_carriers > 10000 or not 1 <= a.direct_flows_per_carrier <= 8:
-        p.error('direct carriers must be 0..10000 and flows per carrier must be 1..8')
+    # The hold helper accepts its address list as one argument. Keep the
+    # generated IPv4 list below Linux's 128 KiB single-argument limit.
+    if not 0 <= a.direct_carriers <= 8000 or not 1 <= a.direct_flows_per_carrier <= 8:
+        p.error('direct carriers must be 0..8000 and flows per carrier must be 1..8')
     if not 0 <= a.direct_write_queue <= 1024 or (a.direct_write_queue and not a.dual_port):
         p.error('--direct-write-queue requires --dual-port and must be 0..1024')
     if a.direct_sweep and not a.direct_carriers:
