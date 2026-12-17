@@ -542,7 +542,8 @@ def main():
                 server=server.replace('network: {', f'network: {{tcp: {{local_flag: [{a.server_flag}], remote_flag: [{a.client_flag}]}}, ',1)
         if a.dual_port:
             direct_sessions = max(a.direct_carriers, 1)
-            direct_flows = direct_sessions * a.direct_flows_per_carrier
+            # Carrier setup briefly shares admission with the held TCP flows.
+            direct_stream_budget = direct_sessions * (a.direct_flows_per_carrier + 1)
             direct_network = ('{interface: spq-s, ipv4: {addr: "198.18.0.2:30000",'
                               ' router_mac: "02:00:00:00:00:03"}, tcp: {local_flag: [SA],'
                               ' remote_flag: [SA], profile: linux, handshake: false, framing: tls, padding: 32}}')
@@ -550,7 +551,7 @@ def main():
             if a.direct_write_queue:
                 direct_kcp['smux_write_queue'] = a.direct_write_queue
             direct_limits = (f'    incoming_sessions: {direct_sessions}\n'
-                             f'    incoming_streams: {direct_flows}\n') if a.direct_carriers else ''
+                             f'    incoming_streams: {direct_stream_budget}\n') if a.direct_carriers else ''
             direct_listener = (f'  - address: 198.18.0.2:30000\n'
                                f'{direct_limits}'
                                f'    packet_workers: {a.packet_workers or 2}\n'
