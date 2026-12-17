@@ -45,6 +45,8 @@ type Config struct {
 type Endpoint struct {
 	// Fixed incoming packet-worker count established before conversations are accepted.
 	PacketWorkers int `yaml:"packet_workers"`
+	// Assign accepted carriers to transmit sockets independently of capture fanout.
+	BalanceTransmit bool `yaml:"balance_transmit"`
 	// Nil enables endpoint adaptation; false preserves static link-control choices.
 	Adaptive *bool `yaml:"adaptive"`
 	// Optional listener budgets, shared by its packet workers.
@@ -289,7 +291,11 @@ func (e *Endpoint) prepare(listener bool) error {
 	if e.Network.Backend != "packet" && e.PacketWorkers != 1 {
 		return fmt.Errorf("%s backend requires packet_workers: 1", e.Network.Backend)
 	}
+	if e.BalanceTransmit && (!listener || e.PacketWorkers < 2) {
+		return fmt.Errorf("balance_transmit requires a packet listener with at least two workers")
+	}
 	e.KCP.PacketWorkers = e.PacketWorkers
+	e.KCP.BalanceTransmit = e.BalanceTransmit
 	e.KCP.SharedSource = e.SharedSource
 	if err := e.prepareRecoveryGrace(listener); err != nil {
 		return err

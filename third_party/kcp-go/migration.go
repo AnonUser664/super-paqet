@@ -82,7 +82,16 @@ func (l *Listener) MoveSession(s *UDPSession, remote net.Addr) error {
 	old.listener.clearOutgoing(s)
 	delete(old.listener.sessions, oldKey)
 	l.sessions[key] = s
-	s.route.Store(&sessionRoute{conn: l.conn, remote: remote, listener: l, platform: makePlatform(l.conn)})
+	route := &sessionRoute{conn: l.conn, remote: remote, listener: l}
+	if l.transmit != nil && l.transmit == old.listener.transmit {
+		route.conn, route.platform = old.conn, old.platform
+	} else {
+		if l.transmit != nil {
+			route.conn = l.transmit.next()
+		}
+		route.platform = makePlatform(route.conn)
+	}
+	s.route.Store(route)
 	l.hintOutgoing(s, remote)
 	s.routeMu.Unlock()
 	return nil

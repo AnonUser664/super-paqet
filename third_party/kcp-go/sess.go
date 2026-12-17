@@ -275,7 +275,12 @@ func newUDPSession(conv uint32, dataShards, parityShards int, l *Listener, conn 
 	sess.l = l
 	sess.block = block
 	sess.initPlatform()
-	sess.route.Store(&sessionRoute{conn: conn, remote: remote, listener: l, platform: sess.platform})
+	route := &sessionRoute{conn: conn, remote: remote, listener: l, platform: sess.platform}
+	if l != nil && l.transmit != nil {
+		route.conn = l.transmit.next()
+		route.platform = makePlatform(route.conn)
+	}
+	sess.route.Store(route)
 
 	// calculate additional header size introduced by encryption
 	switch block := sess.block.(type) {
@@ -1311,6 +1316,7 @@ type (
 		// Atomic pre-accept conversation ceiling limiting unknown-session allocation.
 		maxSessions  atomic.Int64
 		admission    *SessionAdmission
+		transmit     *TransmitPool
 		block        BlockCrypt     // block encryption
 		dataShards   int            // FEC data shard
 		parityShards int            // FEC parity shard
@@ -1728,14 +1734,15 @@ func ServeConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketCo
 // serveConn constructs listener state around a supplied packet connection and its explicit
 // ownership policy.
 func serveConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketConn, ownConn bool) (*Listener, error) {
-	return serveConversationConn(block, dataShards, parityShards, conn, ownConn, false, false, nil)
+	return serveConversationConn(block, dataShards, parityShards, conn, ownConn, false, false, nil, nil)
 }
 
 // serveConversationConn publishes immutable demultiplexing policy before the
 // receive goroutine starts. FEC-free packets already carry their conversation ID.
-func serveConversationConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketConn, ownConn, multi, dialOnly bool, admission *SessionAdmission) (*Listener, error) {
+func serveConversationConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketConn, ownConn, multi, dialOnly bool, admission *SessionAdmission, transmit *TransmitPool) (*Listener, error) {
 	l := new(Listener)
 	l.admission = admission
+	l.transmit = transmit
 	l.conn = conn
 	l.ownConn = ownConn
 	l.sessions = make(map[conversationKey]*UDPSession)

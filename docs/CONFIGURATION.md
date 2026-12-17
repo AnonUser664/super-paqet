@@ -135,6 +135,7 @@ Both use the same endpoint object. Some fields only affect outgoing peers.
 | `incoming_sessions` | 0 | Optional cap on incoming KCP carriers across all capture workers for this listener. Applies before carrier allocation. Zero uses existing process admission. |
 | `incoming_streams` | 0 | Optional cap on in-flight openings and live relays for this listener, including short control streams. Zero uses existing process admission. |
 | `packet_workers` | Listener `min(4, GOMAXPROCS)` for `packet`; otherwise 1 | Incoming packet workers, 1–64. A peer cannot use more than one; use multiple `sessions` for outgoing parallelism. Pcap requires 1. |
+| `balance_transmit` | `false` | For packet listeners with at least two workers, assign each accepted KCP carrier a transmit socket in round-robin order. Receive fanout still follows the kernel's flow hash. Changing this setting replaces the affected listener. |
 | `network` | Discovery plus defaults | Physical interface, source address, next-hop MAC, driver and outer flags. |
 | `kcp` | Defaults below | Reliability, windows, packet size, encryption aliases and mux ceilings. |
 

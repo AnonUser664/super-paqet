@@ -53,7 +53,7 @@ func Listen(cfg *conf.KCP, netCfg conf.Network) (tnet.Listener, error) {
 		return nil, fmt.Errorf("kcp: failed to create packetconn: %w", err)
 	}
 
-	l, err := servePacketConn(cfg, packetConn, kcp.NewSessionAdmission(cfg.ListenerSessions))
+	l, err := servePacketConn(cfg, packetConn, kcp.NewSessionAdmission(cfg.ListenerSessions), nil)
 	if err != nil {
 		packetConn.Close()
 		return nil, fmt.Errorf("kcp: failed to serve connection: %w", err)
@@ -97,8 +97,12 @@ func (l *Listener) Close() error {
 	if len(l.children) > 0 {
 		l.closeOnce.Do(func() {
 			close(l.done)
+			// A carrier can transmit on a sibling worker's socket.
 			for _, c := range l.children {
-				c.Close()
+				c.listener.Close()
+			}
+			for _, c := range l.children {
+				c.PacketConn.Close()
 			}
 			l.workers.Wait()
 		})
@@ -204,8 +208,16 @@ func listenFanout(cfg *conf.KCP, netCfg conf.Network) (tnet.Listener, error) {
 		group.children = append(group.children, &Listener{PacketConn: packet, cfg: cfg})
 	}
 	admission := kcp.NewSessionAdmission(cfg.ListenerSessions)
+	var transmit *kcp.TransmitPool
+	if cfg.BalanceTransmit {
+		writers := make([]net.PacketConn, len(group.children))
+		for i, child := range group.children {
+			writers[i] = child.PacketConn
+		}
+		transmit = kcp.NewTransmitPool(writers)
+	}
 	for _, child := range group.children {
-		l, err := servePacketConn(cfg, child.PacketConn, admission)
+		l, err := servePacketConn(cfg, child.PacketConn, admission, transmit)
 		if err != nil {
 			for _, c := range group.children {
 				if c.listener != nil {
@@ -245,8 +257,8 @@ func listenFanout(cfg *conf.KCP, netCfg conf.Network) (tnet.Listener, error) {
 
 // servePacketConn selects the explicit conversation-routing contract while
 // keeping the ordinary address/reset and FEC path unchanged by default.
-func servePacketConn(cfg *conf.KCP, packet *socket.PacketConn, admission *kcp.SessionAdmission) (*kcp.Listener, error) {
-	return kcp.ServeConnWithAdmission(cfg.Block, cfg.Dshard, cfg.Pshard, packet, cfg.SharedSource, admission)
+func servePacketConn(cfg *conf.KCP, packet *socket.PacketConn, admission *kcp.SessionAdmission, transmit *kcp.TransmitPool) (*kcp.Listener, error) {
+	return kcp.ServeWorkerConn(cfg.Block, cfg.Dshard, cfg.Pshard, packet, cfg.SharedSource, admission, transmit)
 }
 
 // PacketConnections exposes listener-owned worker sockets for telemetry, not ownership

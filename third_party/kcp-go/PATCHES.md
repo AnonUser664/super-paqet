@@ -90,3 +90,7 @@ They are not a production deployment.
 - Optional idle update suspension skips periodic full flushes on carriers
   without outstanding data, ACKs or window work. Writing or receiving data
   and reopening a receive window schedule the next flush when needed.
+
+- Raw listener workers can share a transmit pool across capture sockets. Each
+  accepted carrier keeps the writer assigned at creation, including when its
+  receive ownership moves within the same pool.

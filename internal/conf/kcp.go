@@ -34,7 +34,8 @@ type KCP struct {
 	// Prepared receive-window adaptation choice, not another YAML input.
 	AdaptiveBuffers bool `yaml:"-"`
 	// Fixed incoming packet-worker count established before conversations are accepted.
-	PacketWorkers int `yaml:"-"`
+	PacketWorkers   int  `yaml:"-"`
+	BalanceTransmit bool `yaml:"-"`
 	// Prepared listener conversation admission ceiling; outgoing pool limits belong to Endpoint.
 	MaxSessions      int `yaml:"-"`
 	ListenerSessions int `yaml:"-"`

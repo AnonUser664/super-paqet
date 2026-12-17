@@ -73,6 +73,8 @@ def main():
     p.add_argument('--server-cpus', default='', help='optional comma-separated CPU affinity for backend tunnels')
     p.add_argument('--workload-cpus', default='', help='optional comma-separated CPU affinity for generators/targets/profilers')
     p.add_argument('--packet-workers',type=int,help='explicit backend capture worker count for matched deployment tests')
+    p.add_argument('--server-balance-transmit', action='store_true',
+                   help='distribute carriers across server transmit workers independently of capture fanout')
     p.add_argument('--conversation-listener', action='store_true', help='retain the deployed conversation-aware listener with separate client source ports')
     p.add_argument('--client-flag', default='PA', help='client outer packet flags (use S for the deployed profile)')
     p.add_argument('--server-flag', default='PA', help='backend outer packet flags')
@@ -207,6 +209,9 @@ def main():
             if len(set(cpus)) != len(cpus) or not set(cpus) <= os.sched_getaffinity(0):
                 p.error('CPU affinity must contain distinct currently available CPU IDs')
     if a.packet_workers is not None and not 1<=a.packet_workers<=64:p.error('packet workers must be 1..64')
+    if a.server_balance_transmit and (not a.enterprise or a.backend != 'packet' or
+                                      not a.packet_workers or a.packet_workers < 2):
+        p.error('--server-balance-transmit requires an enterprise packet listener with at least two workers')
     if a.backend == 'udp' and (not a.enterprise or a.path_recovery or any(a.fec) or
                                a.socket_buffer_mib or a.packet_workers not in (None, 1) or a.capture):
         p.error('UDP fixture requires enterprise, one socket worker, and no raw capture, recovery, FEC or socket-buffer overrides')
@@ -536,6 +541,8 @@ def main():
                     if role == 'client': client += 'limits: '+json.dumps(limits)+'\n'
                     else: server += 'limits: '+json.dumps(limits)+'\n'
             if a.conversation_listener and not a.shared_source:server=server.replace('  - address:', '  - shared_source: true\n    address:')
+            if a.server_balance_transmit:
+                server = server.replace('    network: ', '    balance_transmit: true\n    network: ', 1)
             if a.packet_workers is not None:
                 # Every generated listener has a network field. Its address
                 # can start the YAML list item or follow another setting.
@@ -800,7 +807,8 @@ while not stop.is_set():
                 time.sleep(.25)
         if a.iperf:
             iperf = str(ROOT/'build/iperf-local/bin/iperf3')
-            cases = [(name,flags,False) for name,flags in [('upload',[]),('download',['-R']),('bidirectional',[])] if name in a.iperf_directions]
+            direction_flags = {'upload': [], 'download': ['-R'], 'bidirectional': []}
+            cases = [(name, direction_flags[name], False) for name in dict.fromkeys(a.iperf_directions)]
             if a.direct_iperf:
                 cases += [('direct-upload',[],True),('direct-download',['-R'],True),('direct-udp',['-u','-b',f'{a.rate_mbit or 1000}M','-l','1400'],True)]
             for name,flags,direct in cases:
