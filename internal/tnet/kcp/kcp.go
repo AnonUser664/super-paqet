@@ -22,6 +22,9 @@ func aplConf(conn *kcp.UDPSession, cfg *conf.KCP) error {
 	}
 	conn.SetACKTimestamps(cfg.ACKTimestamps == nil || *cfg.ACKTimestamps)
 	conn.SetStreamMode(true)
+	if cfg.PauseIdleUpdates {
+		conn.PauseIdleUpdates()
+	}
 	conn.SetDSCP(46)
 	return nil
 }

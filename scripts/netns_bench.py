@@ -115,6 +115,8 @@ def main():
     p.add_argument('--direct-carriers', type=int, default=0,
                    help='open distinct one-carrier raw TCP peers on the second server port')
     p.add_argument('--direct-sweep', action='store_true', help='verify each held customer stream during the load')
+    p.add_argument('--direct-pause-idle-updates', action='store_true',
+                   help='suspend KCP timers on idle carriers on the direct server port')
     p.add_argument('--direct-write-queue', type=int, default=0,
                    help='outgoing smux queue length on the direct server port')
     p.add_argument('--dual-port', action='store_true',
@@ -226,6 +228,8 @@ def main():
         p.error('direct carriers must be 0..8000 and flows per carrier must be 1..8')
     if not 0 <= a.direct_write_queue <= 1024 or (a.direct_write_queue and not a.dual_port):
         p.error('--direct-write-queue requires --dual-port and must be 0..1024')
+    if a.direct_pause_idle_updates and not a.dual_port:
+        p.error('--direct-pause-idle-updates requires --dual-port')
     if a.direct_sweep and not a.direct_carriers:
         p.error('--direct-sweep requires --direct-carriers')
     if a.direct_carriers and (not a.dual_port or not a.bridge):
@@ -552,6 +556,8 @@ def main():
             direct_kcp = {'block': 'aes-128-gcm'}
             if a.direct_write_queue:
                 direct_kcp['smux_write_queue'] = a.direct_write_queue
+            if a.direct_pause_idle_updates:
+                direct_kcp['pause_idle_updates'] = True
             direct_limits = (f'    incoming_sessions: {direct_sessions}\n'
                              f'    incoming_streams: {direct_stream_budget}\n') if a.direct_carriers else ''
             direct_listener = (f'  - address: 198.18.0.2:30000\n'

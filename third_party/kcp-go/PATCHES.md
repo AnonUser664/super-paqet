@@ -86,3 +86,7 @@ They are not a production deployment.
   allocation and follows carrier lifetime across worker migration within one
   listener. Closing an admission-enabled listener releases its remaining
   carriers, including pending accepts.
+
+- Optional idle update suspension skips periodic full flushes on carriers
+  without outstanding data, ACKs or window work. Writing or receiving data
+  and reopening a receive window schedule the next flush when needed.

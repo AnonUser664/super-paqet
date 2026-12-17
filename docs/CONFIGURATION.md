@@ -511,6 +511,7 @@ paqet defaults. Recovery configurations intentionally override many of them.
 | `smuxktimeout` | 30 | Idle/no-inbound-traffic keepalive timeout, integer seconds. |
 | `smux_recovery_grace` | 0 | Extra negotiated carrier recovery budget, **integer seconds**, 0–120. Disabled by default; requirements and costs below. |
 | `smux_keepalive_jitter_ms` | 0 | Optional +/- millisecond jitter on each smux keepalive interval; must be nonnegative and smaller than both the interval and the timeout minus the interval, expressed in milliseconds. |
+| `pause_idle_updates` | `false` | Skip periodic KCP flushes while a carrier has no outstanding data, ACKs or window probes. Protocol work rearms the normal update timer. Useful on listeners with many mostly idle carriers. |
 | `small_write_flush` | 0 | Immediate-flush exception for logical KCP writes at or below this byte threshold, 0–65535. Keeps the selected preset's bulk batching and ACK policy. Zero disables it. May be reloaded in place. |
 | `write_batch_ms` | 20 | Paced data-frame batching-time ceiling, effective 1–1000 ms. |
 | `ack_delay_max_ms` | 20 | Adaptive ACK delay ceiling, effective 1–20 ms. |

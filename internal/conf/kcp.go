@@ -20,6 +20,8 @@ type KCP struct {
 	// Flushes bounded small logical writes immediately even when bulk batching
 	// is enabled. Zero retains the chosen preset's original write behavior.
 	SmallWriteFlush int `yaml:"small_write_flush"`
+	// Suspend periodic updates while an established carrier has no protocol work.
+	PauseIdleUpdates bool `yaml:"pause_idle_updates"`
 	// Maximum adaptive ACK deferral in milliseconds, separate from the chosen live delay.
 	ACKDelayMaxMS int `yaml:"ack_delay_max_ms"`
 	// Optional expedited cumulative credit; nil selects the default and reliable updates remain

@@ -181,5 +181,6 @@ Compare a VPS-only run, an idle second listener, and matching customer counts
 with the default or smaller send queue. The fixture verifies all requested
 customer flows at establishment and after the VPS workloads. `--direct-sweep`
 also checks each flow during the hold. Compare directional received goodput,
-server RSS/CPU, and cleanup. These short, mostly idle holds do not represent
-thousands of simultaneously busy customer devices.
+server RSS/CPU, and cleanup. Add `--direct-pause-idle-updates` in a separate
+run to measure the customer port's idle timer behavior. Qualify sustained
+active-device capacity with a longer, heavier mixed workload.

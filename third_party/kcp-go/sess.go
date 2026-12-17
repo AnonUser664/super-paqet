@@ -147,6 +147,8 @@ type (
 		// Next shared protocol callback deadline; superseded wakes must not create duplicate timer
 		// chains.
 		updateDue time.Time
+		// Allows an idle session to leave the scheduler until new protocol work arrives.
+		pauseIdleUpdates bool
 		// Marks batched input so feedback can coalesce safely before the batch ends.
 		batchACK atomic.Bool
 		// Counts locally rejected queued output separately from network loss.
@@ -364,6 +366,7 @@ RESET_TIMER:
 	for {
 		s.mu.Lock()
 		if n, available := s.readAvailable(b); available {
+			s.resumeUpdateLocked() // A drained receive window can need a window update.
 			s.mu.Unlock()
 			atomic.AddUint64(&DefaultSnmp.BytesReceived, uint64(n))
 			return n, nil
@@ -507,6 +510,7 @@ RESET_TIMER:
 				s.kcp.flush(IKCP_FLUSH_NEW)
 				s.schedulePacingLocked()
 			}
+			s.resumeUpdateLocked()
 			s.mu.Unlock()
 			atomic.AddUint64(&DefaultSnmp.BytesSent, uint64(n))
 			return n, nil
@@ -954,7 +958,7 @@ func (s *UDPSession) update() {
 	case <-s.die:
 	default:
 		s.mu.Lock()
-		if time.Now().Before(s.updateDue) {
+		if s.updateDue.IsZero() || time.Now().Before(s.updateDue) {
 			s.mu.Unlock()
 			return // An earlier wake superseded this queued periodic callback.
 		}
@@ -963,8 +967,12 @@ func (s *UDPSession) update() {
 		if waitsnd < int(s.kcp.snd_wnd) {
 			s.notifyWriteEvent()
 		}
-		s.updateDue = time.Now().Add(time.Duration(interval) * time.Millisecond)
-		SystemTimedSched.Put(s.update, s.updateDue)
+		if s.pauseIdleUpdates && !s.kcp.needsUpdate(waitsnd) {
+			s.updateDue = time.Time{}
+		} else {
+			s.updateDue = time.Now().Add(time.Duration(interval) * time.Millisecond)
+			SystemTimedSched.Put(s.update, s.updateDue)
+		}
 		s.mu.Unlock()
 	}
 }
@@ -1249,6 +1257,7 @@ func (s *UDPSession) kcpInput(data []byte) {
 			atomic.AddUint64(&DefaultSnmp.KCPInErrors, kcpInErrors)
 		}
 		s.schedulePacingLocked()
+		s.resumeUpdateLocked()
 	case typeOOB:
 		if len(data) < fecHeaderSizePlus2+convSize {
 			atomic.AddUint64(&DefaultSnmp.InErrs, 1)
@@ -1282,6 +1291,7 @@ func (s *UDPSession) kcpInput(data []byte) {
 			s.notifyWriteEvent()
 		}
 		s.schedulePacingLocked()
+		s.resumeUpdateLocked()
 		return
 	}
 }
