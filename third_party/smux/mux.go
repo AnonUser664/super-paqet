@@ -71,6 +71,10 @@ type Config struct {
 	// will be closed if no data has arrived
 	KeepAliveTimeout time.Duration
 
+	// WriteQueue limits each stage of the outgoing frame queue. Zero uses
+	// the default. Small queues reduce retained memory for low-fanout carriers.
+	WriteQueue int
+
 	// MaxFrameSize is used to control the maximum
 	// frame size to sent to the remote
 	MaxFrameSize int
@@ -102,6 +106,9 @@ func DefaultConfig() *Config {
 
 // VerifyConfig is used to verify the sanity of configuration
 func VerifyConfig(config *Config) error {
+	if config.WriteQueue < 0 || config.WriteQueue > maxShaperSize {
+		return fmt.Errorf("write queue must be between 0 and %d", maxShaperSize)
+	}
 	if config.RecoveryGrace < 0 || config.RecoveryGrace > 2*time.Minute {
 		return errors.New("recovery grace must be between zero and two minutes")
 	}

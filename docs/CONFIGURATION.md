@@ -132,6 +132,8 @@ Both use the same endpoint object. Some fields only affect outgoing peers.
 | `source_ports` | Optional list, empty | Peer-only ordered distinct ports, 1–65535, at most 256. Carrier i reserves entry i. Requires port 0 in the network address. Initial and maximum session counts cannot exceed the list. With a list, initial defaults to `min(list length, 8, max(2, GOMAXPROCS))`, maximum to list length. |
 | `shared_source` | Boolean, `false` | Both listener and peer opt into independent KCP conversations on one peer source tuple. Permits multiple `sessions` with a fixed source port. Uses one physical receive socket/encoder/reservation per peer pool, distinct KCP/mux queues and schedules per lane. Requires FEC disabled and no `source_ports` list. Changing it replaces that endpoint. |
 | `path_recovery` | Disabled | Optional verified source-tuple recovery for outgoing peers; details below. |
+| `incoming_sessions` | 0 | Optional cap on incoming KCP carriers across all capture workers for this listener. Applies before carrier allocation. Zero uses existing process admission. |
+| `incoming_streams` | 0 | Optional cap on in-flight openings and live relays for this listener, including short control streams. Zero uses existing process admission. |
 | `packet_workers` | Listener `min(4, GOMAXPROCS)` for `packet`; otherwise 1 | Incoming packet workers, 1–64. A peer cannot use more than one; use multiple `sessions` for outgoing parallelism. Pcap requires 1. |
 | `network` | Discovery plus defaults | Physical interface, source address, next-hop MAC, driver and outer flags. |
 | `kcp` | Defaults below | Reliability, windows, packet size, encryption aliases and mux ceilings. |
@@ -502,6 +504,7 @@ paqet defaults. Recovery configurations intentionally override many of them.
 | `block` | Selected encryption mode | Highest-priority encryption alias. |
 | `enc` | Empty | Lower-priority encryption alias described above. |
 | `key` | Rejected | Use endpoint `key`/`key_env`. |
+| `smux_write_queue` | 0 | Local outgoing smux queue size per carrier in frames, 1–1024. Zero uses 1024. A smaller queue reduces memory when a carrier has few concurrent streams. |
 | `smuxbuf` | 33554432 | Aggregate smux receive budget per carrier, bytes. |
 | `streambuf` | 16777216 | Per-stream advertised receive-window ceiling, bytes. |
 | `smuxkalive` | 2 | Keepalive interval, **integer seconds**. |
@@ -656,6 +659,14 @@ reordering level or delay. These are final-review decisions, not completed claim
 | `open_timeout` | `10s` | Overall opening deadline; positive duration. The ownership release includes SYN submission in this budget. |
 | `dial_timeout` | `5s` | Remote target dial deadline; positive and less than `open_timeout`. |
 | `udp_idle` | `60s` | UDP flow inactivity/read deadlines; positive duration. |
+
+On a two-port server, set the customer port's `incoming_sessions` and
+`incoming_streams` so the process-wide limits still have room for the VPS
+carriers and peak VPS application traffic. Limits on individual ports are
+ceilings. Budget CPU, memory and link bandwidth across both ports as well.
+Use separate endpoint keys and leave the VPS mux queue at its existing size
+when trying a smaller `smux_write_queue` on the customer port. Changing an
+incoming limit or the mux queue replaces only the affected listener.
 
 In the reconnect candidate, resolution, local dial and setup failures start a
 per-carrier cooldown of 100 ms that doubles up to 5 s. Successful setup clears

@@ -90,3 +90,8 @@ delivery, cancellation and deadlines.
   interval while preserving the fixed deadline behavior when jitter is zero.
   Zero remains the upstream-compatible default; configuration validates that
   jitter is non-negative and smaller than the interval.
+
+- An optional local write-queue size lets low-fanout carriers use a smaller
+  per-session sender queue. The default remains 1024 entries and the wire
+  protocol is unchanged. Small queues notify the sender when the shaper
+  reaches capacity, including below the normal notification threshold.

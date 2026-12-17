@@ -112,6 +112,15 @@ def main():
     p.add_argument('--block', default='aes-128-gcm')
     p.add_argument('--fec',type=int,nargs=2,default=[0,0],metavar=('DATA','PARITY'))
     p.add_argument('--iperf', action='store_true')
+    p.add_argument('--direct-carriers', type=int, default=0,
+                   help='open distinct one-carrier raw TCP peers on the second server port')
+    p.add_argument('--direct-sweep', action='store_true', help='verify each held customer stream during the load')
+    p.add_argument('--direct-write-queue', type=int, default=0,
+                   help='outgoing smux queue length on the direct server port')
+    p.add_argument('--dual-port', action='store_true',
+                   help='enable the second raw TCP listener and separate admission budgets')
+    p.add_argument('--direct-flows-per-carrier', type=int, default=2,
+                   help='number of held TCP flows on each direct KCP carrier')
     p.add_argument('--iperf-rate-mbit', type=int, default=0, help='aggregate TCP offered rate per direction; divided across parallel streams, zero is unlimited')
     p.add_argument('--pinned-lanes', action='store_true', help='use one peer per carrier and pin equal iperf streams to each; excludes pool-placement variance')
     p.add_argument('--iperf-directions', nargs='+', choices=['upload','download','bidirectional'], default=['upload','download','bidirectional'])
@@ -211,6 +220,17 @@ def main():
     if any(not 0<=x<=100 for x in [a.loss,a.reorder,*(a.burst_loss or [])]): p.error('percentages must be within 0..100')
     if (a.jitter_ms or a.reorder) and not a.delay_ms: p.error('jitter and reordering require delay')
     if a.burst_loss and a.loss: p.error('choose random or burst loss')
+    if a.direct_carriers < 0 or a.direct_carriers > 10000 or not 1 <= a.direct_flows_per_carrier <= 8:
+        p.error('direct carriers must be 0..10000 and flows per carrier must be 1..8')
+    if not 0 <= a.direct_write_queue <= 1024 or (a.direct_write_queue and not a.dual_port):
+        p.error('--direct-write-queue requires --dual-port and must be 0..1024')
+    if a.direct_sweep and not a.direct_carriers:
+        p.error('--direct-sweep requires --direct-carriers')
+    if a.direct_carriers and (not a.dual_port or not a.bridge):
+        p.error('--direct-carriers requires --dual-port and --bridge to isolate the client generators')
+    if a.dual_port and (not a.enterprise or a.backend != 'packet' or not a.iperf or a.ipv6 or
+                        a.functional or a.restart or a.direct_iperf or a.pinned_lanes):
+        p.error('--dual-port requires the IPv4 enterprise packet iperf fixture')
     if a.direct_iperf and not a.iperf: p.error('--direct-iperf requires --iperf')
     if a.pinned_lanes and (not a.enterprise or not a.iperf or a.shared_source or a.functional or a.hold or a.direct_iperf or a.workers % a.sessions):
         p.error('pinned-lanes requires enterprise independent-source iperf, divisible workers and no functional/hold/direct fixture')
@@ -223,9 +243,12 @@ def main():
     bench = (ROOT / a.benchmark_helper).resolve()
     if not bench.is_file() or not os.access(bench, os.X_OK):
         p.error('benchmark-helper must name an executable file')
-    resource.setrlimit(resource.RLIMIT_NOFILE, (500000, 500000))
+    _, nofile_hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    nofile_soft = 500000 if nofile_hard == resource.RLIM_INFINITY else min(500000, nofile_hard)
+    resource.setrlimit(resource.RLIMIT_NOFILE, (nofile_soft, nofile_hard))
     out = ROOT / a.output
     out.mkdir(parents=True, exist_ok=True)
+    (out/'arguments.json').write_text(json.dumps(vars(a), indent=2)+'\n')
     c, s = f'spq-c-{os.getpid()}', f'spq-s-{os.getpid()}'
     procs, files, namespaces, tunnel_procs, expected_killed = [], [], [], [], set()
     backlog_path=Path('/proc/sys/net/core/netdev_max_backlog')
@@ -235,6 +258,7 @@ def main():
     schedule_threads=[]
     schedule_errors=[]
     shaping=[]
+    direct_rules = []
     # ns: Execute inside the owned test namespace; target changes must not alter unrelated host
     # networking.
     def ns(n, *args):
@@ -252,7 +276,7 @@ def main():
         if affinity: args=('taskset', '-c', affinity, *args)
         proc = subprocess.Popen(['ip', 'netns', 'exec', n, *args], stdout=f, stderr=subprocess.STDOUT)
         procs.append(proc)
-        if name in ('target','server','client'): tracked[name]=proc
+        if name in ('target','server','client','direct-client'): tracked[name]=proc
         if name=='restarted-server': tracked['server']=proc
         if name in ('server','client','second-client','restarted-server'): tunnel_procs.append(proc)
         return proc
@@ -304,6 +328,7 @@ def main():
         if a.enterprise:
             ns(s,'iptables','-A','INPUT','-p','udp','--dport','31111','-j','DROP')
         host_c,host_s=f'sc{os.getpid()}',f'ss{os.getpid()}'
+        direct_ns = f'spq-d-{os.getpid()}'
         if a.bridge:
             router=f'spq-r-{os.getpid()}'
             run('ip','netns','add',router);namespaces.append(router)
@@ -318,6 +343,36 @@ def main():
             for dev in ('spq-rc','spq-rs'):
                 ns(router,'ip','link','set',dev,'master','br0')
                 ns(router,'ip','link','set',dev,'up')
+            if a.direct_carriers:
+                # Separate the generators at L2. VPS packets must not traverse
+                # thousands of capture filters in the customer client namespace.
+                run('ip', 'netns', 'add', direct_ns)
+                namespaces.append(direct_ns)
+                host_d, host_rd = f'sd{os.getpid()}', f'rd{os.getpid()}'
+                run('ip', 'link', 'add', host_d, 'type', 'veth', 'peer', 'name', host_rd)
+                run('ip', 'link', 'set', host_d, 'netns', direct_ns)
+                run('ip', 'link', 'set', host_rd, 'netns', router)
+                ns(router, 'ip', 'link', 'set', host_rd, 'master', 'br0')
+                ns(router, 'ip', 'link', 'set', host_rd, 'up')
+                ns(direct_ns, 'ip', 'link', 'set', 'lo', 'up')
+                ns(direct_ns, 'ip', 'link', 'set', host_d, 'name', 'spq-d')
+                ns(direct_ns, 'ip', 'link', 'set', 'spq-d', 'address', '02:00:00:00:00:03', 'mtu', str(a.mtu))
+                ns(direct_ns, 'ip', 'addr', 'add', '198.18.0.3/24', 'dev', 'spq-d')
+                ns(direct_ns, 'ip', 'link', 'set', 'spq-d', 'up')
+                # The generator stands in for many devices. Install one
+                # scoped rule per hook instead of thousands of journals in it.
+                ports = f'50000:{50000+a.direct_carriers-1}'
+                incoming = ['-p', 'tcp', '-s', '198.18.0.2', '--sport', '30000',
+                            '-d', '198.18.0.3', '--dport', ports]
+                outgoing = ['-p', 'tcp', '-s', '198.18.0.3', '--sport', ports,
+                            '-d', '198.18.0.2', '--dport', '30000']
+                for table, chain, match in (
+                    ('raw', 'PREROUTING', incoming + ['-j', 'NOTRACK']),
+                    ('raw', 'OUTPUT', outgoing + ['-j', 'NOTRACK']),
+                    ('mangle', 'OUTPUT', outgoing + ['--tcp-flags', 'RST', 'RST', '-j', 'DROP']),
+                ):
+                    ns(direct_ns, 'iptables', '-t', table, '-A', chain, *match)
+                    direct_rules.append((table, chain, match))
         else:
             run('ip','link','add',host_c,'type','veth','peer','name',host_s)
         run('ip','link','set',host_c,'netns',c)
@@ -485,6 +540,41 @@ def main():
             else:
                 client=client.replace('network: {', f'network: {{tcp: {{local_flag: [{a.client_flag}], remote_flag: [{a.server_flag}]}}, ',-1 if a.pinned_lanes else 1)
                 server=server.replace('network: {', f'network: {{tcp: {{local_flag: [{a.server_flag}], remote_flag: [{a.client_flag}]}}, ',1)
+        if a.dual_port:
+            direct_sessions = max(a.direct_carriers, 1)
+            direct_flows = direct_sessions * a.direct_flows_per_carrier
+            direct_network = ('{interface: spq-s, ipv4: {addr: "198.18.0.2:30000",'
+                              ' router_mac: "02:00:00:00:00:03"}, tcp: {local_flag: [SA],'
+                              ' remote_flag: [SA], profile: linux, handshake: false, framing: tls, padding: 32}}')
+            direct_kcp = {'block': 'aes-128-gcm'}
+            if a.direct_write_queue:
+                direct_kcp['smux_write_queue'] = a.direct_write_queue
+            direct_limits = (f'    incoming_sessions: {direct_sessions}\n'
+                             f'    incoming_streams: {direct_flows}\n') if a.direct_carriers else ''
+            direct_listener = (f'  - address: 198.18.0.2:30000\n'
+                               f'{direct_limits}'
+                               f'    packet_workers: {a.packet_workers or 2}\n'
+                               f'    key: direct-fixture-key\n'
+                               f'    kcp: {json.dumps(direct_kcp)}\n'
+                               f'    network: {direct_network}\n')
+            server = server.replace('metrics:', direct_listener + 'metrics:', 1)
+            if '\nlimits: ' not in server:
+                server += 'limits: {}\n'
+            server = re.sub(r'^limits: (.*)$', lambda m: 'limits: ' + json.dumps({
+                **json.loads(m[1]), 'sessions': max(1024, direct_sessions + a.max_sessions),
+            }), server, flags=re.MULTILINE)
+            if a.direct_carriers:
+                peer_network = direct_network.replace('spq-s', 'spq-d').replace(
+                    '198.18.0.2:30000', '198.18.0.3:0').replace('00:00:03"', '00:00:02"')
+                direct = 'firewall: false\npeers:\n' + ''.join(
+                    f'  direct{i}:\n    address: 198.18.0.2:30000\n'
+                    f'    key: direct-fixture-key\n    sessions: 1\n    max_sessions: 1\n    source_ports: [{50000+i}]\n'
+                    f'    kcp: {{block: aes-128-gcm}}\n    network: {peer_network}\n'
+                    for i in range(a.direct_carriers))
+                direct += 'forwards:\n' + ''.join(
+                    f'  - {{listen: "127.0.0.1:{40000+i}", peer: direct{i}, target: "127.0.0.1:18099"}}\n'
+                    for i in range(a.direct_carriers))
+                (out/'direct-client.yaml').write_text(direct)
         (out/'client.yaml').write_text(client); (out/'server.yaml').write_text(server)
         if a.socket_buffer_mib:
             client = client.replace('network: {',f'network: {{pcap: {{sockbuf: {a.socket_buffer_mib<<20}}}, ',1)
@@ -573,7 +663,7 @@ while not stop.is_set():
             return spawn(c, 'rtt-'+mode, sys.executable, str(ROOT/'scripts/paired_rtt.py'),
                          str(a.rtt_pairs), str(a.duration))
 
-        def wait_for_idle(label):
+        def wait_for_idle(label, server_active=0):
             idle_started = time.monotonic()
             # A finished load generator does not imply its buffered
             # tunnel data has drained, especially on asymmetric links.
@@ -584,7 +674,8 @@ while not stop.is_set():
                     (out/(side+'-'+label+'-metrics.txt')).write_text(metrics)
                     values = [int(line.rsplit(' ',1)[1]) for line in metrics.splitlines() if line.startswith('super_paqet_session_pending{')]
                     active = next(int(line.split()[1]) for line in metrics.splitlines() if line.startswith('super_paqet_active_connections '))
-                    idle = idle and active==0 and all(value<=2 for value in values)
+                    expected_active = server_active if side == 'server' else 0
+                    idle = idle and active == expected_active and all(value <= 2 for value in values)
                 if idle: break
                 if time.monotonic()-idle_started>30: raise TimeoutError('previous tunnel workload did not drain')
                 time.sleep(.25)
@@ -666,13 +757,45 @@ while not stop.is_set():
                     # Preserve the immediate sample above and require both endpoints
                     # to drain before terminating either tunnel process.
                     reports.append({'hold_drain_seconds': wait_for_idle('hold-drained')})
+        direct_load = None
+        if a.direct_carriers:
+            spawn(s, 'direct-target', str(bench), '-mode', 'hold-serve', '-addr', ':18099')
+            direct_client = spawn(direct_ns, 'direct-client', binary, 'run', '-c', str(out/'direct-client.yaml'))
+            addresses = ','.join(f'127.0.0.1:{40000+i}' for i in range(a.direct_carriers))
+            direct_count = a.direct_carriers * a.direct_flows_per_carrier
+            # Retain all direct TCP streams through the VPS workloads. The
+            # fixture still verifies every direct flow before claiming success.
+            hold_seconds = len(a.iperf_directions) * (a.duration + a.warmup + 6) + 10
+            direct_log = out/'direct-load.log'
+            deadline = time.monotonic() + a.ramp_timeout
+            while True:
+                if ns(direct_ns, 'ss', '-Hltn', 'sport', '=', f':{40000+a.direct_carriers-1}').stdout:
+                    break
+                if direct_client.poll() is not None or time.monotonic() > deadline:
+                    raise RuntimeError('direct client did not initialize all forwarding sockets')
+                time.sleep(.25)
+            sweep = ['-hold-sweep'] if a.direct_sweep else []
+            direct_load = spawn(direct_ns, 'direct-load', str(bench), '-mode', 'hold', '-addr', addresses,
+                                '-connections', str(direct_count), '-workers', str(min(a.workers*4, direct_count)),
+                                '-duration', f'{hold_seconds}s', *sweep)
+            while True:
+                sample()
+                rows = direct_log.read_text().splitlines()
+                if rows and rows[0].startswith('{'):
+                    ready = json.loads(rows[0])
+                    if ready['connections'] != direct_count or ready['errors']:
+                        raise RuntimeError(f'direct-carrier establishment: {ready}')
+                    break
+                if direct_load.poll() is not None or time.monotonic() > deadline:
+                    raise RuntimeError('direct-carrier load failed during ramp; inspect direct-load.log')
+                time.sleep(.25)
         if a.iperf:
             iperf = str(ROOT/'build/iperf-local/bin/iperf3')
             cases = [(name,flags,False) for name,flags in [('upload',[]),('download',['-R']),('bidirectional',[])] if name in a.iperf_directions]
             if a.direct_iperf:
                 cases += [('direct-upload',[],True),('direct-download',['-R'],True),('direct-udp',['-u','-b',f'{a.rate_mbit or 1000}M','-l','1400'],True)]
             for name,flags,direct in cases:
-                idle_wait = wait_for_idle('iperf-'+name+'-ready') if a.enterprise else 0
+                idle_wait = wait_for_idle('iperf-'+name+'-ready', direct_count if direct_load else 0) if a.enterprise else 0
                 # iperf3 --bidir chooses roles by accept order, which independent
                 # proxied TCP opens cannot guarantee. Two concurrent one-way
                 # tests on separate targets identify direction unambiguously.
@@ -723,6 +846,8 @@ while not stop.is_set():
                         sampled = True
                     if time.monotonic()>deadline: raise TimeoutError('iperf3 timed out')
                     time.sleep(.25)
+                if direct_load is not None and direct_load.poll() is not None:
+                    raise RuntimeError('direct holds ended during the VPS workload')
                 for proc, (label, _, _, _) in zip(iperf_clients, specs):
                     if proc.returncode:
                         raise RuntimeError(f'iperf3 client {label} exited {proc.returncode}; inspect iperf-{label}.log')
@@ -774,6 +899,19 @@ while not stop.is_set():
             (out/'wire.txt').write_text(decoded)
             rules = ns(s,'iptables-save','-c').stdout
             (out/'firewall-during.txt').write_text(rules)
+        if direct_load is not None:
+            deadline = time.monotonic() + hold_seconds + 120
+            while direct_load.poll() is None:
+                if time.monotonic() > deadline:
+                    raise TimeoutError('direct-carrier verification did not finish')
+                sample()
+                time.sleep(.25)
+            direct_reports = [json.loads(line) for line in direct_log.read_text().splitlines()]
+            if direct_load.returncode:
+                raise RuntimeError('direct-carrier load failed')
+            verify_hold_reports(direct_reports, direct_count, False, a.direct_sweep)
+            reports.append({'direct_carriers': a.direct_carriers, 'held_flows': direct_count,
+                            'verification': direct_reports})
         if schedule_errors:raise RuntimeError('link schedule failed: '+str(schedule_errors))
         report = {'parameters':vars(a),'results':reports,'processes':peaks,'kernel':os.uname().release,'binary_sha256':running_sha,'benchmark_helper_sha256':hashlib.sha256(bench.read_bytes()).hexdigest(), 'benchmark_helper_path':str(bench)}
         for n in namespaces:
@@ -803,6 +941,8 @@ while not stop.is_set():
         for f in files: f.close()
         cleanup = {'process_exit_codes':[p.returncode for p in procs], 'firewall_clean':True}
         try:
+            for table, chain, match in reversed(direct_rules):
+                ns(direct_ns, 'iptables', '-t', table, '-D', chain, *match)
             if a.enterprise:
                 for n in namespaces:
                     rules = ns(n,'iptables-save').stdout

@@ -156,3 +156,30 @@ For the 200,000-connection experiment the relevant arguments were
 `--hold 200000 --connection-limit 210000 --workers 64 --duration 180 --mixed --hold-sweep --rtt-pairs 3 --ramp-timeout 360`.
 Allow enough time for the ramp, complete hold and final verification. Record
 swap activity and the actual tunnel and helper hashes when comparing runs.
+
+## VPS bulk with independent customer carriers
+
+The dual-port fixture runs one Linux server process with two raw TCP listeners.
+The VPS port uses the regular multi-carrier iperf workload. The customer port
+uses AES-128-GCM and distinct source ports, one KCP conversation per
+generated client. A separate client namespace and a bridge isolate generator
+capture from VPS traffic while both ports receive on the same server interface.
+
+With the candidate and benchmark helper built, use a fresh output directory
+for each case. Apply the same durations, CPU placement, flags, and bridge
+topology to each comparison.
+
+```sh
+python3 scripts/with_test_lock.py -- sudo python3 scripts/netns_bench.py \
+  --bridge --dual-port --direct-carriers 1024 --direct-flows-per-carrier 2 \
+  --direct-sweep --direct-write-queue 32 --sessions 4 --packet-workers 2 \
+  --iperf --iperf-directions upload download --workers 16 --duration 8 \
+  --warmup 2 --output build/bench-two-port-1024
+```
+
+Compare a VPS-only run, an idle second listener, and matching customer counts
+with the default or smaller send queue. The fixture verifies all requested
+customer flows at establishment and after the VPS workloads. `--direct-sweep`
+also checks each flow during the hold. Compare directional received goodput,
+server RSS/CPU, and cleanup. These short, mostly idle holds do not represent
+thousands of simultaneously busy customer devices.

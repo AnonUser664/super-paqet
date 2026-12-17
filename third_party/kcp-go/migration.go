@@ -51,6 +51,9 @@ func (l *Listener) MoveSession(s *UDPSession, remote net.Addr) error {
 	if old.listener == nil || !old.listener.multiConversation || !l.multiConversation || s.isClosed() || remote == nil {
 		return fmt.Errorf("conversation migration unsupported or closed")
 	}
+	if old.listener.admission != l.admission {
+		return fmt.Errorf("conversation migration crosses admission budgets")
+	}
 	for _, owner := range []*Listener{old.listener, l} {
 		select {
 		case <-owner.die:

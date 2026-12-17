@@ -81,3 +81,8 @@ They are not a production deployment.
 * The internal FIFO queues advance an index with a wraparound comparison.
   Capacity can grow to non-power-of-two sizes. Negative discards remove zero
   elements. These changes affect in-process queue bookkeeping only.
+
+- An optional shared incoming-session budget reserves capacity before carrier
+  allocation and follows carrier lifetime across worker migration within one
+  listener. Closing an admission-enabled listener releases its remaining
+  carriers, including pending accepts.

@@ -63,6 +63,8 @@ type liveResource struct {
 	settings atomic.Pointer[Endpoint]
 	// Incoming listener sockets used for current telemetry and admission updates.
 	listener *kcp.Listener
+	// Counts admitted openings and relays when this listener has a stream limit.
+	incomingStreams atomic.Int64
 	// Outgoing pool, when this resource is a peer.
 	peer *peer
 	// Endpoint-owned rule state; slots use the pool's journal for later growth.
@@ -230,6 +232,7 @@ func (e *Engine) prepareResource(spec resourceSpec) (_ *liveResource, err error)
 		releaseGuard := r.release
 		cfg := spec.endpoint.KCP
 		cfg.MaxSessions = int(e.current().Limits.Sessions)
+		cfg.ListenerSessions = spec.endpoint.IncomingSessions
 		listener, listenErr := kcp.Listen(&cfg, network)
 		if listenErr != nil {
 			return nil, listenErr

@@ -53,7 +53,7 @@ func Listen(cfg *conf.KCP, netCfg conf.Network) (tnet.Listener, error) {
 		return nil, fmt.Errorf("kcp: failed to create packetconn: %w", err)
 	}
 
-	l, err := servePacketConn(cfg, packetConn)
+	l, err := servePacketConn(cfg, packetConn, kcp.NewSessionAdmission(cfg.ListenerSessions))
 	if err != nil {
 		packetConn.Close()
 		return nil, fmt.Errorf("kcp: failed to serve connection: %w", err)
@@ -203,8 +203,9 @@ func listenFanout(cfg *conf.KCP, netCfg conf.Network) (tnet.Listener, error) {
 		}
 		group.children = append(group.children, &Listener{PacketConn: packet, cfg: cfg})
 	}
+	admission := kcp.NewSessionAdmission(cfg.ListenerSessions)
 	for _, child := range group.children {
-		l, err := servePacketConn(cfg, child.PacketConn)
+		l, err := servePacketConn(cfg, child.PacketConn, admission)
 		if err != nil {
 			for _, c := range group.children {
 				if c.listener != nil {
@@ -244,11 +245,8 @@ func listenFanout(cfg *conf.KCP, netCfg conf.Network) (tnet.Listener, error) {
 
 // servePacketConn selects the explicit conversation-routing contract while
 // keeping the ordinary address/reset and FEC path unchanged by default.
-func servePacketConn(cfg *conf.KCP, packet *socket.PacketConn) (*kcp.Listener, error) {
-	if cfg.SharedSource {
-		return kcp.ServeConversationConn(cfg.Block, cfg.Dshard, cfg.Pshard, packet, false)
-	}
-	return kcp.ServeConn(cfg.Block, cfg.Dshard, cfg.Pshard, packet)
+func servePacketConn(cfg *conf.KCP, packet *socket.PacketConn, admission *kcp.SessionAdmission) (*kcp.Listener, error) {
+	return kcp.ServeConnWithAdmission(cfg.Block, cfg.Dshard, cfg.Pshard, packet, cfg.SharedSource, admission)
 }
 
 // PacketConnections exposes listener-owned worker sockets for telemetry, not ownership

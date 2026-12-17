@@ -34,7 +34,8 @@ type KCP struct {
 	// Fixed incoming packet-worker count established before conversations are accepted.
 	PacketWorkers int `yaml:"-"`
 	// Prepared listener conversation admission ceiling; outgoing pool limits belong to Endpoint.
-	MaxSessions int `yaml:"-"`
+	MaxSessions      int `yaml:"-"`
+	ListenerSessions int `yaml:"-"`
 	// Prepared opt-in conversation demultiplexing on a shared source tuple.
 	SharedSource bool `yaml:"-"`
 	// Enables directional FIN semantics at both enterprise mux endpoints.
@@ -78,6 +79,8 @@ type KCP struct {
 	// Aggregate mux receive budget per carrier, in bytes rather than per idle stream
 	// preallocation.
 	Smuxbuf int `yaml:"smuxbuf"`
+	// Local send queue per carrier, measured in frames. Zero keeps the mux default.
+	SmuxWriteQueue int `yaml:"smux_write_queue"`
 	// Per-stream advertised receive-window ceiling in bytes.
 	Streambuf int `yaml:"streambuf"`
 
@@ -168,6 +171,9 @@ func (k *KCP) validate() []error {
 		errors = append(errors, fmt.Errorf("KCP mode must be one of: %v", validModes))
 	}
 
+	if k.SmuxWriteQueue < 0 || k.SmuxWriteQueue > 1024 {
+		errors = append(errors, fmt.Errorf("smux_write_queue must be between 0 and 1024"))
+	}
 	if k.MTU < 50 || k.MTU > 1500 {
 		errors = append(errors, fmt.Errorf("KCP MTU must be between 50-1500 bytes"))
 	}

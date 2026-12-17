@@ -578,6 +578,9 @@ func (s *UDPSession) Close() error {
 	route := s.route.Load()
 	if route.listener != nil { // remove from its current dispatcher, not its original socket
 		route.listener.closeSession(route.remote, s.kcp.conv)
+		if s.l != nil && s.l.admission != nil {
+			s.l.admission.active.Add(-1)
+		}
 		migrationMu.Unlock()
 		return nil
 	}
@@ -1297,6 +1300,7 @@ type (
 		pendingACK map[*UDPSession]struct{} // owned by the single packet monitor
 		// Atomic pre-accept conversation ceiling limiting unknown-session allocation.
 		maxSessions  atomic.Int64
+		admission    *SessionAdmission
 		block        BlockCrypt     // block encryption
 		dataShards   int            // FEC data shard
 		parityShards int            // FEC parity shard
@@ -1487,6 +1491,10 @@ func (l *Listener) packetInput(data []byte, addr net.Addr) {
 		return
 	default:
 	}
+	if l.admission != nil && !l.admission.acquire() {
+		l.sessionLock.Unlock()
+		return
+	}
 	s = newUDPSession(conv, l.dataShards, l.parityShards, l, l.conn, false, addr, l.block)
 	l.sessions[key] = s
 	l.sessionLock.Unlock()
@@ -1621,7 +1629,7 @@ func (l *Listener) Close() error {
 	if !once {
 		return errors.WithStack(io.ErrClosedPipe)
 	}
-	if l.multiConversation {
+	if l.multiConversation || l.admission != nil {
 		l.sessionLock.RLock()
 		owned := make([]*UDPSession, 0, len(l.sessions))
 		for _, session := range l.sessions {
@@ -1710,13 +1718,14 @@ func ServeConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketCo
 // serveConn constructs listener state around a supplied packet connection and its explicit
 // ownership policy.
 func serveConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketConn, ownConn bool) (*Listener, error) {
-	return serveConversationConn(block, dataShards, parityShards, conn, ownConn, false, false)
+	return serveConversationConn(block, dataShards, parityShards, conn, ownConn, false, false, nil)
 }
 
 // serveConversationConn publishes immutable demultiplexing policy before the
 // receive goroutine starts. FEC-free packets already carry their conversation ID.
-func serveConversationConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketConn, ownConn, multi, dialOnly bool) (*Listener, error) {
+func serveConversationConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketConn, ownConn, multi, dialOnly bool, admission *SessionAdmission) (*Listener, error) {
 	l := new(Listener)
+	l.admission = admission
 	l.conn = conn
 	l.ownConn = ownConn
 	l.sessions = make(map[conversationKey]*UDPSession)

@@ -394,12 +394,22 @@ func (e *Engine) serve(ctx context.Context, listener tnet.Listener, resource *li
 			defer func() { conn.Close(); e.forgetMigration(conn.(*kcp.Conn)) }()
 			stop := context.AfterFunc(ctx, func() { conn.Close() })
 			defer stop()
+			limit := endpoint.IncomingStreams
 			for {
 				strm, err := conn.AcceptStrm()
 				if err != nil {
 					return
 				}
+				if limit > 0 && resource.incomingStreams.Add(1) > limit {
+					resource.incomingStreams.Add(-1)
+					e.stats.Rejected.Add(1)
+					strm.Close()
+					continue
+				}
 				if !e.acquire() {
+					if limit > 0 {
+						resource.incomingStreams.Add(-1)
+					}
 					strm.Close()
 					continue
 				}
@@ -408,6 +418,16 @@ func (e *Engine) serve(ctx context.Context, listener tnet.Listener, resource *li
 					if relay == nil {
 						strm.Close()
 						e.stats.Active.Add(-1)
+						if limit > 0 {
+							resource.incomingStreams.Add(-1)
+						}
+						return
+					}
+					if limit > 0 {
+						e.launchRelay(func() {
+							defer resource.incomingStreams.Add(-1)
+							relay()
+						})
 						return
 					}
 					e.launchRelay(relay)

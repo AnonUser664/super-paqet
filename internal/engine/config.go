@@ -47,6 +47,9 @@ type Endpoint struct {
 	PacketWorkers int `yaml:"packet_workers"`
 	// Nil enables endpoint adaptation; false preserves static link-control choices.
 	Adaptive *bool `yaml:"adaptive"`
+	// Optional listener budgets, shared by its packet workers.
+	IncomingSessions int   `yaml:"incoming_sessions"`
+	IncomingStreams  int64 `yaml:"incoming_streams"`
 	// Remote peer or assigned local listener address, distinct from the forwarded application
 	// target.
 	Address string `yaml:"address"`
@@ -220,6 +223,10 @@ func (c *Config) prepare() error {
 			return fmt.Errorf("duplicate listener address")
 		}
 		listenerAddresses[c.Listeners[i].Address] = true
+		if c.Listeners[i].IncomingSessions > int(c.Limits.Sessions) ||
+			c.Listeners[i].IncomingStreams > c.Limits.Connections {
+			return fmt.Errorf("listeners[%d]: incoming limits must fit within the process limits", i)
+		}
 		if err := c.Listeners[i].prepare(true); err != nil {
 			return fmt.Errorf("listeners[%d]: %w", i, err)
 		}
@@ -246,6 +253,12 @@ func (c *Config) prepare() error {
 // prepare combines endpoint overrides, discovery and transport defaults while enforcing
 // worker/source-port/cipher compatibility.
 func (e *Endpoint) prepare(listener bool) error {
+	if e.IncomingSessions < 0 || e.IncomingStreams < 0 {
+		return fmt.Errorf("incoming limits must be nonnegative")
+	}
+	if !listener && (e.IncomingSessions != 0 || e.IncomingStreams != 0) {
+		return fmt.Errorf("incoming limits apply only to listeners")
+	}
 	if err := e.PathRecovery.prepare(listener, e.SharedSource); err != nil {
 		return err
 	}

@@ -221,7 +221,11 @@ func newSession(config *Config, conn io.ReadWriteCloser, client bool) *Session {
 	s.chAccepts = make(chan *stream, defaultAcceptBacklog)
 	s.bucket = int32(config.MaxReceiveBuffer)
 	s.bucketNotify = make(chan struct{}, 1)
-	s.shaper = make(chan writeRequest, maxShaperSize)
+	writeQueue := config.WriteQueue
+	if writeQueue == 0 {
+		writeQueue = maxShaperSize
+	}
+	s.shaper = make(chan writeRequest, writeQueue)
 	s.shaperDone = make(chan struct{})
 	s.chSocketReadError = make(chan struct{})
 	s.chSocketWriteError = make(chan struct{})
@@ -714,6 +718,8 @@ func (s *Session) keepalive() {
 func (s *Session) shaperLoop() {
 	defer close(s.shaperDone)
 	chShaper := s.shaper
+	queueLimit := cap(chShaper)
+	notifyAt := min(minShaperNotifySize+1, queueLimit)
 
 	for {
 		select {
@@ -724,11 +730,12 @@ func (s *Session) shaperLoop() {
 		case r := <-chShaper:
 			s.sq.Push(r)
 			// notify sendLoop there are pending requests
-			if len(chShaper) == 0 || s.sq.Len() > minShaperNotifySize {
+			queued := s.sq.Len()
+			if len(chShaper) == 0 || queued >= notifyAt {
 				s.notifyShaperPending()
 			}
 
-			if s.sq.Len() >= maxShaperSize {
+			if queued >= queueLimit {
 				// stop accepting new requests temporarily if shaper queue is full
 				chShaper = nil
 			}
