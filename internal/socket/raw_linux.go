@@ -125,7 +125,17 @@ func newRawPacket(cfg *conf.Network) (*rawPacket, error) {
 		if cfg.FanoutUnique {
 			flags |= unix.PACKET_FANOUT_FLAG_UNIQUEID
 		}
-		if err := unix.SetsockoptInt(fd, unix.SOL_PACKET, unix.PACKET_FANOUT, int(cfg.FanoutID)|(flags<<16)); err != nil {
+		// Once joined, the group owns the receive hook. The individual
+		// socket's PACKET_IGNORE_OUTGOING setting does not cover it.
+		fanout := int(cfg.FanoutID) | (flags << 16)
+		err := unix.SetsockoptInt(fd, unix.SOL_PACKET, unix.PACKET_FANOUT,
+			fanout|(unix.PACKET_FANOUT_FLAG_IGNORE_OUTGOING<<16))
+		if err == unix.EINVAL {
+			// Older kernels can reject the group flag. Retain the original
+			// fanout settings for those kernels and for peers joining that group.
+			err = unix.SetsockoptInt(fd, unix.SOL_PACKET, unix.PACKET_FANOUT, fanout)
+		}
+		if err != nil {
 			return fail(err)
 		}
 		if cfg.FanoutUnique {
