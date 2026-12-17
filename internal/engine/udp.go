@@ -50,7 +50,7 @@ func (f *udpFlow) close() { f.once.Do(func() { close(f.done) }) }
 // writeDatagram writes a bounded length-prefixed record, including empty UDP payloads, over
 // the reliable stream.
 func writeDatagram(w io.Writer, b []byte) error {
-	if len(b) > 65507 {
+	if len(b) > protocol.MaxDatagramSize {
 		return errors.New("UDP datagram too large")
 	}
 	if len(b) <= 2048 {
@@ -86,17 +86,14 @@ func writeDatagram(w io.Writer, b []byte) error {
 
 // One reader per stream keeps the length header out of the per-record
 // allocation path without retaining a payload buffer while idle.
-type datagramReader struct{ hdr [2]byte }
+type datagramReader struct{ hdr protocol.DatagramHeader }
 
 // readDatagram reads exactly one bounded record into pooled storage and recycles the
 // allocation on truncated input.
 func (d *datagramReader) readDatagram(r io.Reader) (packet, error) {
-	if _, err := io.ReadFull(r, d.hdr[:]); err != nil {
+	n, err := d.hdr.ReadLength(r)
+	if err != nil {
 		return packet{}, err
-	}
-	n := int(binary.BigEndian.Uint16(d.hdr[:]))
-	if n > 65507 {
-		return packet{}, errors.New("invalid UDP datagram size")
 	}
 	b, class := getBuffer(n)
 	if _, err := io.ReadFull(r, (*b)[:n]); err != nil {

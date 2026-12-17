@@ -25,6 +25,8 @@ This is a substantial transport/runtime rewrite; successful local benchmarks do
 not establish universal optimality, WAN behavior, or production readiness on
 untested hardware and firewall products.
 
+For subprocess control and Go or Android embedding, see the [core integration guide](docs/CORE.md).
+
 ## Review documentation
 
 Start with [current status](docs/STATUS.md), then the
