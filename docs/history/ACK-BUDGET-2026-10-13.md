@@ -95,7 +95,7 @@ source ports, two backend capture workers, client/backend GOMAXPROCS 4/2,
 S outbound / PA return, no encryption or FEC, MTU 1350, manual KCP
 0/30/2/nc1, windows 4096, deployed mux buffers and optional extensions disabled.
 The complete commands, fixture hashes, cleanup receipts and byte counts are in
-[the evidence](ack-budget-evidence-2026-10-13.json).
+[the evidence](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/ack-budget-evidence-2026-10-13.json).
 
 ## Reproduction and limits
 
@@ -152,7 +152,7 @@ now rejects incomplete download captures; seven parser checks pass, including
 not treating repeated sends as unique payload. Historical raw receipts and ACK
 estimates remain preserved, rather than silently replaced.
 
-[Follow-up evidence](ack-budget-clean-asymmetric-evidence-2026-10-13.json) includes
+[Follow-up evidence](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/ack-budget-clean-asymmetric-evidence-2026-10-13.json) includes
 both attempts, confirmed byte accounting and the actual qdisc counters. Select
 `--profiles asymmetric-clean-50-10` to reproduce the clean case. There is no
 production runtime/configuration change or deployment.

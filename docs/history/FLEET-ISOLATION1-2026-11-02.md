@@ -24,8 +24,8 @@ port 29999, adaptive control, four independent client source slots, capture
 worker counts and GOMAXPROCS placement remain unchanged. No Xray, Nginx, WARP,
 DNS or network policy is modified. The retired hosts/IPs are untouched.
 
-This release includes the [pending-opening isolation guard](FRANCE-INCIDENT-2026-11-02.md)
-and [recovery-readiness ownership/retry fixes](EXPLORATION-2026-10-30-RECOVERY.md).
+This release includes the [pending-opening isolation guard](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/FRANCE-INCIDENT-2026-11-02.md)
+and [recovery-readiness ownership/retry fixes](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/EXPLORATION-2026-10-30-RECOVERY.md).
 With the unchanged three-peer/200,000-connection configs, the new default bounds
 unfinished TCP/UDP openings at **4096 per peer**, before global admission.
 Successful openings immediately release this quota; established relays still

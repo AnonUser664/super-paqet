@@ -72,12 +72,12 @@ capture for complete payload coverage and the backend capture for ACK cost.
 Download remains the default. Each target/generator uses bounded 64 KiB chunks.
 Seven accounting parser checks also pass after waiting for the other agent's
 mixed-load test to release the reservation.
-The [receipt](asymmetric-upload-evidence-2026-10-13.json) records the full command,
+The [receipt](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/asymmetric-upload-evidence-2026-10-13.json) records the full command,
 hashes, actual qdiscs, byte accounting, cleanup and capture logs. Raw evidence is
 in this worktree's unique `build/asymmetric-upload-20261013-run1/` directory.
 
 The original run used measurement checkpoint `61a384a`; its upload support is
-now integrated on master after [selective review](EXPLORATION-REVIEW-2026-10-13.md).
+now integrated on master after [selective review](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/EXPLORATION-REVIEW-2026-10-13.md).
 Run future measurements under `scripts/with_test_lock.py` outside sudo and use
 a new output directory. Supply `--direction upload --profiles asymmetric-clean-50-10`
 with an explicit final executable and any required shared-library directory.

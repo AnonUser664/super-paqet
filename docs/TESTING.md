@@ -1,10 +1,9 @@
 # Test organization and coordination
 
-Runtime and tests remain in their existing modules. Cleanup removes generated
-test output and repeated compiled executables, not meaningful regression tests.
-The root and two vendored transports are separate Go modules; a root `./...`
-does not include their complete suites. No fresh throughput qualification is
-implied by a documentation/artifact cleanup.
+The root application, KCP and smux are separate Go modules. Use the Makefile
+matrix for all three. Package-level `go test ./...` covers only its own module.
+Install libpcap development headers for Linux builds and iproute2 and iptables
+for namespace fixtures.
 
 ## Before every workload
 
@@ -108,14 +107,6 @@ differences. This closed-loop test samples established application traffic.
 It excludes connection establishment, external proxy processing and device
 latency. A stalled pair also issues fewer samples, so check the per-connection
 counts and maxima before interpreting a percentile.
-
-## Recovered historical fixtures
-
-Old absolute paths in receipts describe original placement. They may have been
-removed by cleanup. [Artifact recovery](ARTIFACTS.md) maps those paths to private
-retained objects. Restored scripts/configs are historical source, not safe current
-deployment instructions. Packet-prefix derivatives do not certify full payload
-integrity or allow complete checksum/ACK accounting to be rerun.
 
 ## Verifying large held populations
 

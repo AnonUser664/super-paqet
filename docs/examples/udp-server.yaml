@@ -1,0 +1,13 @@
+# Set PAQET_KEY and bind an assigned IP. Use loopback to try both ends locally.
+listeners:
+  - address: "127.0.0.1:31000"
+    key_env: PAQET_KEY
+    packet_workers: 1
+    network:
+      backend: udp
+    kcp:
+      block: aes-128-gcm
+      mtu: 1232
+      dshard: 0
+      pshard: 0
+firewall: false

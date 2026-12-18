@@ -1,0 +1,28 @@
+# A VPS uses only vps. A direct Linux client uses only customer.
+# Keep both peers and forwards to try both paths on the same host.
+peers:
+  vps:
+    address: "192.0.2.20:29999"
+    key_env: PAQET_VPS_KEY
+    sessions: 8
+    max_sessions: 8
+    source_ports: [35001, 35002, 35003, 35004, 35005, 35006, 35007, 35008]
+    network:
+      backend: packet
+  customer:
+    address: "192.0.2.20:30000"
+    key_env: PAQET_CUSTOMER_KEY
+    sessions: 1              # Use 2 with max_sessions: 2 to allow two carriers.
+    max_sessions: 1
+    shared_source: true
+    network:
+      backend: packet
+    kcp:
+      pause_idle_updates: true
+      smux_write_queue: 32
+      smuxkalive: 5
+      smuxktimeout: 30
+      smux_keepalive_jitter_ms: 1000
+forwards:
+  - {listen: "127.0.0.1:18080", peer: vps, target: "127.0.0.1:8080", protocol: tcp}
+  - {listen: "127.0.0.1:18081", peer: customer, target: "127.0.0.1:8080", protocol: tcp}

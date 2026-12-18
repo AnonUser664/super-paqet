@@ -16,7 +16,7 @@ PIDs and restart counters, OOM counters, and config and unit identity. After
 that window, **24/24** authenticated 128 KiB HTTPS downloads passed
 through Shadowsocks and Reality across all three clients and all four backends.
 The fatal journal check found zero matches. The [local performance
-review](MIXED-LOAD-LATENCY-REVIEW.md) describes the scope of the previous
+review](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/MIXED-LOAD-LATENCY-REVIEW.md) describes the scope of the previous
 benchmarks.
 
 Rollback timers protected each binary replacement and remained armed during

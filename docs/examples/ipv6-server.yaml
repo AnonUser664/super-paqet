@@ -1,0 +1,9 @@
+listeners:
+  - address: "[2001:db8:20::20]:29999"
+    key_env: PAQET_KEY
+    network:
+      backend: packet
+      interface: eth0
+      ipv6:
+        addr: "[2001:db8:20::20]:29999"
+        router_mac: "02:00:00:00:00:01"

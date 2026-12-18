@@ -1,0 +1,32 @@
+# Capacity values are example admission ceilings. See BENCHMARKS.md for qualification.
+listeners:
+  - address: "192.0.2.20:29999"
+    key_env: PAQET_VPS_KEY
+    incoming_sessions: 32
+    incoming_streams: 40000
+    packet_workers: 4
+    balance_transmit: true
+    network:
+      backend: packet
+  - address: "192.0.2.20:30000"
+    key_env: PAQET_CUSTOMER_KEY
+    incoming_sessions: 22000
+    incoming_streams: 44000
+    packet_workers: 4
+    shared_source: true
+    compact_carriers: true
+    network:
+      backend: packet
+    kcp:
+      block: aes-128-gcm
+      pause_idle_updates: true
+      smux_write_queue: 32
+      smuxkalive: 5
+      smuxktimeout: 30
+      smux_keepalive_jitter_ms: 1000
+limits:
+  sessions: 22100
+  connections: 100000
+metrics: "127.0.0.1:29090"
+log:
+  level: warn

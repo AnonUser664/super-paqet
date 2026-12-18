@@ -1,13 +1,8 @@
-The live reload implementation is now deployed in enterprise-2026.10.06.
-See [the final report](history/FINAL-DEPLOYMENT-REPORT.md) for exact hashes and limits.
+# Live configuration reload
 
-# Live configuration reload and validation
-
-The new source implements live reload for `super-paqet run -c PATH` and a
-preparation-only validation command. These features are deployed to the four active hosts in the final enterprise
-release. Recorded deployment configs are in [deployed/](deployed/README.md).
-The existing raw Ethernet/IP/TCP fabrication, capture/injection and inner
-KCP/mux framing contracts are retained.
+The Linux engine uses the same transaction for file reload and
+[stdio apply](CORE.md#linux-process-control). File mode supports both polling
+and explicit SIGHUP. Validate the full candidate before replacing a live file.
 
 ## Validate before applying
 
@@ -83,10 +78,10 @@ completion. A rejected config is never treated as an applied revision.
 | KCP `write_batch_ms`, `ack_delay_max_ms`, `small_write_flush` | Apply setters in place for that endpoint, preserving streams. The enabled adaptive controller continues its existing adjustments. |
 | KCP send/receive windows, MTU, FEC, cipher/key, ACK timestamps, mux credits/buffers/keepalive | Replace only that peer/listener. Existing streams carried by it are interrupted. Wire/mux contracts and queued data make conservative replacement appropriate. |
 | KCP `smux_recovery_grace` | Replace the affected peer/listener because its negotiated mux watchdog contract changes. Unrelated peers retain their streams. Default zero preserves ordinary expiry. |
-| Endpoint `adaptive`, sessions/max_sessions, packet workers, source address, interface/MAC, flags, packet driver/budgets, remote address | Replace that endpoint and interrupt its carriers; unrelated endpoints remain. Fixed source/bind reuse can require break-before-make. |
+| Endpoint `adaptive`, sessions/max_sessions, packet workers, `incoming_sessions`, `incoming_streams`, `compact_carriers`, source address, interface/MAC, flags, packet driver/budgets, remote address | Replace that endpoint and interrupt its carriers; unrelated endpoints remain. Fixed source/bind reuse can require break-before-make. |
 | `limits.connections`, `limits.sessions` | Update admission without evicting established work. Lower limits reject new work until usage permits it. Listener worker admission ceilings update in place. Descriptor capacity is raised within the existing hard limit. |
 | `limits.pending_openings_per_peer` | Update future client TCP/UDP opening admission in place. Retain current reservations and established relays; lowering the budget rejects new openings until usage falls below it. Adding/removing peers changes the automatic share without resetting unaffected pools. |
-| `limits.memory_mib` | Update the Go soft memory limit immediately; GC pressure can change. Zero disables that soft limit; kernel/socket memory remains additional. |
+| `limits.memory_mib` | Update the Go soft memory limit immediately; GC pressure can change. Zero restores the inherited limit; kernel/socket memory remains additional. |
 | Opening/dial/UDP timeout limits | Future operations and subsequent UDP deadline/expiry updates use current durations. An already created context/deadline keeps its earlier value until replaced by its next operation. |
 | Logging level/format/sampling/interval | Publish a new formatting handler on the same bounded asynchronous queue; reset observer cadence. Already queued records keep their original formatting. |
 | Metrics bind | Stage/replace only local HTTP resources. Data-plane streams remain. |
@@ -141,45 +136,9 @@ Failed rule cleanup keeps its private journal and in-process retry ownership;
 subsequent transactions and shutdown retry it. Dead-owner journal recovery
 covers abnormal process exit. Shared host tables/rules are never flushed.
 
-## Diagnostics and qualification
+## Verify the change
 
-See [DIAGNOSTICS.md](DIAGNOSTICS.md) for events and counters. Resource identities
-in `config.applied` distinguish staged replacements, in-place updates and
-retirement. `interrupted_resources` identifies break-before-make; structural
-retired resources can also interrupt their streams without a bind conflict.
-
-The reproducible workload is
-[scripts/live_reload_netns_test.py](../scripts/live_reload_netns_test.py):
-
-```sh
-sudo python scripts/live_reload_netns_test.py \
-  --binary build/super-paqet --streams 128 --cycles 12
-sudo python scripts/live_reload_netns_test.py \
-  --binary build/super-paqet --streams 32 --cycles 6 \
-  --delay-ms 20 --reverse-delay-ms 70 \
-  --rate-mbit 20 --reverse-rate-mbit 50 --loss 0.3 --reorder 5
-```
-
-It keeps tagged payload exchanges on both original peers while editing config,
-adds a third peer/listener and TCP/UDP routes, checks invalid edits and temporary
-busy binds, SIGHUP, logging/limits, live retransmission changes, scoped structural
-replacements, AES/null/driver changes, repeated removal, metrics movement and
-same-process operation. Every unaffected stream must retain integrity and make
-progress within its existing eight-second application read deadline. Recovery
-stalls on loss/reordering are recorded separately from connection failures;
-this test does not promise unchanged subsecond latency under every WAN profile.
-Owned rules/guards/descriptors and unrelated rules are checked on teardown.
-
-Unit/race checks additionally inject fixed-port replacement and rollback failures,
-exercise concurrent route readers and carrier registration, invalid polling
-budgets, oversized/FIFO files, same-mtime edits and rotated symlinks. Validation
-CLI tests verify errors/nonzero outcomes, JSON results and preparation without
-binding an occupied forward port. The current release results are recorded in
-[final-deployment-evidence.json](history/final-deployment-evidence.json).
-
-These are functional reload qualifications. They do not qualify 100,000 busy
-customers, guarantee lossless structural replacement, or redeploy the feature.
-
-The exact deployed executable subsequently passed 256-stream asymmetric/loss/
-reorder continuity through 18 edit checkpoints. Refer to
-[BENCHMARKS.md](BENCHMARKS.md) for the current qualification boundary.
+Compare `config.applied` or `config.rejected` and the revision before and after
+the edit. Confirm active and new flows according to the impact table. See
+[Diagnostics](DIAGNOSTICS.md) for metrics and [Testing](TESTING.md) for the
+namespace reload fixture.

@@ -48,7 +48,7 @@ production-transport ablation on a 50/10 Mbit/s link with 40 ms one-way delay,
 4.190 Mbit/s. Controls also timed out (2 and 6 failures), so this is neither a
 clean successful baseline nor evidence of universal performance. The failed
 candidate had 5 and 2 failures. Receipts are retained in
-[the source screen](FINAL-SOURCE-SCREEN-2026-10-13.json).
+[the source screen](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/FINAL-SOURCE-SCREEN-2026-10-13.json).
 
 A second correction retains the last eligible echo in ACK arrival order. This
 preserves the deployed sampler's ordering while removing invalid timing
@@ -79,7 +79,7 @@ spike to 402 ms. Arrival-order alone was more consistent across the three
 countries. The ambient link changes substantially between repeated controls;
 these finite samples do not establish causality or sustained gigabit capacity.
 
-[Exact first-round results](final-real-link-screen-2026-10-13.json) retain binary
+[Exact first-round results](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/final-real-link-screen-2026-10-13.json) retain binary
 hashes, settings and failures. Primary identities were unchanged on all four
 hosts. Sidecars were stopped; three post-stop journal reads timed out and require
 bounded follow-up verification. A longer eight-worker comparison repeats the
@@ -104,7 +104,7 @@ makes a recurrence more diagnosable.
 ## Longer comparison and final ablation
 
 All 24 longer cases completed with zero transfer or warm-up errors and unchanged
-primary identities. The [longer receipt](final-real-link-long-2026-10-13.json)
+primary identities. The [longer receipt](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/final-real-link-long-2026-10-13.json)
 records CPU deltas and current memory, including missing peak-memory support on
 older systemd. Germany controls varied 311.759 to 452.180 Mbit/s; France controls
 373.994 to 337.281; Finland controls 308.746 to 340.501. The conservative candidate
@@ -125,12 +125,12 @@ race repeats, three KCP timing/virtual-link race repeats and the full KCP suite.
 The conservative executable is `enterprise-2026.10.13-final.1`, SHA-256
 `df9b3ccb9e76d1f597f09165624dd5d0fdc66b920dc92bccefc0ecf7f63dc96f`.
 It remains a local candidate; native correctness does not qualify a production
-rollout by itself. [Diagnostic definitions](../PRODUCTION-DIAGNOSTICS.md) explain
+rollout by itself. [Diagnostic definitions](../DIAGNOSTICS.md) explain
 new warning events, counters and interpretation limits.
 
 ## Settled tradeoff
 
-The [focused twelve-case comparison](final-real-link-focus-2026-10-13.json)
+The [focused twelve-case comparison](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/final-real-link-focus-2026-10-13.json)
 completes without transfer or warm-up errors. Bracketing control median bulk is
 443.766 / 350.376 / 336.501 Mbit/s for Germany / France / Finland. Arrival-order
 alone measures 428.763 / 371.115 / 360.051; feedback with the 200 ms ceiling
@@ -183,7 +183,7 @@ not a successful or failed connection-load measurement.
 
 ## Real-host scale gate complete
 
-[The selected binary's scale receipt](final-real-scale-2026-10-13.json) opens
+[The selected binary's scale receipt](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/final-real-scale-2026-10-13.json) opens
 20,000 forwards in 29.70 seconds, holds them for 60 seconds and verifies every
 connection afterward, with zero errors. Three-country concurrent HTTP (32
 workers each) and bulk (four workers each) complete with zero errors. Tunnel
@@ -222,7 +222,7 @@ connectivity loss from blocking recovery. Established customer connections
 reconnected during the update. Rollback protection was disarmed only after
 five working authenticated routes passed twice each and all final identities
 verified. Finland Reality failed again as it had before and on backend loopback;
-that exclusion remains explicit in [the rollout receipt](final-deployment-evidence-2026-10-13.json).
+that exclusion remains explicit in [the rollout receipt](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/final-deployment-evidence-2026-10-13.json).
 
 The final decision is closed: retain the corrected arrival-order RTT sampler,
 existing adaptive pacing, 200 ms learned reorder ceiling and current four-lane
@@ -231,20 +231,20 @@ justify this release; neither universally highest throughput nor a repaired
 Finland Reality service is claimed. Production observer refresh, owned scratch
 cleanup and final source integration/push complete the operational handoff.
 
-The [finite observers](final-observer-evidence-2026-10-13.json) are refreshed
+The [finite observers](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/final-observer-evidence-2026-10-13.json) are refreshed
 on all four hosts with the new phase counters, retaining the existing archive,
 deadline, summary history and journal cursor. Updated script hashes, new samples,
 qdisc/softnet/host scheduling evidence and unchanged tunnel identities verify.
 Client collection continues until 19 October 14:30 UTC; backend collection until
 19 October 08:01 UTC. Observer restart does not restart the application.
 
-[Owned scratch cleanup](final-cleanup-evidence-2026-10-13.json) removes the
+[Owned scratch cleanup](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/final-cleanup-evidence-2026-10-13.json) removes the
 completed/interrupted canary directories only after verifying every receipt-owned
 unit inactive. File hashes and sizes remain in the private receipt; original
 local results, exact executables, failed attempts, production journals and rollback
 backups remain. Cleanup preserves each primary PID, binary/config hash and health.
 
-The [final post-cleanup health read](final-health-evidence-2026-10-13.json)
+The [final post-cleanup health read](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/final-health-evidence-2026-10-13.json)
 verifies all four exact binaries/configs, enabled healthy services, zero automatic
 restarts, application errors/rejections and dropped logs. All four distinct
 source ports per country are active on the client. Three client receipt-timeout

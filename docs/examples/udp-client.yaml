@@ -1,0 +1,16 @@
+peers:
+  gateway:
+    address: "127.0.0.1:31000"
+    key_env: PAQET_KEY
+    sessions: 1
+    max_sessions: 1
+    network:
+      backend: udp
+      ipv4:
+        addr: "127.0.0.1:0"
+    kcp:
+      mtu: 1232
+forwards:
+  - {listen: "127.0.0.1:18080", peer: gateway, target: "127.0.0.1:8080", protocol: tcp}
+  - {listen: "127.0.0.1:18080", peer: gateway, target: "127.0.0.1:8080", protocol: udp}
+firewall: false

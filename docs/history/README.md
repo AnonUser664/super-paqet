@@ -1,87 +1,20 @@
-# Research and deployment history
+# Engineering and deployment history
 
-These are dated checkpoint records, not the current deployment guide. Start with
-[status](../STATUS.md), [experiment decisions](../EXPERIMENTS.md) and
-[benchmarks](../BENCHMARKS.md). All JSON receipts were relocated without changing
-their bytes. Markdown links follow the new locations; descriptions and adverse
-results remain historical. Original raw build paths can be looked up using the
-[private artifact catalog](../ARTIFACTS.md).
+This record covers the October–December 2026 checkpoints. The
+[status page](../STATUS.md) names the deployed build, and the
+[benchmark page](../BENCHMARKS.md) explains what current measurements cover.
 
-## Investigations and decisions
+The [complete pre-cleanup archive](https://github.com/AnonUser664/super-paqet/tree/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history)
+preserves every original report, JSON receipt, archived config and interrupted
+attempt at its original path. Read older fleet snapshots in their dated context.
+Use [artifact retention](../ARTIFACTS.md) for checkout-local captures.
 
-- [Turkey backend and three-client live addition — 15 November](TURKEY-DEPLOYMENT-2026-11-15.md).
-
-- [Six-host isolation.1 rollout and finite acceptance — 2 November](FLEET-ISOLATION1-2026-11-02.md).
-
-- [France WARP OOM, recovered application controls and local admission-isolation guard — 2 November](FRANCE-INCIDENT-2026-11-02.md).
-
-- [Recovery-readiness exploration, adverse gates and observer renewal — 30 October](EXPLORATION-2026-10-30-RECOVERY.md).
-
-- [Production application health and recovery handoff fix — 30 October](PRODUCTION-REVIEW-2026-10-30.md).
-
-- [First production-day review and timeout assessment](PRODUCTION-REVIEW-2026-10-24-DAY1.md).
-
-- [Fleet alignment and emergency .147 — 24 October](FLEET-STALLS1-EMERGENCY147-2026-10-24.md).
-
-- [Repository cleanup and validation — 24 October](REPOSITORY-CLEANUP-2026-10-24.md).
-
-- [Acknowledgment bandwidth for verified 100 MB transfers](ACK-BUDGET-2026-10-13.md)
-- [Verified upload on the 50 Mbit/s direction](ASYMMETRIC-UPLOAD-2026-10-13.md)
-- [Benchmark evidence](BENCHMARKS-legacy-2026-10-24.md)
-- [Independent KCP carrier recovery — 7 October 2026](CARRIER-RECOVERY-2026-10-07.md)
-- [Clean-link unencrypted bulk measurements](CLEAN-LINK-CURRENT.md)
-- [Client .118 external connectivity failure](CLIENT118-INCIDENT-2026-10-12.md)
-- [Additional client deployment — 13 October 2026](CLIENT142-DEPLOYMENT-2026-10-13.md)
-- [Repository consolidation](CONSOLIDATION-2026-10-12.md)
-- [Branch consolidation and experiment decisions](CONSOLIDATION-2026-10-13.md)
-- [Emergency replacement client](EMERGENCY-CLIENT109-DEPLOYMENT-2026-10-12.md)
-- [Coordinated exploration after checkpoint 2be348d](EXPLORATION-2026-10-08.md)
-- [Production-led exploration after opening.10](EXPLORATION-2026-10-12.md)
-- [Selective exploration review — 13 October 2026](EXPLORATION-REVIEW-2026-10-13.md)
-- [Final release — 13 October 2026](FINAL-DEPLOYMENT-REPORT.md)
-- [Final production tradeoff review — 13 October 2026](FINAL-PASS-2026-10-13.md)
-- [Finland 65.109.211.233 investigation — 16 October 2026](FINLAND-233-PATH-2026-10-16.md)
-- [Finland replacement-IP checks, 2026-10-06](FINLAND-CHECK.md)
-- [Finland Reality diagnosis — 15 October 2026](FINLAND-REALITY-2026-10-15.md)
-- [France path investigation — 16 October 2026](FRANCE-PATH-2026-10-16.md)
-- [Germany address and forward-target repair — 16 October 2026](GERMANY-PATH-2026-10-16.md)
-- [Germany Reality follow-up — 16 October 2026](GERMANY-REALITY-2026-10-16.md)
-- [Common SA/SA transport profile — 16 October 2026](GERMANY-SA-ROLLOUT-2026-10-16.md)
-- [Selective exploration integration review — 8 October 2026](INTEGRATION-REVIEW-2026-10-08.md)
-- [Two-worker paced latency investigation — 8 October 2026](LATENCY-2026-10-08.md)
-- [Latency release rollout — 9 October 2026 (Tehran)](LATENCY-DEPLOYMENT-2026-10-09.md)
-- [Live source-port migration qualification — 7 October 2026](MIGRATION-2026-10-07.md)
-- [Migration deployment — 7 October 2026](MIGRATION-DEPLOYMENT-2026-10-07.md)
-- [Capture-worker coverage — 8 October 2026](MULTIWORKER-2026-10-08.md)
-- [Netherlands same-path diagnosis, 2026-10-06](NETHERLANDS-DIAGNOSIS.md)
-- [Opening/backpressure production promotion, 12 October 2026](OPENING-DEPLOYMENT-2026-10-12.md)
-- [Opening and local queue investigation — 9 October 2026](OPENING-FIX-2026-10-09.md)
-- [Production follow-up — 8 October 2026, 10:22–10:29 UTC](PRODUCTION-FOLLOWUP-2026-10-08.md)
-- [Customer-traffic incident, 6 October 2026](PRODUCTION-INCIDENT-2026-10-06.md)
-- [Production observation — 7–8 October 2026](PRODUCTION-OBSERVATION-2026-10-07.md)
-- [Production review — 8 October 2026 (Tehran)](PRODUCTION-REVIEW-2026-10-08.md)
-- [Production log review — 9 October 2026, 15:46–15:49 UTC](PRODUCTION-REVIEW-2026-10-09.md)
-- [Production review: 11 October 2026](PRODUCTION-REVIEW-2026-10-11.md)
-- [Production review — 14 October 2026](PRODUCTION-REVIEW-2026-10-14.md)
-- [Production stalls investigation — 24 October 2026 (Tehran)](PRODUCTION-STALLS-2026-10-24.md)
-- [Receive processing and admission experiments — 8 October 2026](RECEIVE-PATH-2026-10-08.md)
-- [Bounded recovery grace qualification — 8 October 2026](RECOVERY-GRACE-2026-10-08.md)
-- [Retired Germany address cleanup — 16 October 2026](RETIRED-GERMANY-IP-2026-10-16.md)
-- [Live source-tuple outage, 7 October 2026](SOURCE-TUPLE-INCIDENT-2026-10-07.md)
-- [Clean bulk recheck: earlier upload deficit not reproduced — 24 October 2026](STATUS-legacy-2026-10-24.md)
-- [Clean-link throughput recheck — 24 October 2026 (Tehran)](THROUGHPUT-IDLE-2026-10-24.md)
-- [France and Finland tunnel rollout — 16 October 2026](TWO-COUNTRY-ROLLOUT-2026-10-16.md)
-
-## Older source and deployment examples
-
-- [Selective ACK branch journal](archive/exp-ack-20261013/EXPLORATION-2026-10-13.md).
-- [Archived production exploration](archive/production-exploration-2026-10-12/94.139.180.109.yaml).
-- [Retired host snapshots](deployed/README-legacy-2026-10-24.md).
-- [Earlier proposed source-port configs](proposed-source-ports/README.md).
-- [Relocation map](relocations-2026-10-24.json) from former checkout paths.
-- [Cleanup receipt](cleanup-evidence-2026-10-24.json) for verified compaction.
-
-Historical configs include removed IPs, retired hosts, obsolete flags/targets and
-old observer deadlines. Never promote them into production without current-host
-validation. Source history remains reachable through master and a local Git
-bundle; rejected experiments are not silently promoted by preserving their code.
+| Checkpoint | Selected work and verified results | Adverse results and decisions |
+|---|---|---|
+| 6–9 October | Unified Linux engine, owned firewall lifecycle, transactional reload, independent carrier source ports, and verified source-port migration. Blocked original-source and return-path trials recovered established streams on a surviving backend. Retained owned-write snapshots and bounded receive processing. [Integration review](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/INTEGRATION-REVIEW-2026-10-08.md) | Capture-worker count and stream-read batching had mixed outcomes. Migration requires surviving remote KCP state. Rejected batching variants with integrity or latency regressions. |
+| 9–13 October | Opening receipt, retry and commit rules bounded repeated target creation. Fixed buffer ownership and ACK eligibility before cumulative retirement. The release verified 20,000 real-host held forwards and separate mostly idle 100,000-forward cases. [Final qualification](FINAL-PASS-2026-10-13.md) | Cached raw callbacks, private carrier writers, larger learned reorder windows and some pacing/ACK alternatives failed equal-load or WAN tail gates. At 80 ms RTT on 50/10 Mbit/s caps, 100 MB transfers reached 40.7/8.0 Mbit/s. Measured average ACK traffic did not explain the gap. |
+| 15–16 October | Repaired assigned addresses and target paths. The recorded country rollout selected SA/SA from verified transfers. [Rollout](https://github.com/AnonUser664/super-paqet/blob/48d4c5e2bd821cfca10bef21d2ff39b5f584a1d1/docs/history/TWO-COUNTRY-ROLLOUT-2026-10-16.md) | DNS, WARP, target-service failures and older outer flag profiles had distinct symptoms. Keep separate application and tunnel controls when attributing a failure. |
+| 24–30 October | Corrected stream cleanup after remote reset, added bounded capability negotiation retries, and rechecked exact binaries. The short clean bulk repeat was within 0.5% in both directions. [Stall review](PRODUCTION-STALLS-2026-10-24.md), [bulk repeat](THROUGHPUT-IDLE-2026-10-24.md) | HTTP tail outliers remained. Later capability-handoff and readiness work had adverse timing/setup cases, including a failed WAN result exchange. It remained a local candidate at that checkpoint. |
+| 2–18 November | Per-peer pending-opening admission prevented an unanswered peer from consuming the global opening budget. The six-host isolation rollout and later seven-host mixed-load rollout passed their finite controls. [Isolation rollout](FLEET-ISOLATION1-2026-11-02.md), [mixed-load rollout](MIXED-LOAD-DEPLOYMENT-2026-11-18.md) | France upstream failure followed a confirmed WARP OOM. The tunnel admission fix addressed a separate failure propagation mechanism. |
+| 14–16 December | The lifecycle rollout verified 36 direct forwards and 30 ingress routes. Native UDP and reconnect candidates passed their scoped controls. Reused transmit buffers, reduced relay stack retention and compacted smux receive storage. The three-minute 100,000-forward comparison improved from 1.99 to 2.10 Gbit/s and added p99 dropped from 34.76 to 11.66 ms. [Lifecycle](RELAY-LIFECYCLE-2026-12-14.md), [reconnect](RECONNECT-REVIEW-2026-12-15.md), [scale and memory](SCALE-2026-12-16.md) | The three-minute 200,000-forward runs failed retention under memory pressure. A staggered keepalive trial reduced aborts and still lost three flows. The historical 6.60 Gbit/s high did not reproduce in a later matched environment. Mixed-version recovery needed the explicitly compatible legacy envelope in the recorded cases. |
+| 17–18 December | Added isolated admission for two listeners, a portable one-carrier client with Android bindings, and stdio control for the Linux process. Compact customer mode reduced peak RSS from 1.34 to 0.97 GiB in a local 10,000-carrier run with four VPS carriers at 1.20 Gbit/s each way. Four-carrier VPS-only throughput stayed within the 5% regression limit. [Current benchmark record](../BENCHMARKS.md) | The wider 250-source-socket test timed out under mixed load. Soft Go limits prevented fixture kills in a follow-up and did not restore delivery. A proposed output backpressure change pushed customer p99 into seconds and was dropped. With 24 VPS carriers, 6,790 of 10,000 customer flows timed out. The 20,000-carrier test opened every direct flow and hit the same-host memory guard before verification finished. |

@@ -1,111 +1,160 @@
 # Embedding the tunnel core
 
-Super-paqet forwards bytes and datagrams for the parent app. Keep the parent
-app responsible for device routes, DNS, interface permissions, credential
-storage, user policy, and any VPN protocol carried inside the tunnel.
+Use the Linux process when the host needs multiple listeners, peer pools or
+local forwards. Use the embedded client when the host already supplies a
+packet transport and wants TCP streams or UDP flows through one KCP carrier.
+The parent app owns routing, DNS, interface permissions, credential storage
+and VPN policy.
 
-| Host | Interface |
-|---|---|
-| Linux process supervisor | `super-paqet run --stdio` |
-| Go program | `paqet/core` |
-| Android or other gomobile host | `paqet/core/mobile` |
+| Host interface | Configuration | Data path |
+|---|---|---|
+| `super-paqet run --stdio` | [Full engine schema](CONFIGURATION.md) | Linux process owns listeners, peer pools and configured forwards. |
+| `paqet/core` | `core.Config` | One carrier over the host's `net.PacketConn`. |
+| `paqet/core/mobile` | JSON object | One carrier over the host's `PacketSocket`. |
 
 ## Linux process control
 
-Start `super-paqet run --stdio` with pipes. Send one JSON object per line and
-read one reply per request. Standard output carries replies and standard
-error carries diagnostic logs. The process starts idle so the app can
-provide the initial configuration through the pipe.
+Start `super-paqet run --stdio` without `-c` or `--check`. The process starts
+idle. Send one JSON object per line. Read one reply per request on stdout and
+drain diagnostic logs on stderr. Correlate replies by `id`, a string of up to
+128 bytes. The field may be omitted when correlation is unnecessary.
 
-```json
+```jsonl
 {"id":"status","method":"status"}
-{"id":"prepare","method":"validate","config":{"peers":{"gateway":{"address":"192.0.2.2:29999","key":"replace-with-the-peer-key","sessions":1}},"forwards":[{"listen":"127.0.0.1:18080","peer":"gateway","target":"127.0.0.1:8080"}]}}
-{"id":"start","method":"apply","if_revision":0,"config":{"peers":{"gateway":{"address":"192.0.2.2:29999","key":"replace-with-the-peer-key","sessions":1}},"forwards":[{"listen":"127.0.0.1:18080","peer":"gateway","target":"127.0.0.1:8080"}]}}
+{"id":"validate","method":"validate","config":{"peers":{"gateway":{"address":"127.0.0.1:31000","key_env":"PAQET_KEY","sessions":1,"max_sessions":1,"network":{"backend":"udp"}}},"forwards":[{"listen":"127.0.0.1:18080","peer":"gateway","target":"127.0.0.1:8080"}]}}
+{"id":"apply","method":"apply","if_revision":0,"config":{"peers":{"gateway":{"address":"127.0.0.1:31000","key_env":"PAQET_KEY","sessions":1,"max_sessions":1,"network":{"backend":"udp"}}},"forwards":[{"listen":"127.0.0.1:18080","peer":"gateway","target":"127.0.0.1:8080"}]}}
 {"id":"stop","method":"shutdown"}
 ```
 
-`config` accepts a complete configuration as a JSON object or a YAML string.
-A JSON object uses the same keys as the file configuration. `validate` checks
-the candidate without binding listeners or applying firewall rules. `apply`
-starts the engine or uses its existing transactional reload. Optional
-`if_revision` checks that the controller is updating the expected revision.
-A successful apply advances the revision. Follow the
-[reload guide](LIVE-RELOAD.md) for changes that require endpoint replacement
-and affect existing connections.
+Set `PAQET_KEY` in the child's environment and start the [UDP listener](examples/udp-server.yaml)
+for this example.
+
+| Method | Fields and behavior |
+|---|---|
+| `status` | Reports the local engine state and current revision. Starts at revision 0. |
+| `validate` | Requires `config`. Prepares a full configuration without allocating tunnel binds or applying firewall rules. Raw discovery may perform a neighbor probe. |
+| `apply` | Requires `config`. Starts the engine or applies a full replacement configuration using [transactional reload](LIVE-RELOAD.md). Optional unsigned `if_revision` guards against concurrent controller edits. |
+| `shutdown` | Requests teardown and waits for cleanup before replying. Closing input also initiates teardown. |
+
+`config` can be a JSON object or a quoted YAML string, with a 16 MiB decoded
+limit. Replies contain `version` (currently 1), `id`, `ok`, `running`,
+`degraded`, `revision`, and an optional `error` code. A successful first
+apply commonly returns:
 
 ```json
-{"version":1,"id":"start","ok":true,"running":true,"degraded":false,"revision":1}
+{"version":1,"id":"apply","ok":true,"running":true,"degraded":false,"revision":1}
 ```
 
-`running` means the local engine is active. The engine can establish outgoing
-carriers lazily when traffic arrives. Errors use stable codes such as
-`invalid_request`, `invalid_config`, `revision_conflict`, `startup_failed`,
-and `apply_failed`. Replies never include the supplied configuration. The
-existing `config validate` command provides detailed validation for a local
-file. `shutdown` waits for local resource cleanup before replying. Closing
-stdin also initiates teardown. The supervisor should continuously drain
-stdout and stderr, close stdin, and wait for child exit.
+Error codes are `invalid_request`, `unexpected_argument`, `unknown_method`,
+`invalid_config`, `revision_conflict`, `startup_failed`, `apply_failed` and
+`shutdown_failed`. Configuration errors on the pipe omit source text. Use
+`config validate -c FILE` for detailed local validation. Treat `running` as
+local process state. Verify a forwarded payload for end-to-end readiness.
+For remote control, a host can bridge its own RPC service to stdio.
 
-Use inherited pipes for local control. A host that needs gRPC can translate
-its operations into this protocol or call the embedded Go API.
+## Embedded client configuration
 
-## Go API
-
-Provide `core.NewClient(factory)` with a factory that returns a
-`net.PacketConn` for the supplied numeric peer address. The socket transfers
-ownership to the core and uses `*net.UDPAddr` as packet metadata. Provide a
-packet connection that accepts `WriteTo` calls to that address. The factory
-must choose and protect the socket route before handing it over.
-
-- `Apply(ctx, cfg)` validates, establishes and probes a carrier before
-  publishing it. A failed replacement leaves the current carrier available.
-  Editing only the opening timeout retains live streams.
-- `DialContext(ctx, "tcp", target)` opens a TCP stream with half-close support.
-  `DialContext(ctx, "udp", target)` opens a connected UDP flow with message
-  boundaries. A short UDP read discards the rest of that datagram. An
-  interrupted record closes the flow to preserve framing.
-- The server resolves the target name. The host resolves the server address
-  using its own network policy.
-- `Ready()` is a local state snapshot. `Probe(ctx)` asks the peer to respond.
-  `Reconnect(ctx)` asks the factory for a fresh socket and probes it before
-  replacing the carrier. A successful carrier replacement closes the old
-  streams so the parent app can reopen them.
-- `Close()` cancels setup and releases the active carrier and streams.
-
-The embedded client uses one KCP carrier per instance and multiplexes its
-flows. Configure the listener with AES-128-GCM, the same key, FEC disabled,
-and compatible packet framing. Select an MTU that fits the chosen underlay.
-When importing this repository from another Go module, retain its local
-KCP and smux replacements in the consuming module or build workspace.
-
-## Android host integration
-
-The binding package exposes `NewTunnel(PacketDialer)`, `Validate`,
-`Apply`, `Ready`, `Probe`, `Reconnect`, `Open`, and `Close`. The app
-can use a JSON object such as:
+| Go field | Mobile JSON key | Values and purpose |
+|---|---|---|
+| `Server` | `server` | Required numeric IP and nonzero port. IPv6 text uses brackets. The host resolves the server if needed. |
+| `Key` | `key` | Required nonempty shared secret for AES-128-GCM. Match the listener. |
+| `MTU` | `mtu` | Optional integer packet budget. Zero or omission selects 1350 bytes. Validation accepts 78–1500 bytes with the fixed cipher. Set 1232 for the matching native UDP example. |
+| `OpenTimeout` | `open_timeout_ms` | Go duration or integer milliseconds on mobile. Zero or omission selects ten seconds. Positive values bound carrier setup and flow opens. |
 
 ```json
-{"server":"192.0.2.2:29999","key":"replace-with-the-peer-key","mtu":1350,"open_timeout_ms":10000}
+{"server":"127.0.0.1:31000","key":"replace-with-the-peer-key","mtu":1232,"open_timeout_ms":10000}
 ```
 
-Build Java bindings from `./core/mobile` with `gomobile bind -target=android`
-in an Android SDK/NDK environment. Run blocking calls off the UI thread.
-The app supplies a `PacketDialer` and connected `PacketSocket`. Socket calls
-exchange one KCP datagram at a time, apply the requested deadlines, and
-wake blocked calls on close. Input/output byte arrays are borrowed for
-the duration of the callback. Avoid keeping references to wrappers in
-their implementing adapters. [Go mobile binding guide](https://go.dev/wiki/Mobile)
+Mobile configuration accepts a single JSON object up to 16 KiB and rejects
+unknown fields. The embedded client uses AES-128-GCM, no FEC, one KCP carrier
+and smux v2. Both endpoints need matching packet framing. Use the native UDP
+listener with an ordinary UDP socket. A raw listener requires a host adapter
+that supplies its TCP-shaped envelope.
 
-For a `VpnService` host, apply `protect()` to its actual underlay socket
-before the first exchange. Call `Reconnect()` on a network change and
-`Close()` when the service stops or its permission is revoked. The
-parent app owns the TUN descriptor and routes.
-[Android VPN service guide](https://developer.android.com/develop/connectivity/vpn)
+## Go integration
 
-The Linux raw packet listener expects the server's TCP-shaped packet
-envelope. A compatible adapter must handle that envelope outside the
-portable core. The Linux AF_PACKET backend needs `CAP_NET_RAW`.
-An ordinary app's `VpnService` provides a TUN interface and socket routing
-controls. Direct compatibility with the raw listener depends on having a
-suitable host transport.
-[Linux packet socket manual](https://man7.org/linux/man-pages/man7/packet.7.html)
+Pin a checkout of this repository. Its Go module path is `paqet`. In the
+consumer's `go.mod` or build workspace, select that checkout and its two
+protocol forks. Dependency modules' own `replace` directives do not carry
+into the consumer's main module.
+
+```go
+require paqet v0.0.0
+
+replace paqet => ../super-paqet
+replace github.com/xtaci/kcp-go/v5 => ../super-paqet/third_party/kcp-go
+replace github.com/xtaci/smux => ../super-paqet/third_party/smux
+```
+
+This function opens the [native UDP listener](examples/udp-server.yaml) using an
+unconnected packet socket. The caller owns the returned client and flow.
+
+```go
+import (
+    "context"
+    "net"
+    "net/netip"
+
+    "paqet/core"
+)
+
+func openTunnel(ctx context.Context, key string) (*core.Client, net.Conn, error) {
+    factory := func(ctx context.Context, peer netip.AddrPort) (net.PacketConn, error) {
+        var sockets net.ListenConfig
+        return sockets.ListenPacket(ctx, "udp4", "0.0.0.0:0")
+    }
+    client := core.NewClient(factory)
+    err := client.Apply(ctx, core.Config{
+        Server: netip.MustParseAddrPort("127.0.0.1:31000"),
+        Key: key,
+        MTU: 1232,
+    })
+    if err != nil {
+        client.Close()
+        return nil, nil, err
+    }
+    flow, err := client.DialContext(ctx, "tcp", "127.0.0.1:8080")
+    if err != nil {
+        client.Close()
+        return nil, nil, err
+    }
+    return client, flow, nil
+}
+```
+
+The packet factory receives the numeric peer address. Apply socket protection
+or network selection there before returning the socket. The core takes
+ownership on successful handoff. Reads must identify the remote with
+`*net.UDPAddr` metadata and writes must accept that address via `WriteTo`.
+Use a family-appropriate socket for IPv6.
+
+| Operation | Contract |
+|---|---|
+| `ValidateConfig` | Checks the embedded configuration without opening sockets. |
+| `Apply` | Probes a new carrier before publishing it. Failed replacement preserves the existing carrier. A timeout-only edit keeps a healthy carrier and its streams. |
+| `Ready` and `Probe` | `Ready` reports a locally open, previously probed carrier. `Probe` verifies live peer response. |
+| `Reconnect` | Requests a fresh socket and probes before switching. A successful replacement closes old flows. Reopen them in the host. |
+| `DialContext` | `tcp` returns a byte stream with `CloseWrite`. `udp` returns a datagram-preserving flow. A short UDP read discards the suffix. An interrupted frame closes the flow. |
+| `Close` | Cancels setup and releases active sockets and flows. Create a new client to start again. |
+
+## Android and mobile bindings
+
+Generate bindings with `gomobile bind -target=android ./core/mobile` in a
+configured Go mobile and Android toolchain. Call `mobile.Validate` for
+configuration checks, and `NewTunnel(PacketDialer)` to create the host
+adapter. Run blocking calls outside the UI thread.
+
+The host implements `OpenPacketSocket(server, timeoutMilliseconds)` and
+returns a connected `PacketSocket`. Read and write callbacks exchange one
+complete KCP packet per call and borrow buffers only for the callback.
+Socket deadline callbacks receive **absolute Unix milliseconds**, where
+zero clears the deadline. Close must wake blocked operations. For the returned
+application flow, `SetReadTimeout` and `SetWriteTimeout` instead accept
+**relative milliseconds**, with zero clearing the deadline. `CloseWrite` is
+available on TCP flows.
+
+In a `VpnService` host, protect the underlay socket before sending and keep the
+TUN descriptor and routing policy in the parent. Call `Reconnect` after a
+network change and `Close` on service shutdown. The portable core exchanges
+KCP datagrams. Android and Windows host integration still needs a compatible
+underlay adapter and platform-specific validation.

@@ -1,0 +1,94 @@
+# Replace the local IP, interface and next hop. Set PAQET_KEY on both hosts.
+listeners:
+  - address: "192.0.2.20:29999"
+    key_env: PAQET_KEY
+    packet_workers: 4
+    balance_transmit: false
+    incoming_sessions: 0
+    incoming_streams: 0
+    compact_carriers: false
+    shared_source: false
+    adaptive: true
+    network:
+      backend: packet
+      interface: eth0
+      guid: "" # Legacy field. Linux selects the interface by name.
+      ipv4:
+        addr: "192.0.2.20:29999"
+        router_mac: "02:00:00:00:00:01" # Replace with the next hop's MAC.
+        spoof:
+          enabled: false
+          addresses: []
+          mode: static
+          assign: false
+          reply_addr: ""
+          peer_replies: {}
+      pcap:
+        sockbuf: 8388608
+      tcp:
+        profile: linux
+        handshake: false
+        handshake_timeout: 2s
+        local_flag: [SA]
+        remote_flag: [SA]
+        tos: 0
+        ttl: 64
+        window: 64240
+        window_scale: 7
+        mss: 1460
+        timestamps: true
+        sack: true
+        df: true
+        padding: 32
+        jitter_ms: 0
+        framing: tls
+    kcp:
+      # Manual values below reproduce the fast3 preset. Pick a preset to omit them.
+      mode: manual
+      nodelay: 1
+      interval: 10
+      resend: 2
+      nocongestion: 1
+      wdelay: false
+      acknodelay: true
+      mtu: 1350
+      sndwnd: 32768
+      rcvwnd: 32768
+      dshard: 0
+      pshard: 0
+      block: aes-128-gcm
+      smuxbuf: 33554432
+      streambuf: 16777216
+      smux_write_queue: 0
+      smuxkalive: 2
+      smuxktimeout: 30
+      smux_keepalive_jitter_ms: 0
+      smux_recovery_grace: 0
+      pause_idle_updates: false
+      small_write_flush: 0
+      write_batch_ms: 20
+      ack_delay_max_ms: 20
+      ack_timestamps: true
+      credit_hints: true
+      adaptive_buffers: true
+
+limits:
+  connections: 200000
+  sessions: 1024
+  pending_openings_per_peer: 0 # Automatic share when more than one peer is configured.
+  memory_mib: 0                # Inherit the Go runtime limit.
+  open_timeout: 10s
+  dial_timeout: 5s
+  udp_idle: 60s
+firewall: true
+metrics: 127.0.0.1:29090
+profiling: false
+log:
+  level: info
+  format: json
+  interval: 10s
+  flow_sample: 1000
+reload:
+  enabled: true
+  interval: 250ms
+  debounce: 500ms

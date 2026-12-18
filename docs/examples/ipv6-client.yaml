@@ -1,0 +1,14 @@
+peers:
+  gateway:
+    address: "[2001:db8:20::20]:29999"
+    key_env: PAQET_KEY
+    sessions: 1
+    max_sessions: 1
+    network:
+      backend: packet
+      interface: eth0
+      ipv6:
+        addr: "[2001:db8:10::10]:0"
+        router_mac: "02:00:00:00:00:01"
+forwards:
+  - {listen: "[::1]:18080", peer: gateway, target: "[::1]:8080", protocol: tcp}
