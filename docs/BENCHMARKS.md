@@ -3,6 +3,23 @@
 Results apply to the stated binaries, workloads and resource budgets.
 [Testing](TESTING.md) explains how to reproduce a comparison.
 
+## 5,000 direct carriers with concurrent VPS bulk
+
+The expanded compact profile at `a6bd130` passed two local 60-second
+mixed-load runs with four VPS carriers delivering 1.20 Gbit/s in each
+direction. Each run verified all 5,000 direct flows and 35,000 customer
+replies with zero timeouts.
+
+| Simulated source sockets | Customer p99 | Server peak RSS |
+|---:|---:|---:|
+| 100 | 17.8 ms | 532 MiB |
+| 250 | 16.7 ms | 515 MiB |
+
+The server used no swap and both runs passed cleanup. The generators and
+server shared one host. The full 24-VPS-carrier target and larger customer
+populations remain open for qualification. The local receipt is
+`build/mixed-5000-qualification-ifcboc4t/` in the compact listener worktree.
+
 ## Dual-listener candidate, 17–18 December 2026
 
 | Local workload | Result |
