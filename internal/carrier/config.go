@@ -44,7 +44,11 @@ func MuxConfig(cfg *conf.KCP, conn *kcp.UDPSession) *smux.Config {
 	sconf.KeepAliveJitter = time.Duration(cfg.SmuxkaliveJitterMS) * time.Millisecond
 	sconf.KeepAliveTimeout = cfg.Smuxktimeout
 	sconf.RecoveryGrace = time.Duration(cfg.SmuxRecoveryGrace) * time.Second
+	sconf.CompactAcceptQueue = cfg.CompactCarriers
 	sconf.WriteQueue = cfg.SmuxWriteQueue
+	if cfg.CompactCarriers && sconf.WriteQueue == 0 {
+		sconf.WriteQueue = 32
+	}
 	sconf.MaxFrameSize = 65535
 	sconf.MaxReceiveBuffer = cfg.Smuxbuf
 	sconf.MaxStreamBuffer = cfg.Streambuf

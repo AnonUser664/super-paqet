@@ -34,6 +34,8 @@ import (
 
 // Config is used to tune the Smux session
 type Config struct {
+	// CompactAcceptQueue allocates incoming-stream slots on demand.
+	CompactAcceptQueue bool
 	// AsyncWindowUpdates coalesces stream credit updates in the session writer.
 	// Readers keep draining when the opposite-direction carrier is backpressured.
 	// The v2 wire format is unchanged; disabled preserves upstream read behavior.

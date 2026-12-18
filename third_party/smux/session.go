@@ -173,7 +173,8 @@ type Session struct {
 	protoErrorOnce sync.Once
 
 	// Bounded queue of streams awaiting application acceptance.
-	chAccepts chan *stream
+	chAccepts      chan *stream
+	compactAccepts *acceptQueue
 
 	sessionIsActive int32        // flag session is active
 	acceptDeadline  atomic.Value // deadline for Accept()
@@ -218,7 +219,11 @@ func newSession(config *Config, conn io.ReadWriteCloser, client bool) *Session {
 	s.conn = conn
 	s.config = config
 	s.streams = make(map[uint32]*stream)
-	s.chAccepts = make(chan *stream, defaultAcceptBacklog)
+	if config.CompactAcceptQueue {
+		s.compactAccepts = newAcceptQueue()
+	} else {
+		s.chAccepts = make(chan *stream, defaultAcceptBacklog)
+	}
 	s.bucket = int32(config.MaxReceiveBuffer)
 	s.bucketNotify = make(chan struct{}, 1)
 	writeQueue := config.WriteQueue
@@ -363,6 +368,10 @@ func (s *Session) AcceptStream() (*Stream, error) {
 		deadline = timer.C
 	}
 
+	if s.compactAccepts != nil {
+		return s.acceptCompact(deadline)
+	}
+
 	select {
 	case stream := <-s.chAccepts:
 		// The session owns the backing stream until explicit Close/session teardown.
@@ -399,6 +408,9 @@ func (s *Session) Close() error {
 		return io.ErrClosedPipe
 	}
 	s.recoveryUntil.Store(0)
+	if s.compactAccepts != nil {
+		s.compactAccepts.clear()
+	}
 
 	s.streamLock.Lock()
 	for k := range s.streams {
@@ -572,6 +584,10 @@ func (s *Session) recvLoop() {
 			s.streamLock.Unlock()
 
 			if accepted != nil {
+				if s.compactAccepts != nil {
+					s.compactAccepts.push(accepted, s.die)
+					continue
+				}
 				select {
 				case s.chAccepts <- accepted:
 				case <-s.die:

@@ -101,7 +101,7 @@ inherited runtime memory limit.
 | `shared_source` | Boolean, `false` | Both listener and peer opt into independent KCP conversations on one peer source tuple. Permits multiple `sessions` with a fixed source port. Uses one physical receive socket/encoder/reservation per peer pool, distinct KCP/mux queues and schedules per lane. Requires FEC disabled and no `source_ports` list. Changing it replaces that endpoint. |
 | `path_recovery` | Disabled | Optional verified source-tuple recovery for outgoing peers; details below. |
 | `incoming_sessions` | 0 | Optional cap on incoming KCP carriers across all capture workers for this listener. Applies before carrier allocation. Zero uses existing process admission. |
-| `compact_carriers` | false | Listener-only. Smaller initial KCP queues and transmit batches, plus small-packet storage for endpoints with many light carriers. Reliability windows and the wire protocol are unchanged. Changing this setting replaces the listener. |
+| `compact_carriers` | false | Listener-only. Smaller initial KCP queues and transmit batches, small-packet buffers and a mux accept queue that grows on demand. A zero or omitted `kcp.smux_write_queue` uses 32 frames for this profile. Reliability windows and the wire protocol are unchanged. Changing this setting replaces the listener. |
 | `incoming_streams` | 0 | Optional cap on in-flight openings and live relays for this listener, including short control streams. Zero uses existing process admission. |
 | `packet_workers` | Listener `min(4, GOMAXPROCS)` for `packet`; otherwise 1 | Incoming packet workers, 1–64. A peer cannot use more than one; use multiple `sessions` for outgoing parallelism. Pcap and native UDP require 1. |
 | `balance_transmit` | `false` | For packet listeners with at least two workers, assign each accepted KCP carrier a transmit socket in round-robin order. Receive fanout still follows the kernel's flow hash. Changing this setting replaces the affected listener. |
@@ -221,7 +221,7 @@ the receiving endpoint's static reply mapping.
 | `block` | Selected encryption mode | Highest-priority encryption alias. |
 | `enc` | Empty | Lower-priority encryption alias described above. |
 | `key` | Rejected | Use endpoint `key`/`key_env`. |
-| `smux_write_queue` | 0 | Local outgoing smux queue size per carrier in frames, 1–1024. Zero uses 1024. A smaller queue reduces memory when a carrier has few concurrent streams. |
+| `smux_write_queue` | 0 | Local outgoing smux queue size per carrier in frames, 1–1024. Zero uses 32 with `compact_carriers` and 1024 otherwise. A smaller queue reduces memory when a carrier has few concurrent streams. |
 | `smuxbuf` | 33554432 | Aggregate smux receive budget per carrier, bytes. |
 | `streambuf` | 16777216 | Per-stream advertised receive-window ceiling, bytes. |
 | `smuxkalive` | 2 | Keepalive interval, **integer seconds**. |
