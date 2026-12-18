@@ -24,7 +24,11 @@ type sendQueue struct {
 // newSendQueue starts a small FIFO that can grow within a live send-window budget instead of
 // dropping normal output bursts.
 func newSendQueue() *sendQueue {
-	return &sendQueue{ring: NewRingBuffer[sendRequest](64), ready: make(chan struct{}, 1), done: make(chan struct{})}
+	return newSendQueueWithCapacity(maxBatchSize)
+}
+
+func newSendQueueWithCapacity(capacity int) *sendQueue {
+	return &sendQueue{ring: NewRingBuffer[sendRequest](capacity), ready: make(chan struct{}, 1), done: make(chan struct{})}
 }
 
 // push admits queued output only while open and within the explicit packet budget.

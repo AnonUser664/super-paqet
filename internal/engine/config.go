@@ -52,6 +52,8 @@ type Endpoint struct {
 	// Optional listener budgets, shared by its packet workers.
 	IncomingSessions int   `yaml:"incoming_sessions"`
 	IncomingStreams  int64 `yaml:"incoming_streams"`
+	// Uses smaller per-carrier allocations for a listener with many light clients.
+	CompactCarriers bool `yaml:"compact_carriers"`
 	// Remote peer or assigned local listener address, distinct from the forwarded application
 	// target.
 	Address string `yaml:"address"`
@@ -261,6 +263,9 @@ func (e *Endpoint) prepare(listener bool) error {
 	if !listener && (e.IncomingSessions != 0 || e.IncomingStreams != 0) {
 		return fmt.Errorf("incoming limits apply only to listeners")
 	}
+	if e.CompactCarriers && !listener {
+		return fmt.Errorf("compact_carriers applies only to listeners")
+	}
 	if err := e.PathRecovery.prepare(listener, e.SharedSource); err != nil {
 		return err
 	}
@@ -296,6 +301,7 @@ func (e *Endpoint) prepare(listener bool) error {
 	}
 	e.KCP.PacketWorkers = e.PacketWorkers
 	e.KCP.BalanceTransmit = e.BalanceTransmit
+	e.KCP.CompactCarriers = e.CompactCarriers
 	e.KCP.SharedSource = e.SharedSource
 	if err := e.prepareRecoveryGrace(listener); err != nil {
 		return err

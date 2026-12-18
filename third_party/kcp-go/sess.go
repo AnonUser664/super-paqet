@@ -185,12 +185,13 @@ type (
 		fecEncoder *fecEncoder
 
 		// settings
-		remote     net.Addr     // remote peer address
-		rd         atomic.Value // read deadline
-		wd         atomic.Value // write deadline
-		headerSize int          // the header size additional to a KCP frame
-		ackNoDelay bool         // send ack immediately for each incoming packet(testing purpose)
-		writeDelay bool         // delay kcp.flush() for Write() for bulk transfer
+		remote       net.Addr     // remote peer address
+		rd           atomic.Value // read deadline
+		wd           atomic.Value // write deadline
+		headerSize   int          // the header size additional to a KCP frame
+		aeadOverhead int          // additional capacity for in-place encryption
+		ackNoDelay   bool         // send ack immediately for each incoming packet(testing purpose)
+		writeDelay   bool         // delay kcp.flush() for Write() for bulk transfer
 		// Optional byte threshold for immediate interactive writes while retaining
 		// bulk coalescing. All access is under the existing carrier mutex.
 		smallWriteFlush int
@@ -268,7 +269,12 @@ func newUDPSession(conv uint32, dataShards, parityShards int, l *Listener, conn 
 	sess.chWriteEvent = make(chan struct{}, 1)
 	sess.chSocketReadError = make(chan struct{})
 	sess.chSocketWriteError = make(chan struct{})
-	sess.postQueue = newSendQueue()
+	compact := l != nil && l.compact
+	queueCapacity := maxBatchSize
+	if compact {
+		queueCapacity = RINGBUFFER_MIN
+	}
+	sess.postQueue = newSendQueueWithCapacity(queueCapacity)
 	sess.remote = remote
 	sess.conn = conn
 	sess.ownConn = ownConn
@@ -288,6 +294,7 @@ func newUDPSession(conv uint32, dataShards, parityShards int, l *Listener, conn 
 		sess.headerSize = 0
 	case *aeadCrypt:
 		sess.headerSize = block.NonceSize()
+		sess.aeadOverhead = block.Overhead()
 	default:
 		sess.headerSize = cryptHeaderSize
 	}
@@ -301,11 +308,17 @@ func newUDPSession(conv uint32, dataShards, parityShards int, l *Listener, conn 
 		sess.headerSize += fecHeaderSizePlus2
 	}
 
-	sess.kcp = NewKCP(conv, func(buf []byte, size int) {
+	sess.kcp = newKCP(conv, compact, func(buf []byte, size int) {
 		// A basic check for the minimum packet size
 		if size >= IKCP_OVERHEAD {
 			// make a copy
-			bts := defaultBufferPool.Get()[:size+sess.headerSize]
+			packetSize := size + sess.headerSize
+			var bts []byte
+			if compact && sess.fecEncoder == nil {
+				bts = defaultBufferPool.getSized(packetSize, sess.aeadOverhead)
+			} else {
+				bts = defaultBufferPool.Get()[:packetSize]
+			}
 			// copy the data to a new buffer, and reserve header space
 			copy(bts[sess.headerSize:], buf)
 
@@ -324,7 +337,7 @@ func newUDPSession(conv uint32, dataShards, parityShards int, l *Listener, conn 
 	}
 
 	// create post-processing goroutine
-	go sess.postProcess()
+	go sess.postProcess(queueCapacity)
 
 	if sess.l == nil { // it's a client connection
 		go sess.readLoop()
@@ -802,18 +815,15 @@ func (s *UDPSession) Control(f func(conn net.PacketConn) error) error {
 //  3. TX batching    — accumulate packets and flush via sendmmsg/writev
 //
 // Pipeline: KCP output -> chPostProcessing -> [FEC] -> [Encrypt] -> TxQueue -> Network
-func (s *UDPSession) postProcess() {
-	txqueue := make([]ipv4.Message, 0, maxBatchSize)
-	var txBuffers [maxBatchSize][1][]byte
-	var reqBuf [maxBatchSize]sendRequest
+func (s *UDPSession) postProcess(batchSize int) {
+	txqueue := make([]ipv4.Message, 0, batchSize)
+	txBuffers := make([][1][]byte, batchSize)
+	reqBuf := make([]sendRequest, batchSize)
 
 	ctx := context.Background()
 	bytesToSend := 0
 	for {
-		space := maxBatchSize - len(txqueue)
-		if space <= 0 {
-			space = maxBatchSize
-		}
+		space := batchSize - len(txqueue)
 		popped := s.postQueue.popBatch(reqBuf[:space])
 		if popped == 0 {
 			if len(txqueue) > 0 {
@@ -897,7 +907,7 @@ func (s *UDPSession) postProcess() {
 
 			// --- Stage 3: TX batching ---
 			slot := len(txqueue)
-			if slot < maxBatchSize {
+			if slot < batchSize {
 				txBuffers[slot][0] = buf
 				msg := ipv4.Message{
 					Addr:    s.RemoteAddr(),
@@ -936,7 +946,7 @@ func (s *UDPSession) postProcess() {
 			}
 
 			// transmit when queue is drained or we've reached max batch size
-			if len(txqueue) >= maxBatchSize || (itemIdx == popped-1 && s.postQueue.empty()) {
+			if len(txqueue) >= batchSize || (itemIdx == popped-1 && s.postQueue.empty()) {
 				if limiter, ok := s.rateLimiter.Load().(*rate.Limiter); ok {
 					// WaitN only returns error if the limiter is misconfigured
 					// or context is cancelled. In either case, we continue sending.
@@ -1328,6 +1338,7 @@ type (
 		multiConversation bool
 		// Outgoing shared sockets never allocate unsolicited incoming conversations.
 		dialOnly bool
+		compact  bool
 		// Protects the incoming conversation table and acceptance state.
 		sessionLock sync.RWMutex
 		chAccepts   chan *UDPSession // Listen() backlog
@@ -1734,13 +1745,14 @@ func ServeConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketCo
 // serveConn constructs listener state around a supplied packet connection and its explicit
 // ownership policy.
 func serveConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketConn, ownConn bool) (*Listener, error) {
-	return serveConversationConn(block, dataShards, parityShards, conn, ownConn, false, false, nil, nil)
+	return serveConversationConn(block, dataShards, parityShards, conn, ownConn, false, false, nil, nil, false)
 }
 
 // serveConversationConn publishes immutable demultiplexing policy before the
 // receive goroutine starts. FEC-free packets already carry their conversation ID.
-func serveConversationConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketConn, ownConn, multi, dialOnly bool, admission *SessionAdmission, transmit *TransmitPool) (*Listener, error) {
+func serveConversationConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketConn, ownConn, multi, dialOnly bool, admission *SessionAdmission, transmit *TransmitPool, compact bool) (*Listener, error) {
 	l := new(Listener)
+	l.compact = compact
 	l.admission = admission
 	l.transmit = transmit
 	l.conn = conn

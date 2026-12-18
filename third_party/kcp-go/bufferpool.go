@@ -37,18 +37,22 @@ var errBufferSizeMismatch = errors.New("buffer size mismatch")
 // to mitigate high-frequency memory allocation of packets.
 var defaultBufferPool = newBufferPool()
 
+const smallPacketCapacity = 256
+
 // bufferPool owns reusable transport packet storage so allocation cost is independent of each
 // emitted datagram.
 type bufferPool struct {
 	// Pool of reusable packet slices returned only after queued transmission no longer
 	// references them.
 	xmitBuf sync.Pool
+	small   sync.Pool
 }
 
 // newBufferPool creates a pool of fixed-size packet buffers. Storing array
 // pointers avoids allocating an interface box for each returned slice header.
 func newBufferPool() *bufferPool {
 	return &bufferPool{
+		small: sync.Pool{New: func() any { return new([smallPacketCapacity]byte) }},
 		xmitBuf: sync.Pool{
 			New: func() any {
 				return new([mtuLimit]byte)
@@ -62,12 +66,25 @@ func (bp *bufferPool) Get() []byte {
 	return bp.xmitBuf.Get().(*[mtuLimit]byte)[:]
 }
 
+// getSized keeps small packets in a separate size class, reserving any
+// additional capacity needed by in-place AEAD encryption.
+func (bp *bufferPool) getSized(size, overhead int) []byte {
+	if size+overhead <= smallPacketCapacity {
+		return bp.small.Get().(*[smallPacketCapacity]byte)[:size]
+	}
+	return bp.Get()[:size]
+}
+
 // Put returns a buffer to the pool.
 func (bp *bufferPool) Put(buf []byte) error {
 	// Only put back buffers of the correct size.
-	if cap(buf) != mtuLimit {
+	switch cap(buf) {
+	case mtuLimit:
+		bp.xmitBuf.Put((*[mtuLimit]byte)(buf[:mtuLimit]))
+	case smallPacketCapacity:
+		bp.small.Put((*[smallPacketCapacity]byte)(buf[:smallPacketCapacity]))
+	default:
 		return errBufferSizeMismatch
 	}
-	bp.xmitBuf.Put((*[mtuLimit]byte)(buf[:mtuLimit]))
 	return nil
 }

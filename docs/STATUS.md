@@ -32,6 +32,21 @@ locally. The canary on live traffic is pending. The performance receipts
 cover the reconnect binary built from `b95ad37`.
 [Reconnect review](history/RECONNECT-REVIEW-2026-12-15.md)
 
+## Direct-client candidate
+
+The opt-in `compact_carriers` listener passed a local test with four VPS
+carriers and 10,000 direct carriers pooled across 100 source sockets. Peak
+server RSS fell from 1.34 GiB to 0.97 GiB. The candidate sustained 1.20 Gbit/s
+in each direction with zero customer timeouts. In the matched VPS-only
+comparison, upload increased 1.3% and download decreased 1.5%, within the
+5% regression limit.
+
+The full topology remains open for production qualification. With 24 VPS
+carriers and 10,000 direct carriers, 6,790 customer flows timed out. The
+20,000-carrier trial established all direct flows, then reached the same-host
+fixture memory guard before verification finished. These results cover a
+local candidate. The fleet still runs the version recorded above.
+
 ## Active profile and forwarding
 
 All countries use **SA outbound / SA return**, null encryption, backend port

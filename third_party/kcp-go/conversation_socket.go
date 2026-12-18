@@ -73,7 +73,7 @@ func ServeConversationConn(block BlockCrypt, dataShards, parityShards int, conn 
 	if dataShards != 0 || parityShards != 0 {
 		return nil, fmt.Errorf("shared conversations require FEC disabled")
 	}
-	return serveConversationConn(block, 0, 0, conn, false, true, dialOnly, nil, nil)
+	return serveConversationConn(block, 0, 0, conn, false, true, dialOnly, nil, nil, false)
 }
 
 // DialConversation registers an outgoing lane before any packet can be sent.

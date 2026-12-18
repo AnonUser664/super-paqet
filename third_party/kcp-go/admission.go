@@ -44,10 +44,20 @@ func ServeConnWithAdmission(block BlockCrypt, dataShards, parityShards int, conn
 // ServeWorkerConn installs the listener's shared admission and transmit pools
 // before receiving packets. The caller owns all the supplied packet sockets.
 func ServeWorkerConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketConn, multi bool, admission *SessionAdmission, transmit *TransmitPool) (*Listener, error) {
+	return serveWorkerConn(block, dataShards, parityShards, conn, multi, admission, transmit, false)
+}
+
+// ServeCompactWorkerConn retains the same wire and window behavior with smaller
+// per-session allocations, suitable for listeners with many light carriers.
+func ServeCompactWorkerConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketConn, multi bool, admission *SessionAdmission, transmit *TransmitPool) (*Listener, error) {
+	return serveWorkerConn(block, dataShards, parityShards, conn, multi, admission, transmit, true)
+}
+
+func serveWorkerConn(block BlockCrypt, dataShards, parityShards int, conn net.PacketConn, multi bool, admission *SessionAdmission, transmit *TransmitPool, compact bool) (*Listener, error) {
 	if multi && (dataShards != 0 || parityShards != 0) {
 		return nil, fmt.Errorf("shared conversations require FEC disabled")
 	}
-	return serveConversationConn(block, dataShards, parityShards, conn, false, multi, false, admission, transmit)
+	return serveConversationConn(block, dataShards, parityShards, conn, false, multi, false, admission, transmit, compact)
 }
 
 // SetMaxSessions limits allocation of session state before application Accept.

@@ -260,6 +260,7 @@ func (h *segmentHeap) Has(sn uint32) bool {
 // KCP defines a single KCP connection's protocol state machine.
 // It is a pure ARQ (Automatic Repeat reQuest) implementation with no I/O.
 type KCP struct {
+	compact bool
 	// Ordered outstanding-segment index; head/tail comparisons avoid reserving
 	// a sentinel sequence number, including at uint32 wraparound.
 	pendingHead, pendingTail   uint32
@@ -381,14 +382,21 @@ type ackItem struct {
 //
 // 'output' function will be called whenever these is data to be sent on wire.
 func NewKCP(conv uint32, output output_callback) *KCP {
+	return newKCP(conv, false, output)
+}
+
+func newKCP(conv uint32, compact bool, output output_callback) *KCP {
 	kcp := new(KCP)
+	kcp.compact = compact
 	kcp.conv = conv
 	kcp.snd_wnd = IKCP_WND_SND
 	kcp.rcv_wnd = IKCP_WND_RCV
 	kcp.rmt_wnd = IKCP_WND_RCV
 	kcp.mtu = IKCP_MTU_DEF
 	kcp.mss = kcp.mtu - IKCP_OVERHEAD
-	kcp.buffer = make([]byte, (kcp.mtu+IKCP_OVERHEAD)*3)
+	if !compact {
+		kcp.buffer = make([]byte, (kcp.mtu+IKCP_OVERHEAD)*3)
+	}
 	kcp.rx_rto = IKCP_RTO_DEF
 	kcp.rx_minrto = IKCP_RTO_MIN
 	kcp.interval = IKCP_INTERVAL
@@ -396,9 +404,13 @@ func NewKCP(conv uint32, output output_callback) *KCP {
 	kcp.ssthresh = IKCP_THRESH_INIT
 	kcp.dead_link = IKCP_DEADLINK
 	kcp.output = output
-	kcp.snd_buf = NewRingBuffer[segment](IKCP_WND_SND * 2)
-	kcp.rcv_queue = NewRingBuffer[segment](IKCP_WND_RCV * 2)
-	kcp.snd_queue = NewRingBuffer[segment](IKCP_WND_SND * 2)
+	sendCapacity, receiveCapacity := IKCP_WND_SND*2, IKCP_WND_RCV*2
+	if compact {
+		sendCapacity, receiveCapacity = RINGBUFFER_MIN, RINGBUFFER_MIN
+	}
+	kcp.snd_buf = NewRingBuffer[segment](sendCapacity)
+	kcp.rcv_queue = NewRingBuffer[segment](receiveCapacity)
+	kcp.snd_queue = NewRingBuffer[segment](sendCapacity)
 	kcp.rcv_buf = newSegmentHeap()
 	return kcp
 }
@@ -705,7 +717,12 @@ func (kcp *KCP) parse_data(newseg segment) bool {
 	repeat := false
 	if !kcp.rcv_buf.Has(sn) {
 		// replicate the content if it's new
-		dataCopy := defaultBufferPool.Get()[:len(newseg.data)]
+		var dataCopy []byte
+		if kcp.compact {
+			dataCopy = defaultBufferPool.getSized(len(newseg.data), 0)
+		} else {
+			dataCopy = defaultBufferPool.Get()[:len(newseg.data)]
+		}
 		copy(dataCopy, newseg.data)
 		newseg.data = dataCopy
 
@@ -1376,7 +1393,13 @@ func (kcp *KCP) SetMtu(mtu int) int {
 
 	kcp.mtu = uint32(mtu)
 	kcp.mss = kcp.mtu - IKCP_OVERHEAD
-	kcp.buffer = make([]byte, (mtu+IKCP_OVERHEAD)*3)
+	size := (mtu + IKCP_OVERHEAD) * 3
+	if kcp.compact {
+		size = mtu
+	}
+	if len(kcp.buffer) != size {
+		kcp.buffer = make([]byte, size)
+	}
 	return 0
 }
 

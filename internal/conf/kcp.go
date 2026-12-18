@@ -36,6 +36,7 @@ type KCP struct {
 	// Fixed incoming packet-worker count established before conversations are accepted.
 	PacketWorkers   int  `yaml:"-"`
 	BalanceTransmit bool `yaml:"-"`
+	CompactCarriers bool `yaml:"-"`
 	// Prepared listener conversation admission ceiling; outgoing pool limits belong to Endpoint.
 	MaxSessions      int `yaml:"-"`
 	ListenerSessions int `yaml:"-"`
