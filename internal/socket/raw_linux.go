@@ -61,7 +61,9 @@ type rawPacket struct {
 	// Stable local packet endpoint metadata returned to KCP/diagnostics.
 	local *net.UDPAddr
 	// Protect reusable receive/send batch arrays independently so full duplex can progress.
-	rxMu, txMu sync.Mutex
+	rxMu, txMu   sync.Mutex
+	deferReceive bool
+	pending      pendingFrames
 	// Fixed capture slots; decode checks prevent truncated/oversized frames from being accepted.
 	rxFrames [rawBatchSize][2048]byte
 	// Reusable receive syscall descriptors pointing into rxFrames.
@@ -284,6 +286,11 @@ func (p *rawPacket) writeBatchWithDrops(ms []ipv4.Message, flags int) (int, int,
 func (p *rawPacket) ReadBatch(ms []ipv4.Message, flags int) (int, error) {
 	p.rxMu.Lock()
 	defer p.rxMu.Unlock()
+	p.pending.reset()
+	observe := p.send.handleIncoming
+	if p.deferReceive {
+		observe = p.send.peekIncoming
+	}
 	n := min(len(ms), rawBatchSize)
 	if n == 0 {
 		return 0, nil
@@ -325,9 +332,12 @@ func (p *rawPacket) ReadBatch(ms []ipv4.Message, flags int) (int, error) {
 			}
 			wireAddr := netip.AddrPortFrom(meta.src, meta.srcPort)
 			addr := p.send.translateIncoming(wireAddr)
-			payload, deliver := p.send.peekIncoming(addr, meta)
+			payload, deliver := observe(addr, meta)
 			if !deliver || len(payload) > len(ms[count].Buffers[0]) {
 				continue
+			}
+			if p.deferReceive {
+				p.pending.add(addr, meta)
 			}
 			a := p.cache[addr]
 			if a == nil {

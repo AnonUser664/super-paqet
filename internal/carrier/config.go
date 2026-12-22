@@ -17,13 +17,13 @@ import (
 func Configure(conn *kcp.UDPSession, cfg *conf.KCP) error {
 	ReconfigureReliability(conn, cfg)
 	conn.SetWindowSize(cfg.Sndwnd, cfg.Rcvwnd)
+	if !conn.SetMtu(cfg.MTU) {
+		return fmt.Errorf("KCP MTU %d cannot fit transport overhead", cfg.MTU)
+	}
 	if err := conn.SetPaddingBucket(cfg.PaddingBucket); err != nil {
 		return err
 	}
 	conn.SetWireShaping(cfg.WireRateBps, time.Duration(cfg.WireJitterMS)*time.Millisecond)
-	if !conn.SetMtu(cfg.MTU) {
-		return fmt.Errorf("KCP MTU %d cannot fit transport overhead", cfg.MTU)
-	}
 	conn.SetACKTimestamps(cfg.ACKTimestamps == nil || *cfg.ACKTimestamps)
 	conn.SetStreamMode(true)
 	if cfg.PauseIdleUpdates {

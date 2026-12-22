@@ -88,14 +88,21 @@ func TestOuterStateWaitsForAuthentication(t *testing.T) {
 	if len(server.flows) != 0 {
 		t.Fatal("unauthenticated input allocated outer flow state")
 	}
-	server.ReceiveAuthenticated(addr, false)
+	var pending pendingFrames
+	pending.add(source, meta)
+	pending.finish(server, addr, false)
 	if len(server.flows) != 0 {
 		t.Fatal("failed authentication committed outer flow state")
 	}
-	server.peekIncoming(source, meta)
-	server.ReceiveAuthenticated(addr, true)
+	pending.reset()
+	pending.add(source, meta)
+	clear(meta.payload)
+	pending.finish(server, addr, true)
 	if len(server.flows) != 1 {
 		t.Fatal("authenticated input did not commit outer flow state")
+	}
+	if got := server.flows[source].localAck; got != meta.seq+uint32(len(meta.payload)) {
+		t.Fatalf("outer ACK = %d after borrowed capture was reused", got)
 	}
 }
 

@@ -48,7 +48,9 @@ type RecvHandle struct {
 	// Serializes capture reads and close so borrowed frame memory cannot be reused concurrently.
 	mu sync.Mutex
 	// Optional outer TCP state observer for handshake/profile processing.
-	observe func(netip.AddrPort, tcpMeta) ([]byte, bool)
+	observe      func(netip.AddrPort, tcpMeta) ([]byte, bool)
+	deferReceive bool
+	pending      pendingFrames
 	// Optional incoming source translation for asymmetric spoofing.
 	translate func(netip.AddrPort) netip.AddrPort
 }
@@ -100,6 +102,7 @@ func (h *RecvHandle) Read(data []byte) (int, net.Addr, error) {
 		return 0, nil, net.ErrClosed
 	}
 
+	h.pending.reset()
 	d := h.dPool.Get().(*decoder)
 	defer h.dPool.Put(d)
 
@@ -168,6 +171,9 @@ func (h *RecvHandle) Read(data []byte) (int, net.Addr, error) {
 		}
 		if len(payload) > len(data) {
 			return 0, nil, io.ErrShortBuffer
+		}
+		if h.deferReceive {
+			h.pending.add(addrPort, meta)
 		}
 		addr = &net.UDPAddr{IP: net.IP(addrPort.Addr().AsSlice()), Port: int(addrPort.Port())}
 		return copy(data, payload), addr, nil

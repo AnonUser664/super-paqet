@@ -49,7 +49,7 @@ func Listen(cfg *conf.KCP, netCfg conf.Network) (tnet.Listener, error) {
 		return listenFanout(cfg, netCfg)
 	}
 	nCfg := netCfg
-	packetConn, err := socket.New(&nCfg)
+	packetConn, err := socket.New(&nCfg, kcp.IsAEAD(cfg.Block))
 	if err != nil {
 		return nil, fmt.Errorf("kcp: failed to create packetconn: %w", err)
 	}
@@ -192,7 +192,7 @@ func listenFanout(cfg *conf.KCP, netCfg conf.Network) (tnet.Listener, error) {
 	// without its session state.
 	for i := 0; i < cfg.PacketWorkers; i++ {
 		n := netCfg
-		packet, err := socket.New(&n)
+		packet, err := socket.New(&n, kcp.IsAEAD(cfg.Block))
 		if err != nil {
 			for _, c := range group.children {
 				c.PacketConn.Close()

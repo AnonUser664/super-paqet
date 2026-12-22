@@ -2,7 +2,11 @@ package kcp
 
 import (
 	"bytes"
+	"net"
 	"testing"
+	"time"
+
+	"golang.org/x/net/ipv4"
 )
 
 func TestPaddingEnvelopeRoundTrip(t *testing.T) {
@@ -47,5 +51,48 @@ func TestPaddingBucketZeroPreservesLayout(t *testing.T) {
 	got, ok := unpadPlaintext(legacy)
 	if !ok || !bytes.Equal(got, packet) {
 		t.Fatal("legacy plaintext was not preserved")
+	}
+}
+
+func TestListenerPaddingFitsFirstSession(t *testing.T) {
+	block, err := NewAESGCMCrypt(make([]byte, 16))
+	if err != nil {
+		t.Fatal(err)
+	}
+	packet, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer packet.Close()
+	listener, err := ServeConn(block, 0, 0, packet)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	if err := listener.SetPaddingBucket(1500); err == nil {
+		t.Fatal("accepted padding that cannot fit a new session")
+	}
+	if err := listener.SetPaddingBucket(1400); err != nil {
+		t.Fatal(err)
+	}
+	session := newUDPSession(1, 0, 0, listener, packet, false, packet.LocalAddr(), block)
+	defer session.Close()
+	if got := session.paddingBucket.Load(); got != 1400 {
+		t.Fatalf("new session padding = %d, want 1400", got)
+	}
+}
+
+func TestWireShapingStopsOnClose(t *testing.T) {
+	session := &UDPSession{die: make(chan struct{})}
+	finished := make(chan struct{})
+	go func() {
+		session.txWireShaped([]ipv4.Message{{Buffers: [][]byte{make([]byte, 1500)}}}, wireShapingConfig{rate: 1})
+		close(finished)
+	}()
+	close(session.die)
+	select {
+	case <-finished:
+	case <-time.After(time.Second):
+		t.Fatal("closed session still waits for wire shaping")
 	}
 }

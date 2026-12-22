@@ -566,72 +566,85 @@ func (h *SendHandle) ensureHandshake(addr *net.UDPAddr) error {
 	}
 }
 
-// peekIncoming decapsulates a data packet without committing outer flow state.
-// The tentative metadata is committed by ReceiveAuthenticated after KCP has
-// validated the payload. Control-only lifecycle frames retain their explicit
-// compatibility behavior and are handled synchronously.
-func (h *SendHandle) peekIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool) {
-	if len(m.payload) == 0 {
-		return h.handleIncoming(src, m)
-	}
-	out, ok := h.unwrapPayload(m.payload)
-	if !ok {
-		return nil, false
-	}
-	h.pendingMu.Lock()
-	if h.pending == nil {
-		h.pending = make(map[netip.AddrPort][]tcpMeta)
-	}
-	queue := h.pending[src]
-	if len(queue) >= 256 {
-		queue = queue[1:]
-	}
-	h.pending[src] = append(queue, m)
-	h.pendingMu.Unlock()
-	return out, true
+// pendingFrame contains only scalar metadata. Capture storage can be reused
+// immediately after the decapsulated packet is copied to the caller's buffer.
+type pendingFrame struct {
+	source netip.AddrPort
+	meta   tcpMeta
+	length int
 }
 
-// ReceiveAuthenticated commits the oldest tentative outer transition for src.
-// KCP calls it exactly once for each decapsulated data datagram. Invalid input
-// is discarded without allocating a flow or changing timestamp/ACK/window state.
-func (h *SendHandle) ReceiveAuthenticated(addr net.Addr, authenticated bool) {
+// pendingFrames belongs to one receive socket, even when workers share an
+// encoder. Only frames returned by the current read are kept.
+type pendingFrames struct {
+	frames []pendingFrame
+	next   int
+}
+
+func (p *pendingFrames) reset() {
+	p.frames = p.frames[:0]
+	p.next = 0
+}
+
+func (p *pendingFrames) add(src netip.AddrPort, m tcpMeta) {
+	n := len(m.payload)
+	m.payload = nil
+	p.frames = append(p.frames, pendingFrame{source: src, meta: m, length: n})
+}
+
+func (p *pendingFrames) finish(h *SendHandle, addr net.Addr, authenticated bool) {
 	udp, ok := addr.(*net.UDPAddr)
 	if !ok {
 		return
 	}
-	key := peerAddress(udp.IP, uint16(udp.Port))
-	h.pendingMu.Lock()
-	queue := h.pending[key]
-	if len(queue) == 0 {
-		h.pendingMu.Unlock()
-		return
-	}
-	m := queue[0]
-	if len(queue) == 1 {
-		delete(h.pending, key)
-	} else {
-		h.pending[key] = queue[1:]
-	}
-	h.pendingMu.Unlock()
-	if authenticated {
-		_, _ = h.handleIncoming(key, m)
+	src := peerAddress(udp.IP, uint16(udp.Port))
+	for p.next < len(p.frames) {
+		frame := p.frames[p.next]
+		p.next++
+		if frame.source == src {
+			if authenticated {
+				h.applyIncoming(src, frame.meta, frame.length)
+			}
+			return
+		}
 	}
 }
 
-// handleIncoming advances outer TCP state from one captured frame and returns the KCP payload
-// to deliver (if any). Control-only frames are consumed here.
-func (h *SendHandle) handleIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool) {
-	w := &h.wire
-	if !w.stateful() {
-		if len(m.payload) == 0 {
-			return nil, false
+// peekIncoming decapsulates data without committing outer state. Control-only
+// frames retain the optional handshake's synchronous compatibility behavior.
+func (h *SendHandle) peekIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool) {
+	if len(m.payload) == 0 {
+		if h.wire.handshake {
+			h.handleIncoming(src, m)
 		}
-		out, ok := h.unwrapPayload(m.payload)
+		return nil, false
+	}
+	if h.wire.handshake && (m.flags.RST || m.flags.SYN) {
+		return nil, false
+	}
+	return h.unwrapPayload(m.payload)
+}
+
+// handleIncoming applies the wire profile and returns any decapsulated data.
+func (h *SendHandle) handleIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool) {
+	var out []byte
+	if len(m.payload) != 0 {
+		var ok bool
+		out, ok = h.unwrapPayload(m.payload)
 		if !ok {
 			return nil, false
 		}
-		return out, true
 	}
+	if h.wire.stateful() && !h.applyIncoming(src, m, len(m.payload)) {
+		return nil, false
+	}
+	return out, len(out) != 0
+}
+
+// applyIncoming handles one decoded outer header. After authentication it needs
+// the original wire length for sequence arithmetic, never the payload bytes.
+func (h *SendHandle) applyIncoming(src netip.AddrPort, m tcpMeta, length int) bool {
+	w := &h.wire
 	flow := h.getFlow(src)
 	flow.mu.Lock()
 	now := time.Now()
@@ -639,8 +652,6 @@ func (h *SendHandle) handleIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool
 		flow.peerTS = m.tsVal
 		flow.hasPeerTS = true
 	}
-	addr := addrFromFlowKey(src)
-	var deliver []byte
 	sendIt := false
 	var sendSpec frameSpec
 
@@ -648,22 +659,15 @@ func (h *SendHandle) handleIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool
 		if m.flags.ACK && flow.acceptPeerAck(m.ack) {
 			flow.peerAck = m.ack
 		}
-		var out []byte
-		if len(m.payload) > 0 {
-			next := m.seq + uint32(len(m.payload))
+		if length > 0 {
+			next := m.seq + uint32(length)
 			if !flow.hasRecv || int32(next-flow.localAck) > 0 {
 				flow.localAck = next
 				flow.hasRecv = true
 			}
-			if unwrapped, ok := h.unwrapPayload(m.payload); ok {
-				out = unwrapped
-			}
 		}
 		flow.mu.Unlock()
-		if out == nil {
-			return nil, false
-		}
-		return out, true
+		return length > 0
 	}
 
 	switch {
@@ -674,7 +678,7 @@ func (h *SendHandle) handleIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool
 			flow.ready = nil
 		}
 		flow.mu.Unlock()
-		return nil, false
+		return false
 	case m.flags.SYN && !m.flags.ACK:
 		// New or retransmitted SYN. Server completes a fresh handshake; a new SYN on an
 		// established/reused tuple resets the server ISN.
@@ -706,9 +710,9 @@ func (h *SendHandle) handleIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool
 		}
 		flow.mu.Unlock()
 		if sendIt {
-			_ = h.sendControl(addr, sendSpec, nil)
+			_ = h.sendControl(addrFromFlowKey(src), sendSpec, nil)
 		}
-		return nil, false
+		return false
 	case m.flags.SYN && m.flags.ACK:
 		if flow.state != flowEstablished {
 			flow.state = flowEstablished
@@ -721,14 +725,14 @@ func (h *SendHandle) handleIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool
 		flow.ready = nil
 		spec := h.profileSpec(flow, conf.TCPF{ACK: true}, flow.localNext, flow.localAck, false, 0, now)
 		flow.mu.Unlock()
-		_ = h.sendControl(addr, spec, nil)
+		_ = h.sendControl(addrFromFlowKey(src), spec, nil)
 		if ready != nil {
 			close(ready)
 		}
-		return nil, false
+		return false
 	case m.flags.FIN:
 		flow.state = flowClosed
-		flow.localAck = m.seq + uint32(len(m.payload)) + 1
+		flow.localAck = m.seq + uint32(length) + 1
 		flow.hasRecv = true
 		if flow.ready != nil {
 			close(flow.ready)
@@ -736,16 +740,11 @@ func (h *SendHandle) handleIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool
 		}
 		spec := h.profileSpec(flow, conf.TCPF{ACK: true}, flow.localNext, flow.localAck, false, 0, now)
 		sendSpec, sendIt = spec, true
-		if len(m.payload) > 0 {
-			if out, ok := h.unwrapPayload(m.payload); ok {
-				deliver = out
-			}
-		}
 		flow.mu.Unlock()
 		if sendIt {
-			_ = h.sendControl(addr, sendSpec, nil)
+			_ = h.sendControl(addrFromFlowKey(src), sendSpec, nil)
 		}
-		return deliver, deliver != nil
+		return length > 0
 	}
 
 	// ACK/data handling.
@@ -756,11 +755,6 @@ func (h *SendHandle) handleIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool
 			flow.ready = nil
 		}
 	}
-	if flow.state == flowInit && !w.handshake {
-		flow.state = flowEstablished
-		flow.localNext = flow.localISN
-		flow.peerAck = flow.localNext
-	}
 	if m.flags.ACK {
 		// Accept an acknowledgment only when it is within our sent sequence scope; this
 		// keeps window accounting plausible under reordering and duplicates.
@@ -768,8 +762,8 @@ func (h *SendHandle) handleIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool
 			flow.peerAck = m.ack
 		}
 	}
-	if len(m.payload) > 0 {
-		next := m.seq + uint32(len(m.payload))
+	if length > 0 {
+		next := m.seq + uint32(length)
 		if !flow.hasRecv || int32(next-flow.localAck) > 0 {
 			flow.localAck = next
 			flow.hasRecv = true
@@ -777,15 +771,9 @@ func (h *SendHandle) handleIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool
 		if flow.state == flowInit || flow.state == flowSynReceived {
 			flow.state = flowEstablished
 		}
-		if out, ok := h.unwrapPayload(m.payload); ok {
-			deliver = out
-		}
 	}
 	flow.mu.Unlock()
-	if deliver == nil {
-		return nil, false
-	}
-	return deliver, true
+	return length > 0
 }
 
 // closeFlows emits a best-effort FIN for established outer flows before socket teardown.

@@ -37,7 +37,7 @@ var Cmd = &cobra.Command{Use: "dump", Short: "Captures raw TCP payloads for a co
 		return fmt.Errorf("select a valid listener index")
 	}
 	n := cfg.Listeners[listener].Network
-	conn, err := socket.New(&n)
+	conn, err := socket.New(&n, false)
 	if err != nil {
 		return err
 	}

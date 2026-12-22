@@ -36,7 +36,7 @@ type PacketConn struct {
 
 // New constructs the configured packet driver while keeping UDP-shaped library addresses
 // separate from physical raw TCP frames.
-func New(cfg *conf.Network) (*PacketConn, error) {
+func New(cfg *conf.Network, deferReceive bool) (*PacketConn, error) {
 	if cfg.Backend == conf.UDPBackend {
 		packet, err := newNativeUDP(cfg)
 		if err != nil {
@@ -53,6 +53,7 @@ func New(cfg *conf.Network) (*PacketConn, error) {
 		if err != nil {
 			return nil, err
 		}
+		raw.deferReceive = deferReceive && raw.send.wire.stateful()
 		return &PacketConn{cfg: cfg, raw: raw}, nil
 	}
 
@@ -67,7 +68,11 @@ func New(cfg *conf.Network) (*PacketConn, error) {
 		return nil, fmt.Errorf("failed to create receive handle on %s: %v", cfg.Interface.Name, err)
 	}
 
-	recvHandle.observe = sendHandle.peekIncoming
+	recvHandle.observe = sendHandle.handleIncoming
+	if deferReceive && sendHandle.wire.stateful() {
+		recvHandle.observe = sendHandle.peekIncoming
+		recvHandle.deferReceive = true
+	}
 	recvHandle.translate = sendHandle.translateIncoming
 	conn := &PacketConn{
 		cfg:        cfg,
@@ -80,14 +85,16 @@ func New(cfg *conf.Network) (*PacketConn, error) {
 
 // ReceiveAuthenticated commits a tentative outer flow transition after KCP validates input.
 func (c *PacketConn) ReceiveAuthenticated(addr net.Addr, authenticated bool) {
-	var send *SendHandle
 	if raw, ok := c.raw.(*rawPacket); ok {
-		send = raw.send
-	} else {
-		send = c.sendHandle
-	}
-	if send != nil {
-		send.ReceiveAuthenticated(addr, authenticated)
+		if raw.deferReceive {
+			raw.rxMu.Lock()
+			raw.pending.finish(raw.send, addr, authenticated)
+			raw.rxMu.Unlock()
+		}
+	} else if c.recvHandle != nil && c.recvHandle.deferReceive {
+		c.recvHandle.mu.Lock()
+		c.recvHandle.pending.finish(c.sendHandle, addr, authenticated)
+		c.recvHandle.mu.Unlock()
 	}
 }
 

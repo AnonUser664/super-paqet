@@ -22,7 +22,7 @@ type SharedDialer struct {
 
 // NewSharedDialer opens resources during staging, before the peer is published.
 func NewSharedDialer(cfg *conf.KCP, network conf.Network, maximum int) (*SharedDialer, error) {
-	packet, err := socket.New(&network)
+	packet, err := socket.New(&network, kcp.IsAEAD(cfg.Block))
 	if err != nil {
 		return nil, err
 	}

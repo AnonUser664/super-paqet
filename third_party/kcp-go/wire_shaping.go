@@ -3,6 +3,7 @@ package kcp
 import (
 	"crypto/rand"
 	"encoding/binary"
+	"math"
 	"time"
 
 	"golang.org/x/net/ipv4"
@@ -69,37 +70,60 @@ func (s *UDPSession) txWireShaped(txqueue []ipv4.Message, cfg wireShapingConfig)
 		overhead = max(0, conn.WireOverhead())
 	}
 	next := time.Now()
+	var timer *time.Timer
+	defer func() {
+		if timer != nil {
+			timer.Stop()
+		}
+	}()
 	for i := range txqueue {
-		charge := uint64(len(txqueue[i].Buffers[0]) + overhead)
+		select {
+		case <-s.die:
+			return
+		default:
+		}
+		charge := uint64(len(txqueue[i].Buffers[0])) + uint64(overhead)
 		var delay time.Duration
 		if cfg.rate > 0 {
-			// The packet size is bounded; saturation also handles an imprudently
-			// large overhead implementation without wrapping the duration.
-			if charge > uint64(^uint64(0)>>1)/uint64(time.Second) {
-				delay = time.Duration(^uint64(0) >> 1)
-			} else {
-				delay = time.Duration((charge*uint64(time.Second) + cfg.rate - 1) / cfg.rate)
+			// Bound multiplication and round up without overflowing at high rates.
+			nanos := min(charge, uint64(math.MaxInt64)/uint64(time.Second)) * uint64(time.Second)
+			delay = time.Duration(nanos / cfg.rate)
+			if nanos%cfg.rate != 0 {
+				delay++
 			}
 		}
 		if cfg.jitter > 0 {
 			var random [8]byte
 			if _, err := rand.Read(random[:]); err == nil {
-				delay += time.Duration(binary.LittleEndian.Uint64(random[:]) % uint64(cfg.jitter))
+				jitter := time.Duration(binary.LittleEndian.Uint64(random[:]) % uint64(cfg.jitter))
+				delay += min(jitter, time.Duration(math.MaxInt64)-delay)
 			}
 		}
 		next = next.Add(delay)
 		if wait := time.Until(next); wait > 0 {
-			time.Sleep(wait)
+			if timer == nil {
+				timer = time.NewTimer(wait)
+			} else {
+				timer.Reset(wait)
+			}
+			select {
+			case <-timer.C:
+			case <-s.die:
+				return
+			}
 		}
 		s.tx(txqueue[i : i+1])
 	}
 }
 
-func padWirePacket(packet []byte, nonceSize, bucket int) []byte {
-	if bucket == 0 {
+func padWirePacket(packet []byte, nonceSize, tagSize, bucket int) []byte {
+	original := len(packet) - nonceSize
+	padded := (original + paddingEnvelopeHeader + bucket - 1) / bucket * bucket
+	// A parity group can span an MTU reduction and still include older,
+	// larger shards. Send those parity packets without the optional envelope.
+	if nonceSize+padded+tagSize > cap(packet) {
 		return packet
 	}
-	original := len(packet) - nonceSize
 	packet = packet[:nonceSize+len(padPlaintext(packet[nonceSize:nonceSize+original], bucket))]
 	return packet
 }
@@ -144,18 +168,14 @@ func (s *UDPSession) SetPaddingBucket(bucket int) error {
 		}
 	}
 	s.mu.Lock()
-	previous := int(s.paddingBucket.Load())
-	mtu := s.configuredMTU
-	s.paddingBucket.Store(int32(bucket))
-	ok := s.setMTULocked(mtu, bucket)
-	if !ok {
-		s.paddingBucket.Store(int32(previous))
-		s.setMTULocked(mtu, previous)
+	defer s.mu.Unlock()
+	if int(s.paddingBucket.Load()) == bucket {
+		return nil
 	}
-	s.mu.Unlock()
-	if !ok {
+	if !s.setMTULocked(s.configuredMTU, bucket) {
 		return errInvalidOperation
 	}
+	s.paddingBucket.Store(int32(bucket))
 	return nil
 }
 
@@ -167,7 +187,15 @@ func (l *Listener) SetPaddingBucket(bucket int) error {
 		return errInvalidOperation
 	}
 	if bucket > 0 {
-		if _, ok := l.block.(*aeadCrypt); !ok {
+		aead, ok := l.block.(*aeadCrypt)
+		if !ok {
+			return errInvalidOperation
+		}
+		header := aead.NonceSize() + aead.Overhead() + bucket - 1 + paddingEnvelopeHeader
+		if l.dataShards > 0 && l.parityShards > 0 {
+			header += fecHeaderSizePlus2
+		}
+		if mtuLimit-header <= IKCP_OVERHEAD {
 			return errInvalidOperation
 		}
 	}

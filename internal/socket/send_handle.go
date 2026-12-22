@@ -100,8 +100,6 @@ type SendHandle struct {
 	flows     map[netip.AddrPort]*tcpFlow
 	// Data-bearing outer transitions wait here until KCP authenticates their payload.
 	// Control-only compatibility frames are still handled synchronously.
-	pendingMu sync.Mutex
-	pending   map[netip.AddrPort][]tcpMeta
 	// Optional driver callback used to emit handshake/teardown frames.
 	ctrlSend func(addr *net.UDPAddr, spec frameSpec, payload []byte) error
 	// Asymmetric spoof address translation state.

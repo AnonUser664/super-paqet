@@ -69,6 +69,12 @@ type BlockCrypt interface {
 	Decrypt(dst, src []byte)
 }
 
+// IsAEAD reports whether the configured block provides authenticated encryption.
+func IsAEAD(block BlockCrypt) bool {
+	_, ok := block.(*aeadCrypt)
+	return ok
+}
+
 // _ asserts implementation of the expected interface at compile time, catching adapter drift
 // before runtime.
 var _ BlockCrypt = &aeadCrypt{}
