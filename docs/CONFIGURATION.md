@@ -2,7 +2,7 @@
 
 The engine reads a strict YAML document of up to 16 MiB. The same schema is
 accepted as a JSON object or a YAML string by [stdio control](CORE.md#linux-process-control).
-The embedded Go and mobile clients have a [separate four-field schema](CORE.md#embedded-client-configuration).
+The embedded Go and mobile clients have a [separate bounded schema](CORE.md#embedded-client-configuration).
 
 ## Start with an example
 
@@ -173,9 +173,9 @@ spoofing, FEC and raw source-tuple recovery settings out.
 | `network.tcp.timestamps` | `true` | Advertise/use TCP timestamps with clock progression and peer echo. |
 | `network.tcp.sack` | `true` | Advertise SACK permitted in SYN frames. |
 | `network.tcp.df` | `true` | Set IPv4 DF; non-DF frames use a per-flow incrementing IP ID. |
-| `network.tcp.padding` | `32` | Random 0..N byte outer payload padding suffix, 0–256; uses a 2-byte length prefix and must match both ends. `0` disables it. |
-| `network.tcp.jitter_ms` | `0` | Random 0..N ms delay before outgoing packet batches, 0–1000. |
-| `network.tcp.framing` | `tls` | `raw` payloads or `tls` (5-byte TLS-record-like outer frame); both ends must match. |
+| `network.tcp.padding` | `0` | Compatibility random 0..N byte outer payload padding suffix, 0–256; uses a 2-byte length prefix and must match both ends. `0` disables it. Prefer AEAD `kcp.padding_bucket` for new profiles. |
+| `network.tcp.jitter_ms` | `0` | Random 0..N ms delay before each outgoing raw packet, 0–1000. Prefer backend-independent `kcp.wire_jitter_ms`. |
+| `network.tcp.framing` | `raw` | `raw` payloads or `tls` (5-byte TLS-record-like outer frame); both ends must match. Raw with the default AEAD cipher is the performance-preserving opaque default. |
 
 Use uppercase `F S R P A U E C N` for FIN, SYN, RST, PSH, ACK, URG, ECE, CWR
 and NS. Each cycle entry combines zero or more bits. Empty or omitted lists
@@ -213,7 +213,10 @@ the receiving endpoint's static reply mapping.
 | `nocongestion` | Manual integer 0; presets 1 | 0 native KCP congestion window enabled; 1 disabled. Enterprise adaptation is a separate controller. |
 | `wdelay` | Manual `false`; preset-specific | Allow batching writes until KCP update. |
 | `acknodelay` | Manual `false`; preset-specific | Immediate ACK behavior; adaptive bounded ACK scheduling also applies when enabled. |
-| `mtu` | `min(1350, interface MTU − reserve)`; native UDP 1232 | Maximum KCP transport datagram size, 50–1500 bytes subject to overhead. On raw endpoints, reserve 80 bytes within the link MTU, plus 5 for TLS framing if enabled and 2 plus maximum padding if padding is enabled. Crypto/FEC overhead also consumes this size. |
+| `mtu` | `min(1350, interface MTU − reserve)`; native UDP 1232 | Maximum KCP transport datagram size, 50–1500 bytes subject to overhead. On raw endpoints, reserve 80 bytes within the link MTU, plus 5 for TLS framing if enabled and 2 plus maximum padding if padding is enabled. Crypto/FEC and authenticated bucket overhead also consume this size. |
+| `padding_bucket` | `0` | AEAD-only authenticated size quantum, zero or 64–2048 bytes. Small controls share a bucket and larger datagrams are quantized. Both endpoints must enable it before their first packet; zero preserves the original layout and overhead. |
+| `wire_rate_bps` | `0` | Optional final-wire byte rate after FEC, AEAD and padding, including ACKs, retransmissions, parity and outer overhead. Zero disables it; low rates can delay protocol feedback. |
+| `wire_jitter_ms` | `0` | Independent random 0..N ms delay per final datagram on raw, UDP and embedded paths, 0–1000. Zero preserves the batched fast path. |
 | `sndwnd` | 32768 | Send-window ceiling in **segments**, 1–32768. Actual send window adapts when enabled. |
 | `rcvwnd` | 32768 | Receive-window setting in segments, 1–32768. Not TCP's outer window. |
 | `dshard` | 0 | FEC data shards. Set both shard counts to zero to disable FEC. |
@@ -227,7 +230,7 @@ the receiving endpoint's static reply mapping.
 | `smuxkalive` | 2 | Keepalive interval, **integer seconds**. |
 | `smuxktimeout` | 30 | Idle/no-inbound-traffic keepalive timeout, integer seconds. |
 | `smux_recovery_grace` | 0 | Extra negotiated carrier recovery budget, **integer seconds**, 0–120. Disabled by default; requirements and costs below. |
-| `smux_keepalive_jitter_ms` | 0 | Optional +/- millisecond jitter on each smux keepalive interval; must be nonnegative and smaller than both the interval and the timeout minus the interval, expressed in milliseconds. |
+| `smux_keepalive_jitter_ms` | 0 | Optional +/- millisecond jitter on each smux keepalive interval; must be nonnegative and smaller than both the interval and the timeout minus the interval, expressed in milliseconds. The first probe always receives a randomized startup phase, including with zero steady jitter. |
 | `pause_idle_updates` | `false` | Skip periodic KCP flushes while a carrier has no outstanding data, ACKs or window probes. Protocol work rearms the normal update timer. Useful on listeners with many mostly idle carriers. |
 | `small_write_flush` | 0 | Immediate-flush exception for logical KCP writes at or below this byte threshold, 0–65535. Keeps the selected preset's bulk batching and ACK policy. Zero disables it. May be reloaded in place. |
 | `write_batch_ms` | 20 | Paced data-frame batching-time ceiling, effective 1–1000 ms. |

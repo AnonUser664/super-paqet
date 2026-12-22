@@ -94,3 +94,28 @@ They are not a production deployment.
 - Raw listener workers can share a transmit pool across capture sockets. Each
   accepted carrier keeps the writer assigned at creation, including when its
   receive ownership moves within the same pool.
+
+- Optional final-wire shaping charges padded/encrypted datagrams plus outer
+  overhead and emits per-datagram schedules for data, feedback, retries and FEC.
+  Zero rate/jitter retains the original batched path. Optional AEAD bucket
+  envelopes authenticate the original length and random padding, with matching
+  listener/session MTU reserves and receive stripping before demultiplexing.
+
+- Packet drivers can receive one authentication result per decapsulated input.
+  Raw outer flow transitions are staged until AEAD/CRC validation succeeds and
+  are committed before KCP dispatch can emit feedback. Unauthenticated data
+  therefore cannot allocate or mutate outer TCP-shaped flow state.
+
+* Optional `UDPSession.SetWireShaping(rateBytesPerSecond, maxJitter)` and the
+  matching `Listener` template method schedule every final encrypted datagram
+  independently, including ACK/retransmission, duplicate and parity traffic.
+  Charges include final ciphertext and optional `PacketConn.WireOverhead()`.
+  Zero rate/jitter retain the original batch path. Independent bounded jitter
+  avoids batch-wide stalls; serialization can still delay control at low rates.
+* Optional `UDPSession.SetPaddingBucket(bucket)` and the matching `Listener`
+  template method require AEAD for nonzero buckets. A magic/original-length
+  envelope and random padding are authenticated inside every data/parity AEAD
+  plaintext; receivers strip before FEC and listener demultiplexing and reject
+  malformed lengths. Bucket zero retains the legacy layout. MTU and compact
+  buffer accounting reserve worst-case envelope/quantization overhead. Listener
+  profiles are inherited before the initial MTU and first accepted response.

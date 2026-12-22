@@ -17,6 +17,10 @@ import (
 func Configure(conn *kcp.UDPSession, cfg *conf.KCP) error {
 	ReconfigureReliability(conn, cfg)
 	conn.SetWindowSize(cfg.Sndwnd, cfg.Rcvwnd)
+	if err := conn.SetPaddingBucket(cfg.PaddingBucket); err != nil {
+		return err
+	}
+	conn.SetWireShaping(cfg.WireRateBps, time.Duration(cfg.WireJitterMS)*time.Millisecond)
 	if !conn.SetMtu(cfg.MTU) {
 		return fmt.Errorf("KCP MTU %d cannot fit transport overhead", cfg.MTU)
 	}
@@ -59,6 +63,7 @@ func MuxConfig(cfg *conf.KCP, conn *kcp.UDPSession) *smux.Config {
 // settings. It leaves MTU, queued segment encoding, cipher/FEC, windows and mux
 // contracts intact, so established streams survive these live edits.
 func ReconfigureReliability(conn *kcp.UDPSession, cfg *conf.KCP) {
+	conn.SetWireShaping(cfg.WireRateBps, time.Duration(cfg.WireJitterMS)*time.Millisecond)
 	var noDelay, interval, resend, noCongestion int
 	var wDelay, ackNoDelay bool
 	switch cfg.Mode {

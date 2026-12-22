@@ -63,6 +63,13 @@ current-checkout executables; these are not the pinned deployed release.
 | `scripts/compare_receive_paths.py` | Explicit matched receive implementation comparisons. |
 | `scripts/export_qualification.py`, `qualification_tail.py`, `summarize_bench.py` | Receipt export, sequential qualification completion and summaries. |
 
+`--capture` retains its bounded 128-packet default for header checks. For a timed
+fingerprint capture, select `--capture-packets 0` and a dedicated short workload.
+Use a unique output directory and treat the PCAP as sensitive traffic evidence.
+The existing `--kcp-options` JSON accepts `padding_bucket`, `wire_rate_bps`, and
+`wire_jitter_ms`; keep them zero for performance-control runs and compare clean,
+loss/reorder, interactive, bulk and idle cases separately.
+
 Example, after checking processes:
 
 ```sh

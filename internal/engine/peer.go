@@ -11,7 +11,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	mathrand "math/rand/v2"
 	"net"
 	"paqet/internal/conf"
 	"paqet/internal/protocol"
@@ -244,9 +243,9 @@ func (p *peer) recordConnectFailure(ctx context.Context, s *slot, address, phase
 		return canceled
 	}
 	s.backoff = min(5*time.Second, max(100*time.Millisecond, s.backoff*2))
-	// Spread reconnect attempts so a synchronized outage cannot align every
-	// slot and peer on the same retry instant.
-	retryDelay := s.backoff + time.Duration(mathrand.Int64N(int64(s.backoff/4)+1))
+	// Full jitter spreads synchronized outages without extending the existing
+	// exponential backoff ceiling or creating work while the carrier is healthy.
+	retryDelay := fullJitter(s.backoff)
 	s.retry = time.Now().Add(retryDelay)
 	p.engine.log().Debug("session.connect_failed", "remote", address, "phase", phase, "retry_ms", retryDelay.Milliseconds(), "error", err)
 	return err
@@ -290,6 +289,11 @@ func (p *peer) open(ctx context.Context, kind byte, target string, initialTCP ..
 	for attempts := 0; attempts < attemptLimit; attempts++ {
 		if err := ctx.Err(); err != nil {
 			return nil, err
+		}
+		if transportRetry {
+			if err := waitOpeningRetry(ctx); err != nil {
+				return nil, err
+			}
 		}
 		s, err := p.selectSlot(ctx, excluded)
 		if err != nil {

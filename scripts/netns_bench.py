@@ -131,6 +131,8 @@ def main():
     p.add_argument('--direct-iperf', action='store_true', help='also measure the same virtual link without the tunnel')
     p.add_argument('--tcp-buffer-mib', type=int, default=0, help='namespace-only TCP autotuning ceiling')
     p.add_argument('--capture', action='store_true')
+    p.add_argument('--capture-packets', type=int, default=128,
+                   help='packets retained by --capture; zero keeps the complete workload capture')
     p.add_argument('--restart', action='store_true')
     p.add_argument('--mixed', action='store_true')
     p.add_argument('--mixed-bulk-gap-ms', type=int, default=0,
@@ -140,6 +142,8 @@ def main():
     p.add_argument('--bridge', action='store_true', help='shape a middle bridge instead of endpoint socket queues')
     p.add_argument('--output', default='build/bench')
     a = p.parse_args()
+    if a.capture_packets < 0:
+        p.error('--capture-packets must be nonnegative')
     # Worktrees do not inherit ignored build dependencies. Reject a missing
     # workload binary before creating namespaces or measuring an empty run.
     if a.connection_limit is not None and (not a.enterprise or a.connection_limit < 1):
@@ -631,7 +635,11 @@ while not stop.is_set():
         running_sha = hashlib.sha256(Path(f'/proc/{sp.pid}/exe').read_bytes()).hexdigest()
         if running_sha!=hashlib.sha256(Path(f'/proc/{cp.pid}/exe').read_bytes()).hexdigest(): raise RuntimeError('server/client binaries changed during startup')
         if a.capture:
-            spawn(s,'capture','tcpdump','-i','spq-s','-n','-w',str(out/'wire.pcap'),'-c','128','tcp','port','29999')
+            capture = ['tcpdump','-i','spq-s','-n','-w',str(out/'wire.pcap')]
+            if a.capture_packets:
+                capture += ['-c',str(a.capture_packets)]
+            capture += ['tcp','port','29999']
+            spawn(s,'capture',*capture)
             time.sleep(.25)
         # Force a full integrity check before a performance claim.
         caps = [x for x in (a.rate_mbit,a.down_rate_mbit) if x]

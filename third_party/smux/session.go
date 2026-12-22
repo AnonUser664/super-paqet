@@ -683,23 +683,21 @@ func (s *Session) recvLoop() {
 	}
 }
 
+// initialKeepaliveDelay spreads the first probe across the steady interval so
+// sessions started together do not transmit their keepalives in lockstep.
+func initialKeepaliveDelay(interval time.Duration) time.Duration {
+	return time.Duration(mathrand.Int64N(int64(interval)))
+}
+
 // keepalive sends NOP frames periodically to keep the connection alive
 func (s *Session) keepalive() {
 	interval, jitter := s.config.KeepAliveInterval, s.config.KeepAliveJitter
 	nextInterval := func() time.Duration {
 		return interval + (time.Duration(mathrand.Int64N(int64(2*jitter)+1)) - jitter)
 	}
-	var ping <-chan time.Time
-	var timer *time.Timer
-	if jitter == 0 {
-		ticker := time.NewTicker(interval)
-		defer ticker.Stop()
-		ping = ticker.C
-	} else {
-		timer = time.NewTimer(nextInterval())
-		defer timer.Stop()
-		ping = timer.C
-	}
+	timer := time.NewTimer(initialKeepaliveDelay(interval))
+	defer timer.Stop()
+	ping := timer.C
 	tickerTimeout := time.NewTicker(s.config.KeepAliveTimeout)
 	defer tickerTimeout.Stop()
 	for {
@@ -708,13 +706,14 @@ func (s *Session) keepalive() {
 			if s.checkRecoveryDeadline(time.Now()) {
 				return
 			}
-			// The next tick bounds a blocked write. With jitter, reuse the
-			// consumed timer for the deadline and then the next ping.
-			if timer != nil {
-				timer.Reset(interval)
-			}
+			// The next tick bounds a blocked write. Reuse the consumed timer for
+			// the deadline and then the next ping. Only the initial delay is
+			// phased; subsequent intervals retain their configured behavior.
+			timer.Reset(interval)
 			s.writeFrameInternal(newFrame(byte(s.config.Version), cmdNOP, 0), ping, CLSCTRL)
-			if timer != nil {
+			if jitter == 0 {
+				timer.Reset(interval)
+			} else {
 				timer.Reset(nextInterval())
 			}
 			s.notifyBucket()

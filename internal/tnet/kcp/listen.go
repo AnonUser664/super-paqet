@@ -8,6 +8,7 @@ import (
 	"net"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/xtaci/kcp-go/v5"
 	"github.com/xtaci/smux"
@@ -258,10 +259,24 @@ func listenFanout(cfg *conf.KCP, netCfg conf.Network) (tnet.Listener, error) {
 // servePacketConn selects the explicit conversation-routing contract while
 // keeping the ordinary address/reset and FEC path unchanged by default.
 func servePacketConn(cfg *conf.KCP, packet *socket.PacketConn, admission *kcp.SessionAdmission, transmit *kcp.TransmitPool) (*kcp.Listener, error) {
+	var (
+		l   *kcp.Listener
+		err error
+	)
 	if cfg.CompactCarriers {
-		return kcp.ServeCompactWorkerConn(cfg.Block, cfg.Dshard, cfg.Pshard, packet, cfg.SharedSource, admission, transmit)
+		l, err = kcp.ServeCompactWorkerConn(cfg.Block, cfg.Dshard, cfg.Pshard, packet, cfg.SharedSource, admission, transmit)
+	} else {
+		l, err = kcp.ServeWorkerConn(cfg.Block, cfg.Dshard, cfg.Pshard, packet, cfg.SharedSource, admission, transmit)
 	}
-	return kcp.ServeWorkerConn(cfg.Block, cfg.Dshard, cfg.Pshard, packet, cfg.SharedSource, admission, transmit)
+	if err != nil {
+		return nil, err
+	}
+	if err := l.SetPaddingBucket(cfg.PaddingBucket); err != nil {
+		l.Close()
+		return nil, err
+	}
+	l.SetWireShaping(cfg.WireRateBps, time.Duration(cfg.WireJitterMS)*time.Millisecond)
+	return l, nil
 }
 
 // PacketConnections exposes listener-owned worker sockets for telemetry, not ownership

@@ -67,7 +67,7 @@ func New(cfg *conf.Network) (*PacketConn, error) {
 		return nil, fmt.Errorf("failed to create receive handle on %s: %v", cfg.Interface.Name, err)
 	}
 
-	recvHandle.observe = sendHandle.handleIncoming
+	recvHandle.observe = sendHandle.peekIncoming
 	recvHandle.translate = sendHandle.translateIncoming
 	conn := &PacketConn{
 		cfg:        cfg,
@@ -76,6 +76,37 @@ func New(cfg *conf.Network) (*PacketConn, error) {
 	}
 
 	return conn, nil
+}
+
+// ReceiveAuthenticated commits a tentative outer flow transition after KCP validates input.
+func (c *PacketConn) ReceiveAuthenticated(addr net.Addr, authenticated bool) {
+	var send *SendHandle
+	if raw, ok := c.raw.(*rawPacket); ok {
+		send = raw.send
+	} else {
+		send = c.sendHandle
+	}
+	if send != nil {
+		send.ReceiveAuthenticated(addr, authenticated)
+	}
+}
+
+// WireOverhead reports the maximum outer bytes excluded from KCP's datagram length.
+// The optional final-wire shaper uses it to charge actual emitted packets rather
+// than only their encrypted payloads. It has no effect when shaping is disabled.
+func (c *PacketConn) WireOverhead() int {
+	if c.cfg.Backend == conf.UDPBackend {
+		// IPv4/UDP is 28 bytes and IPv6/UDP is 48; use the common upper bound.
+		return 48
+	}
+	overhead := 80 // Maximum raw Ethernet/IPv6/TCP envelope reserve.
+	if c.cfg.TCP.Framing == "tls" {
+		overhead += 5
+	}
+	if c.cfg.TCP.PaddingValue > 0 {
+		overhead += 2 + c.cfg.TCP.PaddingValue
+	}
+	return overhead
 }
 
 // ReadFrom returns one decapsulated packet payload/address while retaining the active driver's

@@ -77,6 +77,28 @@ func sendData(t *testing.T, sender, receiver *SendHandle, addr *net.UDPAddr, fla
 	return stepFrame(t, sender, receiver, addr, spec, out)
 }
 
+func TestOuterStateWaitsForAuthentication(t *testing.T) {
+	_, server := wirePair(t, false, conf.TCPF{PSH: true, ACK: true})
+	source := netip.AddrPortFrom(netip.MustParseAddr("198.18.0.2"), 31000)
+	addr := &net.UDPAddr{IP: net.IPv4(198, 18, 0, 2), Port: 31000}
+	meta := tcpMeta{payload: []byte("authenticated payload"), flags: conf.TCPF{ACK: true}, seq: 10}
+	if out, deliver := server.peekIncoming(source, meta); !deliver || len(out) == 0 {
+		t.Fatal("valid decapsulation was not staged")
+	}
+	if len(server.flows) != 0 {
+		t.Fatal("unauthenticated input allocated outer flow state")
+	}
+	server.ReceiveAuthenticated(addr, false)
+	if len(server.flows) != 0 {
+		t.Fatal("failed authentication committed outer flow state")
+	}
+	server.peekIncoming(source, meta)
+	server.ReceiveAuthenticated(addr, true)
+	if len(server.flows) != 1 {
+		t.Fatal("authenticated input did not commit outer flow state")
+	}
+}
+
 func TestLinuxProfileStatefulNoHandshake(t *testing.T) {
 	flags := conf.TCPF{PSH: true, ACK: true}
 	client, server := wirePair(t, false, flags)
@@ -203,6 +225,10 @@ func TestPaddingAndTLSFramingRoundTrip(t *testing.T) {
 	got, deliver := stepFrame(t, client, server, serverAddr, spec, out)
 	if !deliver || !bytes.Equal(got, payload) {
 		t.Fatalf("unwrap mismatch: %q %v", got, deliver)
+	}
+	withTrailing := append(append([]byte(nil), out...), 0)
+	if _, ok := server.unwrapPayload(withTrailing); ok {
+		t.Fatal("accepted bytes trailing outside the TLS-like record")
 	}
 }
 

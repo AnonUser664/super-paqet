@@ -11,8 +11,8 @@ func TestWireConfigValidationAndDefaults(t *testing.T) {
 	if len(cfg.LF_) != 1 || cfg.LF_[0] != "SA" || len(cfg.RF_) != 1 || cfg.RF_[0] != "SA" {
 		t.Fatalf("unexpected default flag cycles: %v %v", cfg.LF_, cfg.RF_)
 	}
-	if cfg.Framing != "tls" || cfg.PaddingValue != 32 || cfg.JitterMS != 0 {
-		t.Fatalf("unexpected default camouflage: framing=%q padding=%d jitter=%d", cfg.Framing, cfg.PaddingValue, cfg.JitterMS)
+	if cfg.Framing != "raw" || cfg.PaddingValue != 0 || cfg.JitterMS != 0 {
+		t.Fatalf("unexpected default opaque envelope: framing=%q padding=%d jitter=%d", cfg.Framing, cfg.PaddingValue, cfg.JitterMS)
 	}
 	if errs := cfg.validate(); len(errs) != 0 {
 		t.Fatalf("default validation failed: %v", errs)

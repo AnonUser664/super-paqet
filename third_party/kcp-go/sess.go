@@ -225,6 +225,10 @@ type (
 
 		// rate limiter (bytes per second)
 		rateLimiter atomic.Value
+		// Optional final-wire scheduling and AEAD padding configuration.
+		wireShaping   atomic.Value
+		paddingBucket atomic.Int32
+		configuredMTU int
 
 		// Protects reliable protocol state, buffers and timer/window changes; callbacks leave it
 		// before entering mux state.
@@ -315,7 +319,11 @@ func newUDPSession(conv uint32, dataShards, parityShards int, l *Listener, conn 
 			packetSize := size + sess.headerSize
 			var bts []byte
 			if compact && sess.fecEncoder == nil {
-				bts = defaultBufferPool.getSized(packetSize, sess.aeadOverhead)
+				extra := sess.aeadOverhead
+				if bucket := int(sess.paddingBucket.Load()); bucket > 0 {
+					extra += bucket - 1 + paddingEnvelopeHeader
+				}
+				bts = defaultBufferPool.getSized(packetSize, extra)
 			} else {
 				bts = defaultBufferPool.Get()[:packetSize]
 			}
@@ -331,6 +339,13 @@ func newUDPSession(conv uint32, dataShards, parityShards int, l *Listener, conn 
 		}
 	})
 
+	// Inherit the listener profile before the initial MTU and first response.
+	if l != nil {
+		sess.paddingBucket.Store(l.paddingBucket.Load())
+		if cfg, ok := l.wireShaping.Load().(wireShapingConfig); ok {
+			sess.wireShaping.Store(cfg)
+		}
+	}
 	// Set Default MTU
 	if !sess.SetMtu(IKCP_MTU_DEF) {
 		panic("Overhead too large")
@@ -670,19 +685,15 @@ func (s *UDPSession) SetWindowSize(sndwnd, rcvwnd int) {
 // SetMtu sets the maximum transmission unit(not including UDP header)
 func (s *UDPSession) SetMtu(mtu int) bool {
 	mtu = min(mtuLimit, mtu)
-
-	mtu -= s.headerSize
-	if aead, ok := s.block.(*aeadCrypt); ok {
-		mtu -= aead.Overhead()
-	}
-
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	ret := s.kcp.SetMtu(mtu) // kcp mtu is not including udp header
-	if ret == 0 {
-		s.updateWriteBudgetLocked()
+	previous := s.configuredMTU
+	s.configuredMTU = mtu
+	if !s.setMTULocked(mtu, int(s.paddingBucket.Load())) {
+		s.configuredMTU = previous
+		return false
 	}
-	return ret == 0
+	return true
 }
 
 // Deprecated: toggles the stream mode on/off
@@ -830,7 +841,7 @@ func (s *UDPSession) postProcess(batchSize int) {
 				if limiter, ok := s.rateLimiter.Load().(*rate.Limiter); ok {
 					_ = limiter.WaitN(ctx, bytesToSend)
 				}
-				s.tx(txqueue)
+				s.transmit(txqueue)
 				s.kcp.debugLog(IKCP_LOG_OUTPUT, "conv", s.kcp.conv, "datalen", bytesToSend)
 				for k := range txqueue {
 					defaultBufferPool.Put(txqueue[k].Buffers[0])
@@ -875,6 +886,13 @@ func (s *UDPSession) postProcess(batchSize int) {
 			case nil:
 			case *aeadCrypt: // AEAD mode
 				nonceSize := block.NonceSize()
+				bucket := int(s.paddingBucket.Load())
+				if bucket > 0 {
+					buf = padWirePacket(buf, nonceSize, bucket)
+					for k := range ecc {
+						ecc[k] = padWirePacket(ecc[k], nonceSize, bucket)
+					}
+				}
 
 				dst := buf[:nonceSize]
 				nonce := buf[:nonceSize]
@@ -952,7 +970,7 @@ func (s *UDPSession) postProcess(batchSize int) {
 					// or context is cancelled. In either case, we continue sending.
 					_ = limiter.WaitN(ctx, bytesToSend)
 				}
-				s.tx(txqueue)
+				s.transmit(txqueue)
 				s.kcp.debugLog(IKCP_LOG_OUTPUT, "conv", s.kcp.conv, "datalen", bytesToSend)
 				// recycle
 				for k := range txqueue {
@@ -1147,9 +1165,24 @@ func (s *UDPSession) notifyWriteError(err error) {
 // It handles decryption and CRC32 verification before passing data to kcpInput.
 //
 // Pipeline: Network -> [Decrypt] -> [CRC32] -> kcpInput
-func (s *UDPSession) packetInput(data []byte) {
+func (s *UDPSession) packetInput(data []byte) (authenticated bool) {
+	reported := false
+	report := func() {
+		if conn, ok := s.conn.(interface {
+			ReceiveAuthenticated(net.Addr, bool)
+		}); ok {
+			conn.ReceiveAuthenticated(s.remote, authenticated)
+		}
+		reported = true
+	}
+	defer func() {
+		if !reported {
+			report()
+		}
+	}()
 	switch block := s.block.(type) {
 	case nil:
+		authenticated = true
 	case *aeadCrypt:
 		nonceSize := block.NonceSize()
 		if len(data) < nonceSize+block.Overhead() {
@@ -1164,8 +1197,15 @@ func (s *UDPSession) packetInput(data []byte) {
 			atomic.AddUint64(&DefaultSnmp.InCsumErrors, 1)
 			return
 		}
+		authenticated = true
 
 		data = plaintext
+		var validPadding bool
+		data, validPadding = unpadPlaintext(data)
+		if !validPadding {
+			atomic.AddUint64(&DefaultSnmp.InErrs, 1)
+			return
+		}
 	default:
 		// decryption and crc32 check
 		if len(data) < cryptHeaderSize {
@@ -1180,6 +1220,7 @@ func (s *UDPSession) packetInput(data []byte) {
 			atomic.AddUint64(&DefaultSnmp.InCsumErrors, 1)
 			return
 		}
+		authenticated = true
 
 		data = data[crcSize:]
 	}
@@ -1191,7 +1232,10 @@ func (s *UDPSession) packetInput(data []byte) {
 		return
 	}
 
+	// Commit authenticated outer state before KCP can emit feedback that uses it.
+	report()
 	s.kcpInput(data)
+	return authenticated
 }
 
 // kcpInput routes a decrypted packet into the KCP state machine,
@@ -1339,6 +1383,9 @@ type (
 		// Outgoing shared sockets never allocate unsolicited incoming conversations.
 		dialOnly bool
 		compact  bool
+		// Accepted-session wire profile template, configured before serving.
+		wireShaping   atomic.Value
+		paddingBucket atomic.Int32
 		// Protects the incoming conversation table and acceptance state.
 		sessionLock sync.RWMutex
 		chAccepts   chan *UDPSession // Listen() backlog
@@ -1361,9 +1408,24 @@ type (
 // packetInput is the Listener's packet input handler.
 // It decrypts the packet, demultiplexes by remote address,
 // and dispatches to existing sessions or creates new ones.
-func (l *Listener) packetInput(data []byte, addr net.Addr) {
+func (l *Listener) packetInput(data []byte, addr net.Addr) (authenticated bool) {
+	reported := false
+	report := func() {
+		if conn, ok := l.conn.(interface {
+			ReceiveAuthenticated(net.Addr, bool)
+		}); ok {
+			conn.ReceiveAuthenticated(addr, authenticated)
+		}
+		reported = true
+	}
+	defer func() {
+		if !reported {
+			report()
+		}
+	}()
 	switch block := l.block.(type) {
 	case nil:
+		authenticated = true
 	case *aeadCrypt:
 		nonceSize := block.NonceSize()
 		if len(data) < nonceSize+block.Overhead() {
@@ -1378,8 +1440,15 @@ func (l *Listener) packetInput(data []byte, addr net.Addr) {
 			atomic.AddUint64(&DefaultSnmp.InCsumErrors, 1)
 			return
 		}
+		authenticated = true
 
 		data = plaintext
+		var validPadding bool
+		data, validPadding = unpadPlaintext(data)
+		if !validPadding {
+			atomic.AddUint64(&DefaultSnmp.InErrs, 1)
+			return
+		}
 	default:
 		// decryption and crc32 check
 		if len(data) < cryptHeaderSize {
@@ -1394,6 +1463,7 @@ func (l *Listener) packetInput(data []byte, addr net.Addr) {
 			atomic.AddUint64(&DefaultSnmp.InCsumErrors, 1)
 			return
 		}
+		authenticated = true
 
 		data = data[crcSize:]
 	}
@@ -1404,6 +1474,8 @@ func (l *Listener) packetInput(data []byte, addr net.Addr) {
 		return
 	}
 
+	// Commit authenticated outer state before listener dispatch or feedback.
+	report()
 	var conv, sn uint32
 	hasConv := false
 	initialData := false
@@ -1534,6 +1606,7 @@ func (l *Listener) packetInput(data []byte, addr net.Addr) {
 	case <-l.die:
 		s.Close()
 	}
+	return authenticated
 }
 
 // notifyReadError publishes a listener input failure and wakes pending accepts.
