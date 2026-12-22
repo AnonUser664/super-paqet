@@ -1,0 +1,496 @@
+Deep report: improving super-paqet’s censorship resistance
+No files were changed and no tests were run.
+Executive conclusion
+The repository’s important strength is exactly what you described:
+Independent KCP datagrams inside configurable TCP-shaped packets, without requiring a valid kernel TCP connection.
+I would preserve that architecture. I would not replace KCP with TCP, require a TCP handshake, or make retransmission/congestion behavior indistinguishable from kernel TCP.
+The highest-value improvements are instead:
+1. Stop deploying the readable null KCP payload for stealth-sensitive paths.
+2. Treat the existing TLS framing as a compatibility marker, not as TLS or meaningful camouflage.
+3. Freeze the current envelope as a bypass/compatibility profile and add an opt-in opaque profile.
+4. Move size and timing shaping to the final packet-emission layer so it covers ACKs, retransmissions, FEC, keepalives, and bulk data.
+5. Authenticate received datagrams before allowing them to mutate outer flow state or trigger lifecycle responses.
+6. Measure traversal and detectability separately. A configuration can traverse a firewall very well precisely because it is unusual—and therefore easy to fingerprint.
+The main files I would change are:
+- internal/socket/wire.go
+- internal/socket/send_handle.go
+- internal/socket/raw_linux.go
+- third_party/kcp-go/sess.go
+- third_party/smux/session.go
+- internal/conf/tcp.go
+- internal/conf/kcp.go
+- scripts/netns_bench.py
+I would leave the fundamental KCP/smux architecture intact.
+1. What the current design does well
+The architecture is:
+application
+  → smux
+  → KCP
+  → optional FEC
+  → optional packet encryption
+  → optional padding and TLS-like prefix
+  → raw Ethernet/IP/TCP-shaped packet
+The raw encoder manually constructs Ethernet, IP, and TCP fields in internal/socket/codec_linux.go:123-241. KCP remains responsible for reliability, ordering, and retransmission.
+Useful existing properties include:
+- Zero-handshake operation remains available.
+- Outer flags are independently configurable.
+- legacy, linux, and windows envelopes support different network requirements.
+- AF_PACKET and pcap share the same frameSpec, keeping their wire output aligned.
+- AES-128-GCM already exists and authenticates packets before KCP processing.
+- The listener generally rejects unauthenticated AEAD input before creating KCP state.
+- Source spoofing and verified source-tuple recovery are available for difficult paths.
+- Adaptive pacing, ACK scheduling, reorder handling, and RTO controls already address performance under impaired networks.
+Those are valuable features. The mistake would be to sacrifice them in pursuit of “looking like a normal TCP connection.”
+2. Highest-value findings
+2.1 The recorded production configuration exposes KCP directly
+There is an important difference between source defaults and the recorded deployment:
+- The engine defaults to AES-128-GCM in internal/engine/config.go:328-348.
+- The recorded fleet configuration uses enc: null, for example docs/deployed/91.107.251.85.yaml:1-4.
+- docs/STATUS.md:34-40 describes the active profile as using null encryption.
+With the recorded combination of:
+framing: tls
+padding: 32
+enc: null
+FEC disabled
+the TCP payload has this effective layout:
+17 03 03
+record length
+inner KCP length
+KCP conversation / command / sequence / payload
+random padding suffix
+More precisely:
+- Bytes 0..2 are always 17 03 03.
+- Bytes 5..6 disclose the inner KCP length.
+- The KCP conversation starts at payload offset 7.
+- The KCP command is at payload offset 11, using values such as PUSH 81 and ACK 82.
+The fixed prefix comes from internal/socket/wire.go:402-405; the clear inner-length prefix comes from internal/socket/wire.go:380-404. KCP’s commands and 24-byte header are defined in third_party/kcp-go/kcp.go:44-61.
+Consequently, the current padding does not hide the KCP length. An observer can compare the TLS-like record length with the clear inner length and derive the padding length.
+This does not necessarily expose the end-user application plaintext—an inner Reality or Shadowsocks layer may still encrypt that—but it exposes the super-paqet/KCP transport itself.
+Recommendation
+For any stealth-sensitive deployment, the first operational step should be AES-128-GCM on both endpoints. Neither null nor none provides suitable payload concealment or authenticated stealth framing.
+This can be tested without rewriting KCP:
+1. Keep the existing outer flags/profile unchanged.
+2. Change only null → aes-128-gcm.
+3. Test that on a separate listener.
+4. Separately compare:
+- tls + aes-128-gcm
+- raw + aes-128-gcm
+- existing compatibility settings
+raw + aes-128-gcm already provides an opaque datagram payload. However, removing the TLS-like prefix could reduce traversal on a network where that prefix happens to help. Therefore it must be an A/B network experiment, not a blanket configuration change.
+2.2 framing: tls is a recognizable marker, not a TLS persona
+Every datagram begins with a TLS 1.2-style application-data header:
+out[0], out[1], out[2] = 0x17, 0x03, 0x03
+There is no ClientHello, ServerHello, certificate, TLS negotiation, or coherent TLS record ecosystem. A passive classifier does not need to decrypt anything to recognize:
+SYN+ACK-shaped packets
++ payload
++ no preceding TCP handshake
++ every payload starts with 17 03 03
+AES-GCM improves content secrecy but does not remove that invariant prefix.
+Recommendation
+Treat existing framing: tls as:
+A five-byte compatibility prefix that may help certain traversal cases.
+Do not treat it as meaningful TLS imitation or assume that AES plus this prefix resembles HTTPS.
+For a new profile, use an opaque payload from the first datagram. If a network genuinely requires real TLS, that is a separate project involving a real TLS stack and active-probe behavior—not an extension of this five-byte prefix.
+2.3 The default outer combination is highly distinctive
+The default is:
+- profile: linux
+- handshake: false
+- local_flag: [SA]
+- remote_flag: [SA]
+- framing: tls
+See internal/conf/tcp.go:72-112.
+With handshake disabled, the configured SYN flag remains on data packets. That means the default can produce payload-carrying SYN+ACK packets with SYN options, without a prior handshake.
+The Linux/Windows profiles improve sequence, acknowledgment, timestamp, and window arithmetic, but their joint behavior remains a stable tunnel fingerprint:
+- KCP retransmissions receive new outer sequence positions.
+- Outer timestamps progress on tiny control packets as well as data.
+- Initial acknowledgments can be unrelated random values.
+- Window state follows outer emission/capture arithmetic, not application delivery.
+- Legacy mode has especially regular counter-derived fields.
+Relevant code is in internal/socket/wire.go:256-345 and internal/socket/wire.go:434-469.
+Recommendation
+Do not respond by implementing more faithful TCP behavior.
+Instead:
+- Preserve the existing profiles as explicit traversal profiles.
+- Record which fields each restricted network actually requires.
+- Avoid presenting linux or windows as application-traffic personas.
+- Keep outer header selection independent from payload encryption and traffic shaping.
+- Use per-deployment profile/version choices only where measurements show a traversal benefit.
+Changing SA to something more normal may reduce detectability while destroying the very bypass property you want. That tradeoff must remain configurable.
+2.4 Current padding and jitter do not meaningfully obscure flow geometry
+The existing padding:
+- Adds a clear two-byte inner length.
+- Adds only 0..N bytes, with default N=32.
+- Leaves full-size KCP datagrams in a tight size cluster.
+- Does not normalize small ACK/control packets into the same size model as data.
+See internal/socket/wire.go:347-406.
+The existing jitter is one uniform sleep per outgoing batch:
+time.Sleep(time.Duration(mathrand.IntN(h.wire.jitterMS+1)) * time.Millisecond)
+It is implemented in internal/socket/send_handle.go:262-268 and called before raw batch emission in internal/socket/raw_linux.go:208.
+That creates head-of-line delay but does not define a coherent flow-level packet schedule. It also does not hide:
+- Directional ACK patterns
+- Retransmission timing
+- Burst lengths
+- Startup behavior
+- Idle cadence
+- FEC shard patterns
+Recommendation
+Replace batch jitter, in the new profile only, with a bounded final-wire scheduler having:
+- Per-flow state
+- Direction-specific schedules
+- Packet-size classes
+- Burst-size limits
+- Maximum added delay
+- Maximum queue bytes
+- Optional authenticated chaff with a strict bandwidth budget
+Increasing padding: 32 to 256 is not a real solution. It mostly increases overhead while retaining a recognizable distribution.
+2.5 Keepalive and reliability traffic remain useful fingerprints
+Smux sends periodic NOP keepalives in third_party/smux/session.go:686-728. The engine’s documented default interval is two seconds, with optional jitter disabled by default.
+Even with AES-GCM, an observer can retain:
+- Packet sizes
+- Direction
+- Inter-arrival time
+- Repetition period
+Therefore, regular tiny encrypted packets every approximately two seconds remain identifiable.
+The existing KCP pacer is intentionally not a stealth scheduler. It explicitly exempts ACK and probe traffic in third_party/kcp-go/pacing.go:37-39. ACK coalescing similarly protects protocol progress in third_party/kcp-go/batch_ack.go.
+Those are good performance decisions, but they mean shaping only bulk data would leave a clean control-traffic fingerprint.
+Recommendation
+The final-wire stealth scheduler must see every packet, including:
+- KCP PUSH
+- KCP ACK/WASK/WINS
+- Retransmissions
+- Smux NOP and stream-control packets
+- FEC data and parity
+- Opening/probe traffic
+- Optional outer lifecycle packets
+- Chaff
+Do not implement stealth solely in smux or solely in the application write path.
+2.6 Outer receive state changes before authentication
+The AF_PACKET receive path decodes outer metadata and calls the outer flow handler before KCP authentication.
+In internal/socket/wire.go:581-612, incoming packets can create or update outer flow state, timestamps, ACK positions, and window-related state before the KCP AEAD check.
+With optional outer handshake enabled, unauthenticated packets can also:
+- Trigger SYN-ACK responses
+- Process RST
+- Process FIN
+- Alter lifecycle state
+See internal/socket/wire.go:615-735.
+The BPF filter is intentionally broad: destination host/port only, in internal/socket/filter.go:12-27.
+Why this matters
+Besides availability and state-churn concerns, this gives an active observer possible ways to distinguish the service. In particular, handshake mode responds to arbitrary SYN packets, creating an active-probe signature.
+Recommendation
+For the opaque profile, use two-phase reception:
+Cheap frame decode
+  → produce a tentative receive plan
+  → perform AEAD authentication
+  → commit outer flow changes only after authentication
+  → FEC/KCP processing
+Unauthenticated ordinary data should not:
+- Allocate long-lived flow entries
+- Advance timestamps
+- Advance outer ACK/window state
+- Cause lifecycle responses
+- Change an established peer binding
+Keep optional unauthenticated outer handshake mode as a compatibility feature, but document that it is not appropriate when active-probe silence is required.
+3. Recommended target architecture
+Compatibility profile
+Freeze the current behavior as something like wire-v1:
+Existing flags/profiles
+Existing zero-handshake behavior
+Existing raw/TLS-like framing
+Existing spoofing and recovery semantics
+Existing KCP/smux reliability
+Its purpose is traversal and backward compatibility—not an undetectability claim.
+Opaque/shaped profile
+Add an opt-in wire-v2:
+smux
+  → KCP
+  → optional FEC
+  → versioned authenticated opaque envelope
+  → final-wire size/timing scheduler
+  → existing independently configurable raw TCP-shaped encoder
+Receive:
+Cheap outer decode
+  → authenticate opaque envelope
+  → commit outer state
+  → discard chaff if applicable
+  → FEC/KCP
+Important properties:
+- No real TCP handshake is required.
+- Existing flag cycles can still be used where necessary.
+- KCP still supplies reliability.
+- The first packet is already opaque and shaped.
+- No clear inner KCP length.
+- No universal 17 03 03 marker.
+- No unauthenticated long-lived receive-state mutation.
+- Old and new profiles coexist on separate listeners during migration.
+4. Exact implementation plan
+Stage 0 — Freeze the bypass contract and build a fingerprint baseline
+Changes
+1. Add deterministic clock and entropy injection for wire tests.
+2. Produce golden packet vectors for:
+- Legacy/Linux/Windows
+- IPv4/IPv6
+- AF_PACKET/pcap serializers
+- SA and historical S/PA
+- Raw/TLS-like framing
+- Padding enabled/disabled
+- Spoofing and migration
+3. Extend scripts/netns_bench.py beyond its current 128-packet capture at scripts/netns_bench.py:633-635.
+4. Capture separate windows for:
+- Carrier startup
+- Small interactive exchanges
+- Bulk upload/download
+- Bidirectional traffic
+- Idle
+- Open/close churn
+- Loss/reordering/retransmission
+- FEC
+- Recovery
+5. Add an offline feature extractor producing:
+- Fixed-prefix matches
+- Packet-length histograms
+- Inter-arrival distributions
+- Burst sizes
+- Directional ratios
+- Startup packet sequences
+- Idle periodicity/autocorrelation
+- Cross-carrier synchronization
+6. Document a threat model separating:
+- Header-based middlebox traversal
+- Passive payload classification
+- Passive flow analysis
+- Active probing
+- Endpoint/fleet correlation
+Acceptance gate
+The current compatibility profile produces byte-for-byte equivalent deterministic captures before and after subsequent refactoring.
+This prevents “stealth improvements” from accidentally destroying the working bypass behavior.
+Stage 1 — Establish an authenticated opaque baseline
+Changes
+1. On a separate listener, test AES-128-GCM with unchanged outer headers.
+2. Compare raw and TLS-like framing against the same middlebox fixtures.
+3. Add configuration validation warnings when a user requests a stealth-oriented profile with:
+- enc: null
+- enc: none
+- framing: tls
+- handshake: true
+4. Document that raw AES-GCM is the interim opaque-content option where traversal permits it.
+5. Keep existing compatibility defaults unchanged until a new profile is qualified.
+Acceptance gate
+- No plaintext KCP header or clear inner KCP length in the opaque candidate.
+- Traversal is measured independently for each network fixture.
+- No claim that encryption alone supplies flow undetectability.
+Deployment rule
+Do not convert the only listener in place. Wire settings must match on both ends, so use a second listener/port and migrate clients deliberately.
+Stage 2 — Harden receive admission
+Changes
+Refactor internal/socket/wire.go and the receive adapters to introduce a tentative receive plan:
+1. Decode enough outer metadata to locate the payload.
+2. Do not create or mutate persistent outer flow state yet.
+3. Authenticate the datagram using the existing KCP AEAD facility or the new opaque envelope.
+4. Commit sequence/timestamp/window/peer-binding changes only after successful authentication.
+5. Pin established flows to their authenticated source/path state where compatible with spoofing and verified migration.
+6. Require authenticated path negotiation before changing that binding.
+7. Keep optional outer handshake behavior isolated from the silent opaque profile.
+Tests
+Send:
+- Random source tuples
+- Random SYN/RST/FIN packets
+- Invalid AEAD tags
+- Truncated packets
+- Corrupted framing
+- Replays
+- Flow-cache churn
+- Spoofed source addresses
+Verify no unauthorized:
+- Response packet
+- Flow allocation
+- Peer rebinding
+- Timestamp/window mutation
+- Established-session teardown
+Acceptance gate
+With opaque silent mode enabled, unauthenticated probes receive the same externally visible result as packets sent to a closed/filtered port: no tunnel-specific response.
+Stage 3 — Add a versioned opaque envelope
+Changes
+Add a new framing version rather than changing the meaning of existing raw or tls.
+The opaque record should contain, inside authenticated plaintext:
+record type: KCP/FEC data or chaff
+KCP/FEC payload
+authenticated padding
+The external packet should reveal only what is required for routing and AEAD operation. It must not reveal:
+- KCP command
+- KCP conversation
+- KCP sequence
+- Inner payload length
+- Smux command
+- Application opening type
+Use the existing AES-GCM implementation initially. A new cipher or KCP rewrite is unnecessary for this milestone.
+Also:
+- Require exact record-length consumption.
+- Reject trailing bytes instead of silently ignoring them in the new parser.
+- Authenticate chaff and discard it immediately after decryption.
+- Bind envelope versioning to endpoint configuration.
+- Keep the existing wire format available as v1.
+Acceptance gate
+Known-plaintext tests must not expose KCP structure or inner lengths. Parser fuzzing must reject malformed lengths, trailing data, bad tags, and invalid record types without allocating sessions or emitting identifiable responses.
+Stage 4 — Implement final-wire size and timing shaping
+Changes
+Introduce a common final-emission scheduler covering:
+- AF_PACKET batch output in internal/socket/raw_linux.go
+- Pcap output in internal/socket/send_handle.go
+- Native UDP if the profile is supported there
+- Outer control frames if enabled
+Do not place it only in smux or only in KCP’s data pacer.
+Each shaped carrier should have a profile controlling:
+packet-size selection
+inter-packet delay
+burst length
+maximum added latency
+maximum queued bytes/packets
+idle behavior
+optional chaff bandwidth
+Recommended modes:
+Mode	Behavior
+off	Exact current behavior
+opaque	Authenticated opaque content, no deliberate shaping
+shaped	Opaque content plus bounded size/timing policy
+custom	Explicit overhead, delay, queue, and chaff budgets
+Size selection should operate on the final wire size, not merely application payload size. MTU validation must reserve the maximum selected overhead before configuring KCP.
+All retransmissions, ACKs, FEC packets, controls, and data pass through the same scheduler. Do not create an “ACKs bypass stealth” exception.
+Interaction with adaptive control
+Keep internal/engine/adaptive.go as a delivery/congestion controller.
+Additionally:
+- Track local shaping delay separately.
+- Do not teach the congestion controller that intentional local shaping delay is network RTT.
+- Apply backpressure before queues become unbounded.
+- Include shaping deadlines in opening and recovery timeout budgets.
+- Record shaping queue/delay/overhead metrics without high-cardinality per-flow logging.
+Acceptance gate
+A capture must show the configured size/timing policy for every packet class, not just bulk data. The reliability matrix must still pass under loss, reordering, duplex pressure, and recovery.
+Stage 5 — Remove idle and startup fingerprints
+Changes
+1. Replace fixed two-second smux NOP cadence for the shaped profile with a bounded, randomized idle policy.
+2. Decide explicitly whether an idle carrier needs to remain connected:
+- If yes, use randomized, budgeted probes.
+- If no, suspend idle work and reconnect on demand.
+3. Preserve a safe timeout margin; jitter must never accidentally keep a dead carrier alive indefinitely or kill a healthy one prematurely.
+4. Stagger initial creation of multiple carriers so a four-carrier pool does not produce synchronized startup bursts.
+5. Route opening probes, retries, and recovery probes through the same final-wire scheduler.
+6. Keep pause_idle_updates separate from smux keepalive policy; they control different behavior.
+7. Make idle chaff optional and strictly bandwidth-capped. It should not be necessary for the basic opaque profile.
+The existing smux_keepalive_jitter_ms is a useful temporary reduction in exact periodicity, but it is not a substitute for this stage.
+Acceptance gate
+Idle captures must not contain a strong fixed-period NOP signature, and a large idle carrier population must not synchronize into periodic bursts.
+Stage 6 — Mobile parity and staged deployment
+The embedded client already uses AES-128-GCM, but its configuration is fixed around fast3 and a host-provided packet transport in core/client.go:71-90.
+Changes
+1. Define whether opaque/shaped support lives:
+- In the host PacketConn wrapper, or
+- In a shared core packet-emission layer.
+2. Ensure the host cannot accidentally negotiate a profile the server does not support.
+3. Apply identical envelope and parser tests to the mobile path.
+4. Add mobile-relevant impairment cases and battery/bandwidth budgets for idle behavior.
+Rollout
+1. Deploy the new listener on a separate port.
+2. Keep the old listener unchanged.
+3. Migrate one client/profile first.
+4. Compare traversal, active silence, reliability, overhead, and application success.
+5. Migrate gradually.
+6. Retire the old listener only after the compatibility requirement is explicitly closed.
+Do not use in-place wire-format changes for a mixed fleet.
+5. Validation matrix
+Every candidate should be evaluated against at least the following:
+Dimension	Cases
+Outer driver	AF_PACKET, pcap, native UDP where supported
+Address family	IPv4, IPv6
+Envelope	Existing compatibility, raw AEAD, opaque/shaped
+Flags	Deployed SA, historical S/PA, any network-specific required cycle
+Workload	Startup, interactive, bulk, duplex, idle, churn
+Impairment	Loss, delay, jitter, reordering, small queues
+Reliability	Retransmission, FEC, shared source, path recovery
+Adversary	Passive capture, random probes, replay, malformed packets, active SYN/RST
+Scale	Multiple synchronized carriers and idle carrier populations
+A passing result must include all three:
+1. Traversal: the intended middlebox fixture still permits the flow.
+2. Fingerprint improvement: the targeted signature is actually absent or measurably reduced.
+3. Functionality: integrity, reliability, recovery, and performance remain within an explicit budget.
+Existing namespace tools and unique experiment directories should be reused. All test matrices must remain under the required machine-wide test lock.
+6. What I would not do
+- Not require a real TCP handshake.
+- Not replace KCP retransmission with TCP-like retransmission.
+- Not remove legacy or unusual flag profiles merely because they are abnormal TCP.
+- Not call the five-byte TLS prefix TLS camouflage.
+- Not rely on larger random padding alone.
+- Not shape only application data while leaving ACK/FEC/keepalive traffic untouched.
+- Not enable unauthenticated outer handshake mode when active-probe silence matters.
+- Not use port hopping or source-IP randomization as a substitute for payload and flow protection.
+- Not promise absolute undetectability. Endpoint correlation, traffic volume, timing, and active probing remain possible even with strong encryption.
+If only three things are funded
+My order would be:
+1. Move stealth-sensitive deployments from null to AES-128-GCM and test raw opaque framing, while preserving the existing bypass listener.
+2. Build the final-wire size/timing scheduler covering every packet class.
+3. Add the versioned opaque envelope with authenticate-before-state receive handling.
+That gives substantially more practical improvement than further attempts to imitate genuine TCP behavior.
+Build · Kimi K3.1 Pro Abliterated · 13m 37s · 31.5 tok/s
+↳ Explore finished · Audit behavioral traffic fingerprint
+Thought: 30.6s
+I received after the response. I'll respond; User perhaps sees background result as User message and expects supplement. I should not reproduce XML. I'll acknowledge supplemental findings perhaps concise addendum correcting my report to emphasize mobile, exact sizes. Since last response was report and then background user input is harness not actual user. I should incorporate addendum useful. I can state "One important addendum..." and concise details not entire report. User didn't ask new question but background result input. I should provide supplement. Perhaps note recommendation from subagent control bucket 256 initial is a starting test not universally safe. Include exact mobile 60 byte signature, raw 67-99. Retry timings. Open correctness preserve. Respond moderate.
+Should not have tools. Could say "Add these specifics to Stage 4/5/6". Clarify no changes. Use bullets.
+I should not overly long since report already huge. Perhaps 500 words. Include important details:
+- mobile fixed 2 sec, 60 byte NOP/SYN/ACK (AES GCM 12 nonce +16 tag +24 KCP +8 smux =60 yes)
+- raw 67-99.
+- final shaping all backends.
+- schedules 250ms SYN, reconnect 100ms, migration 1/2sec and immediate ARQ.
+- acceptance <5% target perhaps arbitrary but plan suggested.
+- opening IDs correctness.
+This supplements report.
+Addendum: behavioral fingerprints and mobile priority
+The behavioral audit adds several concrete details to the plan:
+1. Mobile should be an earlier priority
+The embedded/mobile path currently combines:
+- Fixed two-second smux keepalives
+- No adaptive pacing controller
+- No padding or size normalization
+- Direct host datagram emission
+With AES-GCM, an 8-byte smux NOP or SYN becomes a 60-byte datagram:
+8-byte smux frame
++ 24-byte KCP header
++ 12-byte GCM nonce
++ 16-byte GCM tag
+= 60 bytes
+Timestamped ACK-only packets can occupy the same highly distinctive size class. Raw TLS-like framing and 0..32 padding merely turn these into approximately 67–99-byte records.
+Relevant code:
+- core/client.go:71-90
+- core/mobile/packet.go:24-29
+- internal/conf/kcp.go:160-165
+- internal/socket/wire.go:347-406
+Therefore, the shared final-wire shaping interface should be designed for raw, native UDP, and mobile from the beginning, even if raw is implemented first. A 256-byte common small-control bucket is a reasonable first experiment, not a universally safe default; it must be evaluated against MTU, overhead, latency, and traversal.
+2. Retry and migration schedules need the same treatment
+In addition to data and keepalive cadence, the following deterministic schedules are useful fingerprints:
+- Outer SYN retries: 250 ms
+- Reconnect backoff: starts at 100 ms
+- Migration negotiation: fixed one-/two-second pauses
+- Confirmed migration: immediate pending ARQ/retransmission release
+- Continuous FEC: recognizable data/parity shard pattern
+Relevant code:
+- internal/socket/wire.go:518-558
+- internal/engine/peer.go:239-251
+- internal/engine/migration.go:168-229
+- third_party/kcp-go/migration.go:100-109
+- third_party/kcp-go/fec.go:437-510
+The shaped profile should add bounded full jitter to these schedules without increasing existing deadlines, attempt limits, or failure-detection time. Post-migration retransmissions must pass through the same final-wire scheduler rather than escaping in an immediate burst.
+3. Opening correctness must remain untouched
+The existing opening work should be explicitly protected during shaping:
+- Request IDs survive sibling retries.
+- Ambiguous commits are not blindly retried.
+- The server avoids duplicate target dials.
+- Application flows are not silently opened twice.
+See internal/engine/peer.go:280-286, internal/engine/peer.go:362-375, and internal/engine/opening.go:299-361.
+Shaping should delay and resize emissions; it should not change opening ownership, request identity, commit semantics, KCP conversation IDs, smux stream IDs, or application ordering.
+Additional acceptance gates
+I would add these to the previous validation plan:
+- Idle/size: 60-second idle capture plus 1,000 empty open/closes; small controls should share a size class and the two-second spectral peak should disappear.
+- Burst/reliability: forced 64-packet bursts, ACK-only flushes, and retransmissions; no unscheduled bypass packets and no additional spurious retransmissions.
+- FEC: 10+3, including 0/1/3/4 shard losses; recovery for up to three, ARQ fallback for four, and identical shaping of parity and data.
+- Mobile lifecycle: independently drop SYN/receipt/result/commit messages while changing host sockets; preserve request IDs and single-target-dial behavior.
+- Migration: seeded dropped-control cases and active-stream migration; preserve conversations, streams, and application bytes while pacing post-migration recovery.
+- Performance: initially target less than 5% lossless goodput and opening-latency regression for the performance-oriented shaped profile; higher-overhead stealth profiles should expose their costs explicitly rather than hiding them.
+These findings reinforce the central recommendation: shape the final emitted datagram everywhere, while leaving the repository’s unusual but valuable raw bypass and opening/reliability semantics intact.
