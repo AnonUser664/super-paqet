@@ -348,9 +348,12 @@ func newUDPSession(conv uint32, dataShards, parityShards int, l *Listener, conn 
 			sess.wireShaping.Store(cfg)
 		}
 	}
-	// Set Default MTU
-	if !sess.SetMtu(IKCP_MTU_DEF) && !sess.SetMtu(mtuLimit) {
-		panic("Overhead too large")
+	// Keep the default MTU contract for cipher overhead. A validated listener
+	// padding bucket can require a larger initial MTU before the caller tunes it.
+	if !sess.SetMtu(IKCP_MTU_DEF) {
+		if sess.paddingBucket.Load() == 0 || !sess.SetMtu(mtuLimit) {
+			panic("Overhead too large")
+		}
 	}
 
 	// create post-processing goroutine
