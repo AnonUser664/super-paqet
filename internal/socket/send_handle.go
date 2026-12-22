@@ -98,6 +98,10 @@ type SendHandle struct {
 	flowsMu   sync.Mutex
 	flowOrder list.List // Most recently used first, protected by flowsMu.
 	flows     map[netip.AddrPort]*tcpFlow
+	// Data-bearing outer transitions wait here until KCP authenticates their payload.
+	// Control-only compatibility frames are still handled synchronously.
+	pendingMu sync.Mutex
+	pending   map[netip.AddrPort][]tcpMeta
 	// Optional driver callback used to emit handshake/teardown frames.
 	ctrlSend func(addr *net.UDPAddr, spec frameSpec, payload []byte) error
 	// Asymmetric spoof address translation state.
@@ -259,7 +263,7 @@ func (h *SendHandle) buildTCPHeader(e *encoder, dstPort uint16, f conf.TCPF) {
 	h.applySpecTCP(e, dstPort, h.legacySpec(f, 0))
 }
 
-// jitterDelay applies optional bounded transmit jitter for the stealth profile.
+// jitterDelay applies optional bounded per-datagram transmit jitter for the raw compatibility profile.
 func (h *SendHandle) jitterDelay() {
 	if h.wire.jitterMS <= 0 {
 		return

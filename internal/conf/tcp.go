@@ -41,7 +41,7 @@ type TCP struct {
 	// payload; both endpoints must agree. Omitted keeps the built-in default, and an
 	// explicit 0 disables the suffix.
 	Padding *int `yaml:"padding"`
-	// JitterMS adds random 0..JitterMS delay before outgoing packet emission.
+	// JitterMS adds an independent random 0..JitterMS delay before each raw packet emission.
 	JitterMS int `yaml:"jitter_ms"`
 	// Framing selects raw payloads or a 5-byte TLS-record-like outer frame ("raw" or "tls").
 	Framing string `yaml:"framing"`
@@ -69,8 +69,9 @@ type TCPF struct {
 	FIN, SYN, RST, PSH, ACK, URG, ECE, CWR, NS bool
 }
 
-// setDefaults fills the measured baseline envelope: linux profile, SYN+ACK outer data
-// flags, TLS-record framing and bounded padding. Omitted knobs inherit these values.
+// setDefaults fills the performance-preserving opaque envelope: linux profile, SYN+ACK outer
+// data flags, raw AEAD payloads and no outer padding. TLS-record framing and bounded padding
+// remain explicit compatibility options. Omitted knobs inherit these values.
 func (t *TCP) setDefaults() {
 	if len(t.LF_) == 0 {
 		t.LF_ = []string{"SA"}
@@ -85,9 +86,9 @@ func (t *TCP) setDefaults() {
 		t.HandshakeTimeout = "2s"
 	}
 	if t.Framing == "" {
-		t.Framing = "tls"
+		t.Framing = "raw"
 	}
-	t.PaddingValue = 32
+	t.PaddingValue = 0
 	if t.Padding != nil {
 		t.PaddingValue = *t.Padding
 	}

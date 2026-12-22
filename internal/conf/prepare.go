@@ -42,12 +42,26 @@ func PrepareKCP(k *KCP, role string) error {
 	if k.SmallWriteFlush < 0 || k.SmallWriteFlush > 65535 {
 		return fmt.Errorf("small_write_flush must be 0..65535 bytes")
 	}
+	if k.PaddingBucket < 0 || k.PaddingBucket > 2048 || k.PaddingBucket > 0 && k.PaddingBucket < 64 {
+		return fmt.Errorf("padding_bucket must be zero or 64..2048 bytes")
+	}
+	if k.WireJitterMS < 0 || k.WireJitterMS > 1000 {
+		return fmt.Errorf("wire_jitter_ms must be 0..1000")
+	}
 	if k.Smuxkalive_ < 1 || int64(k.Smuxkalive_) > math.MaxInt64/int64(time.Second) ||
 		k.Smuxktimeout_ < 1 || int64(k.Smuxktimeout_) > math.MaxInt64/int64(time.Second) {
 		return fmt.Errorf("keepalive seconds exceed duration bounds")
 	}
 	if errs := k.validate(); len(errs) > 0 {
 		return writeErr(errs)
+	}
+	if k.PaddingBucket > 0 {
+		if _, ok := k.Block.(interface {
+			NonceSize() int
+			Overhead() int
+		}); !ok {
+			return fmt.Errorf("padding_bucket requires an authenticated AEAD cipher")
+		}
 	}
 	if k.Smuxkalive <= 0 || k.Smuxktimeout <= k.Smuxkalive {
 		return fmt.Errorf("keepalive timeout must exceed a positive interval")
@@ -72,6 +86,10 @@ func PrepareKCP(k *KCP, role string) error {
 		Overhead() int
 	}); ok {
 		overhead = aead.NonceSize() + aead.Overhead()
+	}
+	if k.PaddingBucket > 0 {
+		// Authenticated marker/length plus the worst-case next-bucket remainder.
+		overhead += 10 + k.PaddingBucket - 1
 	}
 	if k.Dshard > 0 {
 		overhead += 8

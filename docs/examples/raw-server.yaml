@@ -39,9 +39,9 @@ listeners:
         timestamps: true
         sack: true
         df: true
-        padding: 32
+        padding: 0
         jitter_ms: 0
-        framing: tls
+        framing: raw
     kcp:
       # Manual values below reproduce the fast3 preset. Pick a preset to omit them.
       mode: manual
@@ -52,6 +52,9 @@ listeners:
       wdelay: false
       acknodelay: true
       mtu: 1350
+      padding_bucket: 0
+      wire_rate_bps: 0
+      wire_jitter_ms: 0
       sndwnd: 32768
       rcvwnd: 32768
       dshard: 0

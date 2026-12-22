@@ -413,7 +413,7 @@ func (h *SendHandle) unwrapPayload(payload []byte) ([]byte, bool) {
 			return nil, false
 		}
 		n := int(binary.BigEndian.Uint16(payload[3:5]))
-		if n > len(payload)-5 {
+		if n != len(payload)-5 {
 			return nil, false
 		}
 		payload = payload[5 : 5+n]
@@ -516,9 +516,10 @@ func (h *SendHandle) ensureHandshake(addr *net.UDPAddr) error {
 		flow.mu.Unlock()
 	}
 	deadline := time.Now().Add(timeout)
-	ticker := time.NewTicker(250 * time.Millisecond)
+	ticker := time.NewTicker(10 * time.Millisecond)
 	defer ticker.Stop()
 	lastSyn := time.Now()
+	nextSynRetry := time.Duration(mathrand.IntN(251)) * time.Millisecond
 	for {
 		if ch == nil {
 			flow.mu.Lock()
@@ -549,18 +550,71 @@ func (h *SendHandle) ensureHandshake(addr *net.UDPAddr) error {
 				flow.mu.Unlock()
 				return net.ErrClosed
 			}
-			if time.Since(lastSyn) >= 250*time.Millisecond {
+			if time.Since(lastSyn) >= nextSynRetry {
 				flow.mu.Lock()
 				if flow.state == flowSynSent {
 					spec := h.profileSpec(flow, conf.TCPF{SYN: true}, flow.localISN, 0, true, 0, time.Now())
 					flow.mu.Unlock()
 					_ = h.sendControl(addr, spec, nil)
 					lastSyn = time.Now()
+					nextSynRetry = time.Duration(mathrand.IntN(251)) * time.Millisecond
 				} else {
 					flow.mu.Unlock()
 				}
 			}
 		}
+	}
+}
+
+// peekIncoming decapsulates a data packet without committing outer flow state.
+// The tentative metadata is committed by ReceiveAuthenticated after KCP has
+// validated the payload. Control-only lifecycle frames retain their explicit
+// compatibility behavior and are handled synchronously.
+func (h *SendHandle) peekIncoming(src netip.AddrPort, m tcpMeta) ([]byte, bool) {
+	if len(m.payload) == 0 {
+		return h.handleIncoming(src, m)
+	}
+	out, ok := h.unwrapPayload(m.payload)
+	if !ok {
+		return nil, false
+	}
+	h.pendingMu.Lock()
+	if h.pending == nil {
+		h.pending = make(map[netip.AddrPort][]tcpMeta)
+	}
+	queue := h.pending[src]
+	if len(queue) >= 256 {
+		queue = queue[1:]
+	}
+	h.pending[src] = append(queue, m)
+	h.pendingMu.Unlock()
+	return out, true
+}
+
+// ReceiveAuthenticated commits the oldest tentative outer transition for src.
+// KCP calls it exactly once for each decapsulated data datagram. Invalid input
+// is discarded without allocating a flow or changing timestamp/ACK/window state.
+func (h *SendHandle) ReceiveAuthenticated(addr net.Addr, authenticated bool) {
+	udp, ok := addr.(*net.UDPAddr)
+	if !ok {
+		return
+	}
+	key := peerAddress(udp.IP, uint16(udp.Port))
+	h.pendingMu.Lock()
+	queue := h.pending[key]
+	if len(queue) == 0 {
+		h.pendingMu.Unlock()
+		return
+	}
+	m := queue[0]
+	if len(queue) == 1 {
+		delete(h.pending, key)
+	} else {
+		h.pending[key] = queue[1:]
+	}
+	h.pendingMu.Unlock()
+	if authenticated {
+		_, _ = h.handleIncoming(key, m)
 	}
 }
 

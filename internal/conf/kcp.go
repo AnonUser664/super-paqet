@@ -63,6 +63,14 @@ type KCP struct {
 
 	// Maximum inner transport datagram budget; cipher/FEC/core overhead consumes usable MSS.
 	MTU int `yaml:"mtu"`
+	// Authenticated AEAD payload size quantum. Zero preserves the original datagram layout;
+	// positive values hide small-control sizes and quantize larger datagrams.
+	PaddingBucket int `yaml:"padding_bucket"`
+	// Optional final-wire pacing after FEC and encryption, including ACKs and retransmissions.
+	// Zero disables the independent stealth scheduler and retains existing adaptive pacing.
+	WireRateBps uint64 `yaml:"wire_rate_bps"`
+	// Maximum random per-datagram emission delay. Zero disables stealth jitter.
+	WireJitterMS int `yaml:"wire_jitter_ms"`
 	// Receive capacity in segments, separate from outer TCP window and mux byte credit.
 	Rcvwnd int `yaml:"rcvwnd"`
 	// Send-window ceiling in segments; the live controller can use a smaller window.

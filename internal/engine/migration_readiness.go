@@ -97,7 +97,8 @@ func (e *Engine) scheduleMigrationNegotiation(p *peer, s *slot, c *kcp.Conn, now
 		} else if err != nil {
 			state.failures = min(state.failures+1, 32)
 			state.acked = acked
-			state.next = time.Now().Add(migrationRetryDelay(state.failures))
+			// Keep the existing backoff ceiling, but avoid synchronized retry batches.
+			state.next = time.Now().Add(fullJitter(migrationRetryDelay(state.failures)))
 		} else {
 			state.next = time.Time{}
 		}

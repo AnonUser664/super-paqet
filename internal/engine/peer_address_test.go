@@ -83,8 +83,8 @@ func TestPeerReconnectThrottlesResolutionFailure(t *testing.T) {
 		if !errors.As(err, &addressErr) {
 			t.Fatalf("first opening returned %v", err)
 		}
-		if s.backoff != want || s.retry.Before(before.Add(want)) {
-			t.Fatalf("retry bound %v (%v remaining); want %v", s.backoff, time.Until(s.retry), want)
+		if s.backoff != want || s.retry.Before(before) || s.retry.After(before.Add(want)) {
+			t.Fatalf("full-jitter retry bound %v (%v remaining); want [0, %v]", s.backoff, time.Until(s.retry), want)
 		}
 		s.retry = time.Now().Add(time.Minute)
 		retry := s.retry

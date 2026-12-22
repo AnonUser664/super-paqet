@@ -125,6 +125,9 @@ func (e *Engine) migrationControl(listener tnet.Listener, via *kcp.Conn, request
 	listener.DeleteClientSession(oldAddr, owner)
 	r.epoch = request.Epoch
 	r.conn.Migration.Store(&kcp.MigrationCapability{Token: request.Capability, Epoch: r.epoch})
+	// KCP currently exposes only RetransmitNow for pending ARQ, not a safe
+	// pacing/drain API. Coordinating a post-migration paced flush therefore needs
+	// a KCP integration hook; do not emulate it with concurrent packet writes.
 	r.conn.UDPSession.RetransmitNow()
 	reply.Status = 0
 	e.log().Debug("path.migration_accepted", "conv", owner, "epoch", r.epoch, "old_remote", oldAddr.String(), "new_remote", r.conn.RemoteAddr().String())
@@ -184,7 +187,8 @@ func (e *Engine) negotiateMigration(p *peer, c *kcp.Conn) error {
 			return nil
 		}
 		if attempt > 0 {
-			pause := min(time.Duration(attempt)*time.Second, p.configuration().PathRecovery.probeTimeout)
+			// Preserve the original fixed-pause ceiling while desynchronizing retries.
+			pause := fullJitter(min(time.Duration(attempt)*time.Second, p.configuration().PathRecovery.probeTimeout))
 			timer := time.NewTimer(pause)
 			select {
 			case <-p.lifecycle().Done():

@@ -205,10 +205,10 @@ func (p *rawPacket) writeBatchWithDrops(ms []ipv4.Message, flags int) (int, int,
 			return 0, 0, err
 		}
 	}
-	p.send.jitterDelay()
 	p.txMu.Lock()
 	defer p.txMu.Unlock()
 	for i := 0; i < n; i++ {
+		p.send.jitterDelay()
 		addr := ms[i].Addr.(*net.UDPAddr)
 		payload := ms[i].Buffers[0]
 		length, out, err := p.send.encodeHeaderWithPayload(p.txHeaders[i][:], payload, addr, p.mac, &p.txScratch[i])
@@ -325,7 +325,7 @@ func (p *rawPacket) ReadBatch(ms []ipv4.Message, flags int) (int, error) {
 			}
 			wireAddr := netip.AddrPortFrom(meta.src, meta.srcPort)
 			addr := p.send.translateIncoming(wireAddr)
-			payload, deliver := p.send.handleIncoming(addr, meta)
+			payload, deliver := p.send.peekIncoming(addr, meta)
 			if !deliver || len(payload) > len(ms[count].Buffers[0]) {
 				continue
 			}

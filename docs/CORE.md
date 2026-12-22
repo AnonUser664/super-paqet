@@ -60,13 +60,17 @@ For remote control, a host can bridge its own RPC service to stdio.
 | `Key` | `key` | Required nonempty shared secret for AES-128-GCM. Match the listener. |
 | `MTU` | `mtu` | Optional integer packet budget. Zero or omission selects 1350 bytes. Validation accepts 78–1500 bytes with the fixed cipher. Set 1232 for the matching native UDP example. |
 | `OpenTimeout` | `open_timeout_ms` | Go duration or integer milliseconds on mobile. Zero or omission selects ten seconds. Positive values bound carrier setup and flow opens. |
+| `PaddingBucket` | `padding_bucket` | Optional AEAD size quantum, zero or 64–2048 bytes. Match the listener before the first packet. Zero preserves current performance. |
+| `WireRateBps` | `wire_rate_bps` | Optional final-wire byte rate covering every datagram and transport overhead. Zero disables it. |
+| `WireJitter` | `wire_jitter_ms` | Optional independent per-datagram jitter. Go uses a whole-millisecond duration; mobile uses integer milliseconds. Zero disables it. |
 
 ```json
 {"server":"127.0.0.1:31000","key":"replace-with-the-peer-key","mtu":1232,"open_timeout_ms":10000}
 ```
 
 Mobile configuration accepts a single JSON object up to 16 KiB and rejects
-unknown fields. The embedded client uses AES-128-GCM, no FEC, one KCP carrier
+unknown fields. Optional padding and final-wire shaping use the same KCP
+implementation and listener settings as Linux. The embedded client uses AES-128-GCM, no FEC, one KCP carrier
 and smux v2. Both endpoints need matching packet framing. Use the native UDP
 listener with an ordinary UDP socket. A raw listener requires a host adapter
 that supplies its TCP-shaped envelope.

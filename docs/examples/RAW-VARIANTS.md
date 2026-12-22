@@ -18,6 +18,9 @@ and defaults are in the [field reference](../CONFIGURATION.md).
 | Alternate encryption alias | Remove `kcp.block` on both ends and use endpoint `enc: aes-128-gcm` or `kcp.enc: aes-128-gcm`. Use one shared-key source per endpoint. |
 | Inline secret | Replace `key_env` with `key: "replace-with-the-peer-key"` on both ends. |
 | Plain compatibility envelope | Set `network.tcp.profile: legacy`, `framing: raw`, `padding: 0` and `handshake: false` on both ends. Match cipher, KCP and flags to the existing peer. |
+| TLS-prefix compatibility envelope | Set `framing: tls` and `padding: 32` explicitly on both ends. This retains the old marker/length format; it is not a real TLS handshake or the new default. |
+| Authenticated size buckets | Use `enc: aes-128-gcm` and set `kcp.padding_bucket: 256` on both ends before opening traffic. Start with zero for performance controls; buckets add bandwidth and reduce usable MTU. |
+| Final-wire shaping | Set `kcp.wire_rate_bps` and/or `kcp.wire_jitter_ms` on both endpoints. These cover every datagram and can delay ACKs/retransmissions, so keep them zero until a separate impairment/throughput test justifies the tradeoff. |
 | Windows header profile | Set `network.tcp.profile: windows` at both ends and omit header overrides to obtain its defaults. The Linux engine still owns the raw sockets. |
 | Outer handshake | Set `network.tcp.handshake: true` at both ends. The outgoing peer uses `handshake_timeout` for SYN setup. |
 

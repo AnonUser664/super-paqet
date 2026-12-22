@@ -37,6 +37,12 @@ type Config struct {
 	Key         string
 	MTU         int
 	OpenTimeout time.Duration
+	// PaddingBucket authenticates size quantization and must match the listener.
+	// Zero preserves the original layout. WireRateBps and WireJitter shape every
+	// final datagram; their zero values retain the unshaped fast path.
+	PaddingBucket int
+	WireRateBps   uint64
+	WireJitter    time.Duration
 }
 
 type generation struct {
@@ -79,12 +85,17 @@ func prepare(cfg Config) (Config, conf.KCP, error) {
 	if cfg.OpenTimeout < 0 {
 		return cfg, settings, errors.New("open timeout must be positive")
 	}
+	if cfg.WireJitter < 0 || cfg.WireJitter%time.Millisecond != 0 {
+		return cfg, settings, errors.New("wire jitter must be a nonnegative whole-millisecond duration")
+	}
 	if cfg.MTU == 0 {
 		cfg.MTU = 1350
 	}
 	settings = conf.KCP{
 		Key: cfg.Key, Block_: "aes-128-gcm", MTU: cfg.MTU, Mode: "fast3",
-		HalfClose: true, AdaptiveBuffers: true, PauseIdleUpdates: true,
+		PaddingBucket: cfg.PaddingBucket, WireRateBps: cfg.WireRateBps,
+		WireJitterMS: int(cfg.WireJitter / time.Millisecond),
+		HalfClose:    true, AdaptiveBuffers: true, PauseIdleUpdates: true,
 		Smuxktimeout_: 30, SmuxWriteQueue: 32,
 	}
 	return cfg, settings, conf.PrepareKCP(&settings, "client")
@@ -131,7 +142,9 @@ func (c *Client) replace(ctx context.Context, cfg Config, settings conf.KCP, for
 		return err
 	}
 	if previous := c.current.Load(); !force && previous.ready() &&
-		previous.config.Server == cfg.Server && previous.config.Key == cfg.Key && previous.config.MTU == cfg.MTU {
+		previous.config.Server == cfg.Server && previous.config.Key == cfg.Key && previous.config.MTU == cfg.MTU &&
+		previous.config.PaddingBucket == cfg.PaddingBucket && previous.config.WireRateBps == cfg.WireRateBps &&
+		previous.config.WireJitter == cfg.WireJitter {
 		c.current.Store(&generation{cfg, previous.mux})
 		return nil
 	}

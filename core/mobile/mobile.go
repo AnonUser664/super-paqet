@@ -67,8 +67,9 @@ func NewTunnel(dialer PacketDialer) (Tunnel, error) {
 	return &tunnel{client}, nil
 }
 
-// Apply accepts a JSON object with server, key and optional mtu and
-// open_timeout_ms fields. A failed replacement leaves the current tunnel live.
+// Apply accepts a JSON object with server, key and optional MTU, timeout,
+// authenticated padding-bucket and final-wire shaping fields. A failed
+// replacement leaves the current tunnel live.
 func (t *tunnel) Apply(configJSON string) error {
 	cfg, err := decodeConfig(configJSON)
 	if err != nil {
@@ -92,6 +93,9 @@ func decodeConfig(configJSON string) (core.Config, error) {
 		Key           string `json:"key"`
 		MTU           int    `json:"mtu"`
 		OpenTimeoutMS int64  `json:"open_timeout_ms"`
+		PaddingBucket int    `json:"padding_bucket"`
+		WireRateBps   uint64 `json:"wire_rate_bps"`
+		WireJitterMS  int64  `json:"wire_jitter_ms"`
 	}
 	if len(configJSON) > 16<<10 {
 		return core.Config{}, errors.New("peer configuration exceeds 16 KiB")
@@ -109,8 +113,13 @@ func decodeConfig(configJSON string) (core.Config, error) {
 	if err != nil {
 		return core.Config{}, err
 	}
+	jitter, err := duration(input.WireJitterMS)
+	if err != nil {
+		return core.Config{}, err
+	}
 	return core.Config{
 		Server: server, Key: input.Key, MTU: input.MTU, OpenTimeout: timeout,
+		PaddingBucket: input.PaddingBucket, WireRateBps: input.WireRateBps, WireJitter: jitter,
 	}, nil
 }
 

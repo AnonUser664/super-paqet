@@ -89,7 +89,10 @@ delivery, cancellation and deadlines.
 * Optional `KeepAliveJitter` adds random +/- jitter to each ordinary keepalive
   interval while preserving the fixed deadline behavior when jitter is zero.
   Zero remains the upstream-compatible default; configuration validates that
-  jitter is non-negative and smaller than the interval.
+  jitter is non-negative and smaller than the interval. The first probe uses a
+  random phase within the base interval, including when jitter is zero, to avoid
+  synchronizing carriers started together. Subsequent probes retain the fixed
+  interval or configured jitter policy, and probe deadlines are unchanged.
 
 - An optional local write-queue size lets low-fanout carriers use a smaller
   per-session sender queue. The default remains 1024 entries and the wire
