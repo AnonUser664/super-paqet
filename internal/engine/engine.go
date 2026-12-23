@@ -15,6 +15,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/pprof"
+	"net/netip"
 	"runtime"
 	"runtime/debug"
 	"sync"
@@ -414,7 +415,7 @@ func (e *Engine) serve(ctx context.Context, listener tnet.Listener, resource *li
 					continue
 				}
 				e.launch(func() {
-					relay := e.handle(ctx, listener, strm, owner, conn.(*kcp.Conn))
+					relay := e.handle(ctx, listener, strm, owner, resource, conn.(*kcp.Conn))
 					if relay == nil {
 						strm.Close()
 						e.stats.Active.Add(-1)
@@ -449,9 +450,9 @@ func (e *Engine) launchRelay(relay func()) {
 
 // handle returns the relay owning a successful opening. For control requests
 // and failed opens the caller retains the stream and releases admission.
-func (e *Engine) handle(ctx context.Context, listener tnet.Listener, strm tnet.Strm, owner uint32, carrier ...*kcp.Conn) func() {
+func (e *Engine) handle(ctx context.Context, listener tnet.Listener, strm tnet.Strm, owner uint32, resource *liveResource, carrier ...*kcp.Conn) func() {
 	trace := e.flowTrace()
-	conn := e.acceptTarget(ctx, listener, strm, owner, trace, carrier...)
+	conn := e.acceptTarget(ctx, listener, strm, owner, trace, resource, carrier...)
 	if conn == nil {
 		return nil
 	}
@@ -470,7 +471,7 @@ func (e *Engine) handle(ctx context.Context, listener tnet.Listener, strm tnet.S
 
 // acceptTarget handles control-only requests in place. A non-nil result
 // transfers ownership of the target socket to the caller.
-func (e *Engine) acceptTarget(ctx context.Context, listener tnet.Listener, strm tnet.Strm, owner uint32, trace uint64, carrier ...*kcp.Conn) net.Conn {
+func (e *Engine) acceptTarget(ctx context.Context, listener tnet.Listener, strm tnet.Strm, owner uint32, trace uint64, resource *liveResource, carrier ...*kcp.Conn) net.Conn {
 	strm.SetDeadline(time.Now().Add(e.current().Limits.OpenDuration))
 	var p protocol.Proto
 	if err := p.Read(strm); err != nil {
@@ -505,12 +506,20 @@ func (e *Engine) acceptTarget(ctx context.Context, listener tnet.Listener, strm 
 	case protocol.PPING:
 		(&protocol.Proto{Type: protocol.PPONG}).Write(strm)
 		return nil
-	case protocol.PTCP3, protocol.PUDP3:
-		return e.handleOpening(ctx, listener, strm, p)
-	case protocol.PTCP2, protocol.PUDP2:
+	case protocol.PTCP2, protocol.PTCP3, protocol.PUDP2, protocol.PUDP3:
 	default:
 		e.stats.Errors.Add(1)
 		return nil
+	}
+	if resource != nil && !allowedTarget(resource.settings.Load().AllowedTCPTargets, p) {
+		e.stats.Rejected.Add(1)
+		if writeOpeningAck(strm, 2) == nil {
+			_ = writeOpeningAck(strm, 1)
+		}
+		return nil
+	}
+	if p.Type == protocol.PTCP3 || p.Type == protocol.PUDP3 {
+		return e.handleOpening(ctx, listener, strm, p)
 	}
 	// Confirm transport delivery before the potentially slow target dial. This
 	// lets the client recover a stale KCP slot without disrupting healthy slots
@@ -538,6 +547,26 @@ func (e *Engine) acceptTarget(ctx context.Context, listener tnet.Listener, strm 
 		return nil
 	}
 	return conn
+}
+
+// allowedTarget checks an explicit listener policy before allocating a target socket.
+func allowedTarget(allowed []string, request protocol.Proto) bool {
+	if allowed == nil {
+		return true
+	}
+	if (request.Type != protocol.PTCP2 && request.Type != protocol.PTCP3) || request.Addr == nil {
+		return false
+	}
+	target, err := netip.ParseAddrPort(request.Addr.String())
+	if err != nil {
+		return false
+	}
+	for _, value := range allowed {
+		if configured, err := netip.ParseAddrPort(value); err == nil && configured == target {
+			return true
+		}
+	}
+	return false
 }
 
 // writeOpeningAck sends the one-byte receipt/success/failure status with control priority and

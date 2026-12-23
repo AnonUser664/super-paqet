@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"math"
 	"net"
+	"net/netip"
 	"os"
 	"runtime"
 	"time"
@@ -52,6 +53,9 @@ type Endpoint struct {
 	// Optional listener budgets, shared by its packet workers.
 	IncomingSessions int   `yaml:"incoming_sessions"`
 	IncomingStreams  int64 `yaml:"incoming_streams"`
+	// An explicit list admits only these numeric TCP destinations. An empty
+	// list denies all target opens; omission preserves existing listener policy.
+	AllowedTCPTargets []string `yaml:"allowed_tcp_targets"`
 	// Uses smaller per-carrier allocations for a listener with many light clients.
 	CompactCarriers bool `yaml:"compact_carriers"`
 	// Remote peer or assigned local listener address, distinct from the forwarded application
@@ -262,6 +266,18 @@ func (e *Endpoint) prepare(listener bool) error {
 	}
 	if !listener && (e.IncomingSessions != 0 || e.IncomingStreams != 0) {
 		return fmt.Errorf("incoming limits apply only to listeners")
+	}
+	if e.AllowedTCPTargets != nil {
+		if !listener || len(e.AllowedTCPTargets) > 1024 {
+			return fmt.Errorf("allowed_tcp_targets applies only to listeners and accepts at most 1024 endpoints")
+		}
+		for _, value := range e.AllowedTCPTargets {
+			addr, err := netip.ParseAddrPort(value)
+			if err != nil || addr.Port() == 0 || addr.Addr().Zone() != "" ||
+				addr.Addr().IsUnspecified() || addr.Addr().IsMulticast() {
+				return fmt.Errorf("allowed_tcp_targets requires concrete numeric IP:port pairs")
+			}
+		}
 	}
 	if e.CompactCarriers && !listener {
 		return fmt.Errorf("compact_carriers applies only to listeners")

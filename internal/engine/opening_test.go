@@ -349,7 +349,7 @@ func acknowledgedOpeningEscapesLateReceiveBlock(t *testing.T, preface bool) {
 				return
 			}
 			defer stream.Abort()
-			if relay := e.handle(e.ctx, nil, &kcp.Strm{Stream: stream}, 0); relay != nil {
+			if relay := e.handle(e.ctx, nil, &kcp.Strm{Stream: stream}, 0, nil); relay != nil {
 				relay()
 			}
 			handlers <- nil
@@ -616,7 +616,7 @@ func TestAcknowledgedSlowTargetKeepsBudget(t *testing.T) {
 			return
 		}
 		defer strm.Abort()
-		if relay := e.handle(e.ctx, nil, &kcp.Strm{Stream: strm}, 0); relay != nil {
+		if relay := e.handle(e.ctx, nil, &kcp.Strm{Stream: strm}, 0, nil); relay != nil {
 			relay()
 		}
 	}()
