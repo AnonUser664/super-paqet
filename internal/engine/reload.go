@@ -105,6 +105,15 @@ func firewallEnabled(c *Config) bool { return c.Firewall == nil || *c.Firewall }
 // forwardKey separates TCP and UDP binds while permitting both on the same port.
 func forwardKey(f Forward) string { return "forward/" + f.Protocol + "/" + f.Listen }
 
+// listenerKey follows local socket ownership. Packet and pcap share the
+// TCP port guard. Native UDP can bind the same address independently.
+func listenerKey(endpoint Endpoint) string {
+	if tunnelBindProtocol(endpoint.Network) == "udp" {
+		return "listener/udp/" + endpoint.Address
+	}
+	return "listener/" + endpoint.Address
+}
+
 // specifications removes ordering as a lifecycle concern. Forward target edits
 // reuse their listening socket and affect only future flow admissions.
 func specifications(c *Config) map[string]resourceSpec {
@@ -114,7 +123,7 @@ func specifications(c *Config) map[string]resourceSpec {
 		out[key] = resourceSpec{kind: "peer", key: key, endpoint: endpoint, firewall: firewallEnabled(c) && endpoint.Network.Backend != conf.UDPBackend}
 	}
 	for _, endpoint := range c.Listeners {
-		key := "listener/" + endpoint.Address
+		key := listenerKey(endpoint)
 		out[key] = resourceSpec{kind: "listener", key: key, endpoint: endpoint, firewall: firewallEnabled(c) && endpoint.Network.Backend != conf.UDPBackend}
 	}
 	for _, f := range c.Forwards {

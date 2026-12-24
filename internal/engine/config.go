@@ -225,12 +225,15 @@ func (c *Config) prepare() error {
 		}
 		seen[key] = true
 	}
-	listenerAddresses := make(map[string]bool)
-	for i := range c.Listeners {
-		if listenerAddresses[c.Listeners[i].Address] {
-			return fmt.Errorf("duplicate listener address")
+	listenerKeys := make(map[string]bool, len(c.Listeners))
+	for _, listener := range c.Listeners {
+		key := listenerKey(listener)
+		if listenerKeys[key] {
+			return fmt.Errorf("duplicate listener address for %s", tunnelBindProtocol(listener.Network))
 		}
-		listenerAddresses[c.Listeners[i].Address] = true
+		listenerKeys[key] = true
+	}
+	for i := range c.Listeners {
 		if c.Listeners[i].IncomingSessions > int(c.Limits.Sessions) ||
 			c.Listeners[i].IncomingStreams > c.Limits.Connections {
 			return fmt.Errorf("listeners[%d]: incoming limits must fit within the process limits", i)

@@ -1,0 +1,23 @@
+# Set PAQET_CUSTOMER_UDP_KEY. Replace the server IP with the UDP listener's IP.
+peers:
+  direct:
+    address: "192.0.2.20:28888"
+    key_env: PAQET_CUSTOMER_UDP_KEY
+    sessions: 1
+    max_sessions: 1
+    network:
+      backend: udp
+    kcp:
+      block: aes-128-gcm
+      mtu: 1232
+      pause_idle_updates: true
+      smux_write_queue: 32
+      smuxkalive: 5
+      smuxktimeout: 30
+      smux_keepalive_jitter_ms: 1000
+
+forwards:
+  - listen: "127.0.0.1:11111"
+    peer: direct
+    target: "127.0.0.1:8443"
+    protocol: tcp

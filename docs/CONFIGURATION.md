@@ -156,6 +156,14 @@ family-matching `ipv4.addr` or `ipv6.addr`, with port 0 on peers for a
 kernel-assigned port. Use one packet worker and leave Ethernet, raw TCP,
 spoofing, FEC and raw source-tuple recovery settings out.
 
+To enable UDP specifically for direct clients, pair the [UDP client](examples/udp-direct-client.yaml)
+with the [UDP listener](examples/udp-direct-server.yaml). Both ends select
+`network.backend: udp`. An explicit UDP listener can share an IP and port with
+one raw listener, and the two use separate sockets and may use different keys.
+Open the UDP port in the host or provider firewall as needed. The transport is
+chosen per peer. Local forwards still select the application protocol using
+`forwards[].protocol`.
+
 ### Raw TCP envelope
 
 | Field | Default | Meaning |

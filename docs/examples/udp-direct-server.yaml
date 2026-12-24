@@ -1,0 +1,18 @@
+# Append this entry to listeners on a host that also serves raw peers.
+# Replace the example IP with an assigned server IP. Set PAQET_CUSTOMER_UDP_KEY.
+listeners:
+  - address: "192.0.2.20:28888"
+    key_env: PAQET_CUSTOMER_UDP_KEY
+    allowed_tcp_targets: ["127.0.0.1:8443"]
+    compact_carriers: true
+    packet_workers: 1
+    network:
+      backend: udp
+    kcp:
+      block: aes-128-gcm
+      mtu: 1232
+      pause_idle_updates: true
+      smux_write_queue: 32
+      smuxkalive: 5
+      smuxktimeout: 30
+      smux_keepalive_jitter_ms: 1000
